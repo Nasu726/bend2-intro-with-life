@@ -30,8 +30,8 @@ class FirstSixChaptersReview(unittest.TestCase):
     def setUpClass(cls):
         cls.chapters = {n: chapter_sections(n) for n in range(1, 7)}
 
-    def test_34_sections_and_exercise_counts(self):
-        self.assertEqual([len(self.chapters[n]) for n in range(1, 7)], [4, 5, 7, 8, 6, 4])
+    def test_33_sections_and_exercise_counts(self):
+        self.assertEqual([len(self.chapters[n]) for n in range(1, 7)], [4, 5, 7, 8, 5, 4])
         self.assertEqual(sum(body.count(r"\exercise{") for rows in self.chapters.values()
                              for _, body in rows), 10)
 
@@ -42,10 +42,10 @@ class FirstSixChaptersReview(unittest.TestCase):
             3: ["03_list.bend", "40_list_map.bend", "17_list_pipeline.bend",
                 "38_list_sort.bend", "18_array_mutations.bend",
                 "39_array_to_list.bend", "30_array_clone.bend"],
-            4: ["01_set.bend", "05_marking.bend", "02_map.bend",
-                "36_map_missing.bend", "16_map_set_api.bend",
-                "49_map_update_delete.bend", "50_set_from_list.bend"],
-            5: ["22_result_and_game.bend", "52_pair_exists.bend", "25_either_case.bend"],
+            4: ["01_set.bend", "05_marking.bend", "50_set_from_list.bend",
+                "02_map.bend", "36_map_missing.bend", "49_map_update_delete.bend",
+                "16_map_set_api.bend"],
+            5: ["22_result_and_game.bend", "25_either_case.bend", "52_pair_exists.bend"],
             6: ["08_args.bend"],
         }
         for n, names in expected.items():

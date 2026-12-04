@@ -324,12 +324,6 @@ bend examples/03_list.bend
 
 \sample{40_list_map.bend}{mapで各要素を変えてから合計する}
 
-\begin{lstlisting}[caption={要素ごとの変換と集計}]
-xs = {[1, 2, 3] : List<U32>}
-ys = List.map(~U32, ~U32, ~plus_one, xs)
-List.foldl(~&1, ~U32, ~U32, ~add, ys, 0)
-\end{lstlisting}
-
 \code{plus_one}は一つの数値へ1を足す関数です。\code{List.map}はこれを各要素へ適用します。結果のリスト\code{ys}は\code{[2,3,4]}なので、\code{List.foldl}で合計すると\code{9}になります。
 
 \begin{lstlisting}[language={},caption={各要素を変換して合計する}]
@@ -345,22 +339,17 @@ bend examples/40_list_map.bend
 
 \code{List.range(4n)}で\code{[0,1,2,3]}を作り、\code{small}で3未満の値だけを残します。残るのは\code{[0,1,2]}です。それを\code{List.foldl}で足すと\code{3n}になります。
 
-\begin{lstlisting}[caption={絞り込みと集計を分ける}]
-xs = List.range(4n)
-ys = List.filter(~Nat, ~small, xs)
-List.foldl(~&2, ~Nat, ~Nat, ~sum, ys, 0n)
-\end{lstlisting}
+\code{foldl}は、左から順に「途中までの結果」と「次の要素」をまとめていきます。最後の\code{0n}は合計の初期値です。最初の値を5にすれば結果は8になります。これらは関数を引数に受け取る\term{高階関数}です。\code{map}は要素数を変えず変換し、\code{filter}は条件で選び、\code{foldl}は一つの結果へ集約します。
 
-\code{foldl}は、左から順に「途中までの結果」と「次の要素」をまとめていきます。最後の\code{0n}は合計の初期値です。最初の値を5にすれば結果は8になります。これらは関数を引数に受け取る\term{高階関数}です。難しい仕組みだから使うのではなく、必要な操作がはっきりしているから使っています。
+\begin{lstlisting}[language={},caption={選んだ値の合計を確認する}]
+bend examples/17_list_pipeline.bend
+3n
+\end{lstlisting}
 
 \section{並べ替えると最初の値が変わる}
 順位やスコアの一覧を小さい順に見たいなら、\code{List.sort}を使います。
 
 \sample{38_list_sort.bend}{標準のsortで三つの整数を昇順に並べる}
-
-\begin{lstlisting}[caption={比較の関数をsortに渡す}]
-sorted = List.sort(~U32, ~U32.is_le, [7, 2, 4])
-\end{lstlisting}
 
 \code{U32.is_le(a,b)}は「aがb以下なら真」を返す関数です。この比較を使えば、\code{[7,2,4]}は\code{[2,4,7]}の順になります。\code{List.head}で最初の要素を取り出すと\code{2}です。
 
@@ -381,13 +370,12 @@ bend examples/38_list_sort.bend
 
 この例では2番目の値を17、7番目の値を25へ書き換え、2番目の値を読みます。
 
-\begin{lstlisting}[caption={更新された配列を次へ渡す}]
-a = Array.new(U32, 3n, 0)
-b = Array.set(U32, a, 2, 17)
-c = Array.set(U32, b, 7, 25)
-\end{lstlisting}
+\code{Array.set}は更新済みの配列を返します。\code{Array.get}は配列と読み出した値の組を返すので、必要に応じて両方を受け取ります。最終結果は\code{17}です。添字は0から始まるので、番号2は三つ目の要素です。以前の\code{a}を後から勝手に使い回さず、\code{b}、\code{c}と\textbf{更新後の値を受け渡す}ことが、所有権の基本です。
 
-\code{Array.set}は更新済みの配列を返します。\code{Array.get}は配列と読み出した値の組を返すので、必要に応じて両方を受け取ります。最終結果は\code{17}です。以前の\code{a}を後から勝手に使い回さず、\code{b}、\code{c}と\textbf{更新後の値を受け渡す}ことが、所有権の基本です。
+\begin{lstlisting}[language={},caption={配列の更新と読出しを確かめる}]
+bend examples/18_array_mutations.bend
+17
+\end{lstlisting}
 
 添字が範囲外のときにどうなるかはAPIの実装に依存するため、ゲームからはそのような添字を渡さないようにします。第14章の座標変換と組み合わせれば、画面の外から盤面外の添字を作らないようにできます。
 
@@ -396,14 +384,12 @@ c = Array.set(U32, b, 7, 25)
 
 \sample{39_array_to_list.bend}{配列をリストに変換して合計する}
 
-\begin{lstlisting}[caption={配列をリストへ変換して集計する}]
-xs = Array.new(U32, 2n, 1)
-ys = Array.set(U32, xs, 0, 7)
-items = Array.to_list(~U32, ys)
-List.foldl(~&1, ~U32, ~U32, ~add, items, 0)
-\end{lstlisting}
-
 配列には4要素あり、最初はすべて1です。0番目だけ7へ変えるので、合計は\(7+1+1+1=10\)です。最後の返り値は\code{10}になります。
+
+\begin{lstlisting}[language={},caption={配列の集計を確かめる}]
+bend examples/39_array_to_list.bend
+10
+\end{lstlisting}
 
 リストの操作を使いたいから変換したのであって、\textbf{配列のまま扱える処理まで必ず変換する必要はありません}。データをどのように利用するかによって選びます。
 
@@ -411,6 +397,11 @@ List.foldl(~&1, ~U32, ~U32, ~add, items, 0)
 \sample{30_array_clone.bend}{配列を二つの独立した値に複製する}
 
 \code{Array.clone}は独立した複製を作ります。一方の0番目を17に変えても、もう一方の0番目は5のままです。合計は\code{22}となります。
+
+\begin{lstlisting}[language={},caption={独立した配列の値を確認する}]
+bend examples/30_array_clone.bend
+22
+\end{lstlisting}
 
 \code{Array.fork}はこれとは異なり、同じ配列を共有するハンドルを作る操作です。共有した配列への書き込みには競合や原子的操作の問題が伴います。第19章でその違いを扱います。
 
@@ -449,6 +440,22 @@ bend examples/05_marking.bend
 
 途中の\code{s0}、\code{s1}、\code{s2}は別々に扱われる値です。集合を操作した結果として返ってきた値を次の行へ渡し、すでに消費した集合を再び使うことはしません。これがBendの所有権に沿った使い方です。
 
+\section{リストからSetを作る}
+旗を保存した座標リストに、同じマスが二回入っている場合を考えます。\code{List}は重複を保持しますが、\code{Set}はキーの\textbf{有無}だけを記録します。既存のリストから集合を作る\code{Set.from_list}と、集合の要素をリストに戻す\code{Set.to_list}を試しましょう。
+
+\sample{50_set_from_list.bend}{重複する座標リストを集合へ変換する}
+
+\begin{lstlisting}[language={},caption={リストから集合を作り直す}]
+bend examples/50_set_from_list.bend
+\end{lstlisting}
+
+入力の\code{["0,0", "1,1", "0,0"]}は三要素ですが、\code{Set.from_list}で集合にすると二つのキーだけが残ります。存在しない\code{"3,3"}を\code{Set.del}で削除しても変化しません。\code{Set.to_list}で取り出したリストの長さを調べるため、表示は\code{2n}です。
+
+\code{Set.to_list}が返すキーの\textbf{並び順}を、入力リストの順序と同じだと思ってはいけません。今回確認したのは要素数と重複排除です。画面で座標を一定順に表示したいなら、別途並べ替えを行います。
+
+\exercise{\code{50_set_from_list.bend}の削除対象を\code{"1,1"}に変え、結果を予想してみましょう。さらに入力リストに\code{"2,2"}を追加したとき、集合の要素数がいくつになるか確かめてみましょう。}
+
+
 \section{戦績を名前と数値で記録する}
 今度は\code{"wins"}という名前から勝利回数を取り出したいとします。「キーがあるか」だけではなく、キーに対応する数値が必要なので\code{Map}を選びます。
 
@@ -485,13 +492,6 @@ bend examples/36_map_missing.bend
 
 これを保存データに応用するとき、登録されていなければ0回と扱ってよい設定なのか、未登録をエラーにすべき項目なのかを先に決めます。後者なら\code{Map.has}などで区別する必要があります。
 
-\section{重複する座標を追加したら？}
-\sample{16_map_set_api.bend}{Setの重複とMapのキー一覧}
-
-同じ\code{"0,0"}を二度\code{Set.add}しても、重複したキーは一つとして扱います。その後\code{"0,0"}を削除し、残る集合は\code{"1,1"}の一要素です。別の\code{Map}には二つのキーがあり、\code{Map.keys}で一覧を取り出します。両方の個数を足すので結果は\code{3n}です。
-
-\code{Map.keys}の順序が追加した順番と同じだと仮定してはいけません。順番も必要な画面なら、並べ替えの操作や別の順序管理を使います。
-
 \section{Mapの値を上書きし、不要なキーを削除する}
 戦績に\code{"wins"}と\code{"games"}を保存しているとしましょう。勝利が一回増えたら、\code{"wins"}をもう一度登録するのでしょうか。それとも新しいキーが増えるのでしょうか。実際に動かして確かめます。
 
@@ -516,21 +516,12 @@ m4 = Map.del(&2, U32, m3, "games")
 
 \exercise{\code{49_map_update_delete.bend}で\code{"wins"}の上書き値を\code{12}に変えると、表示はどうなるでしょうか。次に\code{Map.del}の削除対象を\code{"not-found"}に変え、残るキーの個数と結果を予想してみましょう。}
 
-\section{リストからSetを作る}
-旗を保存した座標リストに、同じマスが二回入っている場合を考えます。\code{List}は重複を保持しますが、\code{Set}はキーの\textbf{有無}だけを記録します。既存のリストから集合を作る\code{Set.from_list}と、集合の要素をリストに戻す\code{Set.to_list}を試しましょう。
+\section{重複する座標を追加したら？}
+\sample{16_map_set_api.bend}{Setの重複とMapのキー一覧}
 
-\sample{50_set_from_list.bend}{重複する座標リストを集合へ変換する}
+同じ\code{"0,0"}を二度\code{Set.add}しても、重複したキーは一つとして扱います。その後\code{"0,0"}を削除し、残る集合は\code{"1,1"}の一要素です。別の\code{Map}には二つのキーがあり、\code{Map.keys}で一覧を取り出します。両方の個数を足すので結果は\code{3n}です。
 
-\begin{lstlisting}[language={},caption={リストから集合を作り直す}]
-bend examples/50_set_from_list.bend
-\end{lstlisting}
-
-入力の\code{["0,0", "1,1", "0,0"]}は三要素ですが、\code{Set.from_list}で集合にすると二つのキーだけが残ります。存在しない\code{"3,3"}を\code{Set.del}で削除しても変化しません。\code{Set.to_list}で取り出したリストの長さを調べるため、表示は\code{2n}です。
-
-\code{Set.to_list}が返すキーの\textbf{並び順}を、入力リストの順序と同じだと思ってはいけません。今回確認したのは要素数と重複排除です。画面で座標を一定順に表示したいなら、別途並べ替えを行います。
-
-\exercise{\code{50_set_from_list.bend}の削除対象を\code{"1,1"}に変え、結果を予想してみましょう。さらに入力リストに\code{"2,2"}を追加したとき、集合の要素数がいくつになるか確かめてみましょう。}
-
+\code{Map.keys}の順序が追加した順番と同じだと仮定してはいけません。順番も必要な画面なら、並べ替えの操作や別の順序管理を使います。
 
 \section{Map・Set・Arrayは何を基準に選ぶ？}
 「旗があるか」なら\code{Set}、「設定名から値を取り出す」なら\code{Map}、「盤面の何番のマスを更新する」なら\code{Array}が候補になります。ただし、小さい4×4の盤面ならビットマスクで状態を記録する方法もあります。
@@ -547,9 +538,7 @@ bend examples/50_set_from_list.bend
 「値が見つからない」という情報まで消して0にしてしまうと、本当に0という値を返す場合と区別できません。\code{Some{0}}と\code{None{}}を区別する\code{Maybe}なら、この二つを正しく扱えます。
 \end{pointbox}
 
-座標を調べる関数が0を返したとします。これは「周囲の地雷数が0」なのか、「その座標が見つからなかった」のか、関数の外からは判断できません。値そのものと、値を得られなかったという状況を別々に表す必要があります。
-
-前巻で学んだ\code{Maybe}は、\code{Some{value}}と\code{None{}}を区別します。存在しなかった理由までは必要ない場合に便利です。例えば数値として読めない文字列を\code{U32.read}へ渡すと\code{None{}}になり得ます。既出の\code{15_string_parse.bend}をもう一度見て、成功と失敗でどの分岐を通るか確認しましょう。
+第4章の\code{Map.get}でも、登録済みの0と既定値0を区別する必要がありました。前巻で学んだ\code{Maybe}は、\code{Some{value}}と\code{None{}}を区別します。存在しなかった理由までは必要ない場合に便利です。例えば数値として読めない文字列を\code{U32.read}へ渡すと\code{None{}}になり得ます。既出の\code{15_string_parse.bend}をもう一度見て、成功と失敗でどの分岐を通るか確認しましょう。
 
 \section{失敗の理由を知りたいときはResult}
 マインスイーパーでは「すでに開いたマスには旗を付けられない」という操作を考えます。失敗したことだけでなく、なぜ操作できないかを伝えたいとき、\code{Result}を使います。
@@ -569,31 +558,6 @@ def flag(s: Cell) -> Result<&2, &2, String, Cell>:
 
 \code{Result}を読む際は、\textbf{成功の値の型}と\textbf{失敗の理由の型}を別々に確かめましょう。この例では成功の値は\code{Cell}で、失敗の理由は\code{String}です。\code{Result}の宣言には数量引数も含まれているため、型を記すときは\code{Result<&2, &2, String, Cell>}のようになります。こうした追加の型引数を適当に省略すると、型検査で失敗することがあります。
 
-\section{複数の値を返すことと、二種類の結果とは違う}
-\code{A & B}は二つの値をまとめた組です。\code{Map.get}が「辞書と読み出した値」を返すのは、\textbf{両方を同時に持っている}からです。一方、\code{Either}の\code{Inl}と\code{Inr}は、\textbf{どちらか一方が入っている}ことを表します。\code{Result}はこの発想を成功・失敗という用途に特化した型です。
-
-\code{Sigma}はさらに一般的な組で、\textbf{最初の値によって次の値の型が決まる}場合に使います。普通の二つの数を返すだけなら依存型にする必要はありません。この段階では「普通の組と、依存する組を区別できる」ことを目標にし、実際の存在命題と依存型は証明のPartで扱います。
-
-\section{PairとExistsを一つのコードで比べる}
-マインスイーパーで「横座標と縦座標」を返すなら、二つの値の型は互いに独立しています。しかし「ある数と、その数が条件を満たす証拠」を返すなら、後ろの値の型は前の数によって変わります。ここで\code{Pair}と\code{Exists}を実際に比べてみましょう。
-
-\sample{52_pair_exists.bend}{独立した二つの値と、条件を満たす値の組}
-
-\begin{lstlisting}[language={},caption={組と存在する値を実行する}]
-bend examples/52_pair_exists.bend
-\end{lstlisting}
-
-表示は\code{5}です。まず\code{coordinate()}は\code{Tuple{1, 2}}を返します。\code{sum_coordinate}が二つの座標を足すので\code{3}です。この二つはともに\code{U32}であり、片方の値によってもう片方の型が変わることはありません。
-
-\code{Exists}では、最初の値\code{n}を選んだ後で、二番目の値が満たす型が決まります。この例は「\code{n + 1 = 3}となる自然数\code{n}が存在する」という主張です。\code{2n}を選べば\code{Nat.add(2n, 1n)}は\code{3n}になるため、\code{{==}}でその等式を示せます。\code{witness_number}は組から\code{2n}を取り出して\code{U32}へ変換します。したがって、先ほどの\code{3}に\code{2}を足して\code{5}です。
-
-\begin{pointbox}
-標準の\code{Pair(A, B)}も\code{Exists(A, P)}も、内部では\code{Sigma}を使って表現されます。\code{Pair}では二番目の型が最初の値に依存しません。\code{Exists}では\code{P(n)}のように依存します。ただし、\textbf{型検査に成功したこと}と\textbf{任意の自然数についての法則を証明したこと}は別です。この例が与えるのは\code{n=2}という一つの具体的な証拠です。すべての値に関する証明は第16章で学びます。
-\end{pointbox}
-
-\Needspace{45mm}
-\exercise{\code{coordinate()}を\code{Tuple{4, 5}}へ変更し、表示がどう変わるか予想してから実行しましょう。次に\code{next_is_three()}の\code{2n}だけを\code{1n}へ変えて型検査し、なぜ\code{{==}}では証拠を作れなくなるのか説明してみましょう。最後に、座標を返すだけなら\code{Exists}より\code{Pair}が自然な理由を考えてみましょう。}
-
 \section{Eitherを使って「どちらか一方」を表す}
 「設定ファイルに数値がある場合」と「説明文をそのまま扱う場合」の二種類を一つの値として持ちたいとします。二つが\textbf{同時にある}わけではないので、普通の組とは違います。\code{Either}は左側の\code{Inl}または右側の\code{Inr}で、異なる二種類の値を受け取れる型です。
 
@@ -612,6 +576,26 @@ match choice:
 
 \exercise{\code{main}から右側の\code{Inr}に短い文字列を渡し、返り値を予想してから実行しましょう。}
 
+\section{PairとExistsを一つのコードで比べる}
+\code{Either}と違い、\code{A & B}は二つの値を同時に持つ組です。第4章の\code{Map.get}が辞書と読み出した値を返すのも、このためです。マインスイーパーで「横座標と縦座標」を返すなら、二つの値の型は互いに独立しています。しかし「ある数と、その数が条件を満たす証拠」を返すなら、後ろの値の型は前の数によって変わります。ここで\code{Pair}と\code{Exists}を実際に比べてみましょう。
+
+\sample{52_pair_exists.bend}{独立した二つの値と、条件を満たす値の組}
+
+\begin{lstlisting}[language={},caption={組と存在する値を実行する}]
+bend examples/52_pair_exists.bend
+\end{lstlisting}
+
+表示は\code{5}です。まず\code{coordinate()}は\code{Tuple{1, 2}}を返します。\code{sum_coordinate}が二つの座標を足すので\code{3}です。この二つはともに\code{U32}であり、片方の値によってもう片方の型が変わることはありません。
+
+\code{Exists}では、最初の値\code{n}を選んだ後で、二番目の値が満たす型が決まります。この例は「\code{n + 1 = 3}となる自然数\code{n}が存在する」という主張です。\code{2n}を選べば\code{Nat.add(2n, 1n)}は\code{3n}になるため、\code{{==}}でその等式を示せます。\code{witness_number}は組から\code{2n}を取り出して\code{U32}へ変換します。したがって、先ほどの\code{3}に\code{2}を足して\code{5}です。
+
+\begin{pointbox}
+標準の\code{Pair(A, B)}も\code{Exists(A, P)}も、内部では\code{Sigma}を使って表現されます。\code{Pair}では二番目の型が最初の値に依存しません。\code{Exists}では\code{P(n)}のように依存します。ただし、\textbf{型検査に成功したこと}と\textbf{任意の自然数についての法則を証明したこと}は別です。この例が与えるのは\code{n=2}という一つの具体的な証拠です。すべての値に関する証明は第16章で学びます。
+\end{pointbox}
+
+\Needspace{45mm}
+\exercise{\code{coordinate()}を\code{Tuple{4, 5}}へ変更し、表示がどう変わるか予想してから実行しましょう。次に\code{next_is_three()}の\code{2n}だけを\code{1n}へ変えて型検査し、なぜ\code{{==}}では証拠を作れなくなるのか説明してみましょう。最後に、座標を返すだけなら\code{Exists}より\code{Pair}が自然な理由を考えてみましょう。}
+
 \section{Kindと数量指定は何を制限しているのか}
 一見難しい型を暗記するより先に、\code{bend base Result}などで公開された型の引数を確認しましょう。たとえば\code{Result}の数量は失敗側と成功側でそれぞれ指定されます。型の名前だけから勝手に省略しないことが大切です。
 \begin{lstlisting}[language={},caption={型と数量指定を調べる}]
@@ -622,7 +606,7 @@ bend base List.foldl
 
 ここまでの\code{Map.get}や\code{List.filter}では、\code{&1}・\code{&2}・\code{Type}・\code{Data}などを見ました。これらは装飾ではありません。ある値を複数回使ってよいか、使った後に戻す必要があるかに関係します。\code{Kind}はそうした型の分類を表し、\code{Quant}は数量を指定する仕組みです。
 
-最初に覚えるべき手順は三つです。関数の引数の型を読むこと、返り値で所有権が戻るかを見ること、複製が必要なら適切な数量指定を使うことです。すべての種類の数量を暗記するより、\code{Set.has}と\code{File.read}のような実例で意味を確認すると混乱しません。
+最初に覚えるべき手順は三つです。関数の引数の型を読むこと、返り値で所有権が戻るかを見ること、複製が必要なら許可された複製操作を選ぶことです。数量指定を変えるだけで任意の値を複製できるわけではありません。すべての種類の数量を暗記するより、\code{Set.has}と\code{File.read}のような実例で意味を確認すると混乱しません。
 
 \exercise{「座標を探したが見つからない」「保存が失敗したので理由を知らせたい」「辞書と読み出した値を返したい」それぞれに、\code{Maybe}、\code{Result}、組のどれが適切かを選び、理由を説明してみましょう。}
 \part{入出力と並行処理}
@@ -1495,7 +1479,7 @@ law toggle_twice:
 bend examples/04_flag_laws.bend --verdict
 \end{lstlisting}
 
-Lean 4の証明カーネルを用意した環境で実行し、\code{ALL PROOFS CHECK}を確認してください。普通に\code{bend examples/04_flag_laws.bend}と実行して数値を見る場合とは、調べていることが違います。
+Lean 4の証明カーネルを用意した環境で実行し、\code{ALL PROOFS CHECK}を確認してください。このサンプルには\code{main}がないので、通常実行で数値を得る例ではありません。ここでは法則と証明を検査します。
 
 \section{正しいのに、仕様が足りないことがある}
 この例では、開いたマスが旗操作で変わらない法則\code{opened_stays_open}も検査します。ただし\code{toggle_twice}と\code{opened_stays_open}の二つだけでは、「閉じたマスが旗付きになる」という性質までは独立に指定していません。
@@ -1509,14 +1493,18 @@ law hidden_is_marked:
   {toggle(Hidden{}) == Marked{} : Cover}
 \end{lstlisting}
 
-これは学習用の\code{04_flag_laws.bend}にはまだ追加していない\textbf{演習用の法則}です。実装した\code{toggle}に対して成立するはずなので、実際に追加して証明を書いてみましょう。
+これは学習用の\code{04_flag_laws.bend}にはまだ追加していない\textbf{演習用の法則}です。証明を加える前に、既存の二つの法則だけでどこまで実装を制限できるかを試しましょう。
+
+作業用のコピーを作り、\code{toggle}の閉じたマスと旗付きのマスの分岐を、どちらも入力と同じ状態を返すようにします。公開済みの分岐は変更しません。この何もしない実装に対しても、元の二つの法則は成立します。\code{--verdict}は\code{ALL PROOFS CHECK}を返します。
+
+元の実装に戻してから、上の法則と対応する証明を追加すると検査に成功します。しかし、その追加後にもう一度何もしない実装へ変更すると、新しい法則の証明は成立しません。これで、法則の数ではなく要求する性質の内容が大切だと確認できます。
 
 \section{大きなプログラムではファイルを分ける}
 小さな例では、関数と法則と証明を一つのファイルに置くと読みやすくなります。ゲーム全体では数が増えるため、必要に応じて\code{LAWS.bend}に要求、\code{game.bend}などに実装、\code{PROOF.bend}に証明を分けます。役割が分かれていれば、\textbf{法則を弱く書き換えて実装を合格させる}という誤りを避けやすくなります。
 
 この後の章でも、まず一マスの操作を確かめ、次に盤面全体へ対象を広げます。どの操作を証明したのか、忘れずに確認してください。
 
-\exercise{\code{04_flag_laws.bend}に上の\code{hidden_is_marked}と、それに対応する\code{def hidden_is_marked()}の証明を追加し、\code{--verdict}で検査しましょう。次に\code{toggle}の\code{Hidden}の分岐を\code{Hidden{}}のままに変更すると、どの法則が失敗するか予想し、\code{--verdict}の結果と照合してみましょう。}
+\exercise{何もしない実装で元の二つの法則が通るか、予想してから\code{--verdict}で確かめてみましょう。元の実装へ戻し、上の\code{hidden_is_marked}と対応する証明を追加してください。次に何もしない実装へ変え、検査結果が変わる理由を説明し、\code{--verdict}の結果と照合してみましょう。}
 
 \chapter{等式、帰納法、補題と書き換え}
 \sectiongoal{場合分けで終わる証明から、いくらでも大きい値についての証明へ進む。}
@@ -1558,8 +1546,7 @@ law times_zero:
 
 この\code{for x: Nat}があるため、0や3だけを検査する法則ではありません。続く証明の\code{case 0n}は最初の値、\code{case 1n+p}は次の値を表しています。
 
-\section{帰納法で何を再利用しているのか}
-\code{Nat.mul}は第一引数に対して再帰的に定義されています。\code{1n+p}に0を掛けると、定義に従って\code{Nat.add(0n, Nat.mul(p, 0n))}の形になります。\code{Nat.add(0n, t)}は\code{t}なので、残るのは\code{Nat.mul(p, 0n)}です。
+では、帰納法の中で何を再利用しているのでしょうか。\code{Nat.mul}は第一引数に対して再帰的に定義されています。\code{1n+p}に0を掛けると、定義に従って\code{Nat.add(0n, Nat.mul(p, 0n))}の形になります。\code{Nat.add(0n, t)}は\code{t}なので、残るのは\code{Nat.mul(p, 0n)}です。
 
 ここで「\code{p}については0になる」と示した結果を再利用します。それが証明内の次の行です。
 
@@ -1682,13 +1669,9 @@ bend examples/34_mine_mask_law.bend --verdict
 例えば第16章の\code{33_nat_induction.bend}で\code{main}を実行して0が返ることと、任意の\code{Nat}で掛け算の法則が成り立つことは違います。\code{--verdict}の結果が必要なのは、後者の確認です。
 
 \section{実行結果と法則の証明を比べる}
-配布ZIPの\code{examples/24_bool_proofs.bend}には、次の法則があります。
+配布ZIPの\code{examples/24_bool_proofs.bend}をもう一度使います。
 
-\begin{lstlisting}[caption={Boolの二回反転を検査する法則}]
-law not_twice:
-  for b: Bool
-  {Bool.not(Bool.not(b)) == b : Bool}
-\end{lstlisting}
+第16章で確認した\code{law not_twice:}は\code{for b: Bool}を使った全称命題です。同じファイルで、二種類の検査を比べます。
 
 \begin{lstlisting}[language={},caption={実行と形式的証明は別の確認}]
 bend examples/24_bool_proofs.bend
@@ -1699,9 +1682,7 @@ bend examples/24_bool_proofs.bend --verdict
 \code{1}は、\code{main}で\code{True{}}を二回反転して\code{U32}として表示した値です。一方、\code{--verdict}は\code{law not_twice}の\code{b}が取り得る\code{Bool}のすべての値について証明を検査します。どちらも、ゲーム全体の旗操作が正しいという主張ではありません。
 
 \section{正しい法則でも、問いが足りない場合}
-第15章では「旗を二回切り替えると元に戻る」法則を学びました。その法則が正しくても、何もしない関数は排除できませんでした。証明が成立したかどうかだけでなく、\textbf{本当に必要な規則を言葉にしたか}を確かめましょう。
-
-同じことはマインスイーパーの数字にも当てはまります。「地雷は移動しない」を証明しても、数字が正しいとは限りません。「数字が正しい」と「公開済みのマスが再び閉じない」も別の性質です。
+第15章の何もしない関数の実験と、第17章の不変条件を思い出しましょう。前者は仕様の不足、後者は地雷位置・公開状態・数字という別々の性質を扱っています。証明済みの法則を列挙したとき、必要な性質に抜けがないか確認します。
 
 \section{実機でしか分からないこと}
 GUIの座標変換は純粋関数なので、ウィンドウを開かなくても\code{23_cell_hit_test.bend}で調べられます。一方、OSからのクリック配送と画面表示は、実際のウィンドウで確かめる必要があります。10×10 GUIについては、Linux X11仮想デスクトップでマウス操作・旗・リセット・S/Lキーによる保存と復元・再起動後の復元を、有限の入力列で検査しました。通知付きGUIでは、保存・読込の成否を色と四角の個数で知らせます。たとえば保存失敗は赤い32×32画素の四角3個で示し、失敗時にも盤面を維持することをLinux X11仮想デスクトップの有限操作で確かめました。ただし、物理GPU・他OSでの表示は未検証で、スクリーンリーダーへの通知も未実装です。通知付きGUIの原子的な名前置換はLinux限定で、配布用コードのBend型検査とX11仮想画面での有限操作を確認しました。ここでいう原子的な更新は、一時ファイルを閉じた後に保存先の名前を置換することです。電源断後の永続性、同時実行の競合回避、他OSでの動作は保証せず、書込みが常に成功するわけでもありません。

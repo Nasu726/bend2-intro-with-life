@@ -42,11 +42,10 @@ class ProofSectionReview(unittest.TestCase):
         self.assertEqual([(h, SAMPLE.findall(b)) for h, b in sections(15)], expected)
         self.assertTrue((ROOT / "src/04_flag_laws.bend").is_file())
 
-    def test_chapter16_four_sections_and_real_samples(self):
+    def test_chapter16_three_sections_and_real_samples(self):
         expected = [
             ("二つの値なら場合分けで確かめられる", ["24_bool_proofs.bend"]),
             ("自然数を一つずつ確かめることはできない", ["33_nat_induction.bend"]),
-            ("帰納法で何を再利用しているのか", []),
             ("大きな証明では補題を使う", []),
         ]
         self.assertEqual([(h, SAMPLE.findall(b)) for h, b in sections(16)], expected)
@@ -92,15 +91,16 @@ class ProofSectionReview(unittest.TestCase):
         ch = dict(sections(16))
         self.assertIn("さらに大きい値について正しいと示したことにはなりません",
                       ch["自然数を一つずつ確かめることはできない"])
-        self.assertIn("%times_zero(p)", ch["帰納法で何を再利用しているのか"])
+        self.assertIn("%times_zero(p)", ch["自然数を一つずつ確かめることはできない"])
         self.assertIn("それだけでは全自然数についての証明にはなりません",
-                      ch["帰納法で何を再利用しているのか"])
+                      ch["自然数を一つずつ確かめることはできない"])
         self.assertIn('"33_nat_induction.bend": "0"', read("scripts/test_examples.py"))
 
     def test_proof_exercise_runner_checks_acceptance_and_rejection(self):
         runner = read("scripts/test_proof_exercises.py")
         for phrase in ("def accepted(", "def rejected(", "def replace_once(",
                        "accepted(flag_verified)", "rejected(flag_mutant)",
+                       "accepted(flag_identity)", "rejected(flag_identity_strong)",
                        "accepted(nat_changed)", "rejected(nat_unproved)",
                        'if executed != "1":', "ALL PROOFS CHECK"):
             self.assertIn(phrase, runner)
