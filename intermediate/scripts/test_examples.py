@@ -600,6 +600,7 @@ def main():
     if actual != "19506":
         raise AssertionError(f"Two zero corners expected 19506, got {actual!r}")
     print("PASS two-zero-corner public deduction = 19506", flush=True)
+    run(sys.executable, str(ROOT / "scripts" / "test_two_corner_lesson.py"))
     print("PASS public-only exact deduction and independent oracle", flush=True)
     generator = run(sys.executable, str(ROOT / "scripts" / "test_noguess_generator.py"))
     if "PASS independent Bend no-guess generator replay" not in generator:

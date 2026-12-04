@@ -90,6 +90,21 @@ class Chapter22And23Review(unittest.TestCase):
         self.assertEqual(models, [{1}, {4}, {5}])
         self.assertTrue(all(15 not in model for model in models))
         self.assertEqual(len(list(combinations(range(16), 2))), 120)
+        def models_for(clues):
+            return [set(pair) for pair in combinations(range(16), 2)
+                    if all(i not in pair and len(neighbors(i) & set(pair)) == clue
+                           for i, clue in clues)]
+        one = models_for([(0, 0)])
+        two = models_for([(0, 0), (15, 1)])
+        self.assertEqual((len(one), len(two)), (66, 24))
+        for candidates, opened in ((one, {0}), (two, {0, 15})):
+            safe = set(range(16)) - opened - set.union(*candidates)
+            self.assertEqual(safe, {1, 4, 5})
+        order = [title for title, _ in sections(22)]
+        self.assertLess(order.index("公開数字三つをBendの推論器へつなぐ"),
+                        order.index("候補生成と検証を繰り返す"))
+        self.assertIn("値341だけから三つの成分を復元できません",
+                      dict(sections(22))["公開数字三つをBendの推論器へつなぐ"])
 
     def test_public_bitmasks_and_bounded_three_clue_solver(self):
         code = read("minesweeper/public_solver.bend")
