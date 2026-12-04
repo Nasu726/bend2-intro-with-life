@@ -722,7 +722,22 @@ bend examples/12_file_write.bend
 \section{成功と失敗を型で追う}
 \code{File.open}は\code{IO(Result<...,File>)}を返します。外部の操作であることに加え、その操作が失敗し得ることを表す型です。この例では\code{IO.try}で成功したファイルを取り出し、開けなかった場合は失敗を伝えます。
 
-書き込みを行う\code{File.write}はハンドルと\code{Result}を返すので、\code{Done}と\code{Fail}を\code{match}で分けます。失敗したら後の処理へ進まないというだけでなく、\textbf{閉じ忘れを防ぐ}ように両方の分岐で\code{File.close}しています。
+書き込みを行う\code{File.write}はハンドルと\code{Result}を返すので、\code{Done}と\code{Fail}を\code{match}で分けます。どの分岐で何を所有しているかを表にしてみましょう。
+
+\begin{center}
+\begin{tabularx}{\linewidth}{@{}L{35mm}L{27mm}X@{}}
+\toprule
+操作と結果 & 所有する値 & 次の処理\\\midrule
+openのFail & ハンドルなし & エラーを伝える\\
+openのDone & File & 読み書きする\\
+writeのDone & 返されたFile & 続けるか閉じる\\
+writeのFail & 返されたFile & 閉じてエラーを伝える\\
+closeの後 & ハンドルなし & そのFileを使わない\\
+\bottomrule
+\end{tabularx}
+\end{center}
+
+この例は成功・失敗の両方で\code{File.close}を呼びます。ただし\code{File.close}の返り値は\code{IO(Unit)}であり、書き込みが永続化されたことを表す\code{Result}ではありません。\code{"w"}による上書きと原子的な名前置換の違いは第21章で扱います。
 
 \section{読み戻せたら保存を確認できる}
 ファイルに文字列を書いたとしても、保存した内容を本当に使えるかはまだ分かりません。今度は読み込みを試します。
@@ -826,7 +841,11 @@ length  first  second  third  fourth
 
 5バイトのファイルでは3回目に1バイト返るため、3回の読み取りだけでは終端を直接観測できません。\textbf{4回目の空リスト}によって、今回の通常ファイルで終端に達したことを確認できます。ファイルの内容が変化していないことと、存在しないファイルを正常な空ファイルと取り違えないことも検査しています。
 
-ただし、これは\textbf{0〜5バイトの通常ファイルに対する有限の実行検査}です。パイプやソケット、途中で短く返る読み取り、すべてのOSの挙動を保証するものではありません。長さだけで値や順序の一致も分からないので、前節の\code{00 0a 0d ff}という実バイトの照合も必要です。
+表は\textbf{0〜5バイトの通常ファイルに対する有限の実行検査}です。さらにリポジトリの別の検査では、4種類のバイト列の長さ0〜13の接頭辞を使い、最大2バイトの読み取りを6回行って、長さと内容を56条件で照合しています。
+
+例えば8バイトと9バイトのファイルが最初の8バイトまで同じなら、4回の読み取りだけでは区別できません。5回目に空リストが返れば8バイトの方は終端に達しています。同じ理由で、6回の読み取りでは12バイトと13バイトを区別できません。読み取った長さが上限と等しいだけでは、終端を観測したとは言えません。
+
+パイプやソケット、途中で短く返る読み取り、すべてのOSの挙動を保証するものではありません。長さだけで値や順序の一致も分からないので、前節の\code{00 0a 0d ff}という実バイトの照合も必要です。
 
 \exercise{\code{54_binary_chunks.bend}の読み取り上限を2から3に変え、0〜5バイトのファイルで4回の表示がどう変わるか予想してから試してみましょう。次に、読み取り上限より長いファイルを終端まで読むための反復を考えてみましょう。}
 
@@ -849,6 +868,20 @@ match value:
 \end{lstlisting}
 
 \code{IO.get_env}の結果は\code{Result}です。\code{Done}の場合は文字列を受け取り、\code{Fail}の場合は例のように既定動作へ分岐できます。エラー内容が必要なら、\code{Fail}の値を捨てずに利用します。環境変数の中身をそのままログに出すと、パスワードなどの機密情報を漏らす可能性があります。この例では値そのものではなく長さだけを出力します。
+
+\code{PATH}は環境によって長さが変わるので、一定の出力で実験するには別の変数を使いましょう。\code{19_environment.bend}のコピーを作り、\code{IO.get_env("PATH")}を\code{IO.get_env("BEND_LESSON_VALUE")}に変え、\code{env_demo.bend}として保存します。Linuxではネイティブ実行ファイルを作った後、次のように三つの状態を指定できます。
+
+\begin{lstlisting}[language={},caption={環境変数の有無と空文字列を比較する}]
+bend env_demo.bend -o env_demo
+env -u BEND_LESSON_VALUE ./env_demo
+0
+BEND_LESSON_VALUE= ./env_demo
+0
+BEND_LESSON_VALUE=BEND ./env_demo
+4
+\end{lstlisting}
+
+最初の0は\code{Fail}、次の0は空文字列を受け取った\code{Done}に対応します。表示だけでは両者を区別できないので、必要なら\code{Result}の分岐を残しましょう。
 
 \code{IO.now}は時間の計測、\code{IO.sleep}は待機、\code{IO.random_u32}は乱数を扱います。いずれも外部環境に関わりますが、返り値の型と確認する方法は違います。まず時計から試しましょう。
 
@@ -1041,12 +1074,21 @@ bend examples/53_chan_poll.bend
 
 最初に容量1のチャネルを作ります。まだ何も送らずに、待機時間0ミリ秒で\code{Chan.try_recv}を呼ぶと\code{Wait{Unit{}}}になります。次に9を送った後、もう一度受信を試すと\code{Ready{Some{9}}}となります。二行の表示は、この二つの状態に対応します。
 
-サンプル内の\code{poll_number}は、\code{Wait}なら表示用に0を返し、\code{Ready{Some{number}}}ならその数値を返します。\textbf{0はPollの返り値そのものではありません。}受信した数値0でも表示は0になるため、実際のアプリケーションでは\code{match}の分岐を保ったまま扱いましょう。また、\code{Ready{None{}}}はチャネルが閉じて受信できる値が残っていない状態ですが、このプログラムは閉じた後の受信を試していません。
+サンプル内の\code{poll_number}は、\code{Wait}なら表示用に0を返し、\code{Ready{Some{number}}}ならその数値を返します。\textbf{0はPollの返り値そのものではありません。}受信した数値0でも表示は0になるため、実際のアプリケーションでは\code{match}の分岐を保ったまま扱いましょう。また、\code{Ready{None{}}}はチャネルが閉じて受信できる値が残っていない状態ですが、このプログラムは閉じた後の受信を試していません。閉鎖まで試すには、コピーしたサンプルの\code{demonstrate}の最後の\code{Chan.close(U32, chan)}を次の三行に置き換えます。
+
+\begin{lstlisting}[caption={閉じたチャネルからの受信を追加する}]
+    Unit <- Chan.close(U32, chan)
+    ended: Poll<&1, &1, Maybe<&1, U32>, Unit> <-
+      Chan.try_recv(U32, chan, 0)
+    IO.print(U32.show(poll_number(ended)))
+\end{lstlisting}
+
+この変更後の表示は0、9、100の三行です。100は元の\code{poll_number}が終了状態に付けている表示用の数値です。未送信の0、値を受信した9、閉鎖後の100を分けて観察できます。これは容量1、送信した値を読み切った後に閉じる場合の有限実験です。
 
 \exercise{\code{53_chan_poll.bend}で送る9を17に変えて実行してみましょう。最初の0はなぜ変わらないのでしょうか。次に、表示用の0と、本当に数値0を受信した場合を区別するには、\code{poll_number}をどう変更すればよいか考えてみましょう。}
 
 \begin{pointbox}
-この実習で確認したのは、\textbf{空のチャネルでの\code{Wait}と送信後の\code{Ready{Some}}}です。閉鎖後の受信、送信側の待機、時間の競合、仕事の取り消しまで検証したわけではありません。
+元の実習と変更後の実習で、空のチャネルでの\code{Wait}、送信後の\code{Ready{Some}}、読み切って閉じた後の\code{Ready{None}}を区別します。閉鎖時に値が残っている場合、送信側の待機、時間の競合、仕事の取り消しまで検証したわけではありません。
 \end{pointbox}
 
 \section{いつ使うべきか}
@@ -1111,7 +1153,7 @@ TCP.send(client, "B")
 TCP.recv(server, 1)
 \end{lstlisting}
 
-送りたいデータをまず\textbf{一文字、一バイト}に限定したのは、TCPの受信単位とアプリのメッセージ境界を混同しないためです。\code{TCP.recv(server, 1)}は最大1バイトだけを受け取り、成功時には\code{Some}、相手の送信が終わった後のEOFでは\code{None}を返します。文字列を受け取っても、複数バイトの完全な文章だとは限りません。
+送りたいデータをまず\textbf{一文字、一バイト}に限定したのは、TCPの受信単位とアプリのメッセージ境界を混同しないためです。\code{TCP.recv(server, 1)}は最大1バイトだけを受け取り、返り値はソケットと\code{Result}の組です。\code{Done{Some{message}}}ならデータを取得でき、相手の送信が終わった後のEOFは\code{Done{None{}}}、通信エラーは\code{Fail}です。文字列を受け取っても、複数バイトの完全な文章だとは限りません。
 
 この実装は\code{TCP.listen}の失敗時、少しずつポート番号を変えて試し、24候補で止めます。待ち受けを無期限に繰り返しません。接続・送信・受信の失敗も\code{Result}で分岐し、取得した\code{Listener}と二つの\code{Socket}を閉じてから終了します。
 
@@ -1802,7 +1844,15 @@ bend examples/06_parallel.bend -o leaves
 ./leaves --threads 8
 \end{lstlisting}
 
-どちらも同じ計算なので、結果は256になるはずです。この実験では\textbf{結果が変わらないことを先に確かめ}、次に実行時間を比較します。関数の呼び出しや実行環境の準備にも費用があるため、短い例ではスレッド数を増やしても速くなるとは限りません。
+どちらも同じ計算なので、結果は256です。さらに同じソースをJavaScriptに生成しても、同じ結果になるか確かめましょう。
+
+\begin{lstlisting}[language={},caption={逐次のJavaScriptターゲットでも照合する}]
+bend examples/06_parallel.bend -o leaves.js
+node leaves.js
+256
+\end{lstlisting}
+
+この比較は計算結果についての検査であり、実行中に実際に8コアを使用したことや高速化の測定ではありません。この実験では\textbf{結果が変わらないことを先に確かめ}、次に実行時間を比較します。関数の呼び出しや実行環境の準備にも費用があるため、短い例ではスレッド数を増やしても速くなるとは限りません。
 
 二つの呼び出しを同時に始められるからといって、必ず実行時間が半分になるわけではありません。仕事を分配・合流させる費用もあり、短い計算では並列化の方が遅くなる場合があります。Bendの並列呼び出しにとって大切なのは、\textbf{二つの処理が独立していること}と\textbf{処理時間がおおむね釣り合うこと}です。後者はプログラムを書く側が判断します。
 
@@ -1815,6 +1865,17 @@ GPUが得意なのは、多数の要素へ同じような数値計算を施す�
 
 \section{IO.forkは別の仕事を待ちながら進める}
 第9章の\code{21_io_fork.bend}では、\code{IO.fork}で仕事を開始し、\code{IO.join}で結果を待ちました。表示されるのは7です。独立したCPU計算の並列化とは異なり、通信などの待機中に別のIOを進めるための仕組みです。計算の分割と待ち時間の活用を区別して選びましょう。
+
+\begin{center}
+\begin{tabularx}{\linewidth}{@{}L{28mm}X X@{}}
+\toprule
+仕組み & 主な目的 & この教材の確認範囲\\\midrule
+CPU並列 & 独立計算を分割 & 結果の一致\\
+GPU呼び出し & 多数の計算を実行 & 構文と実行環境の説明\\
+IO.fork & 外部処理の待機中に進む & 開始・結果受信\\
+\bottomrule
+\end{tabularx}
+\end{center}
 
 \section{配列を独立に複製するか、共有するか}
 第3章の\code{Array.clone}は、二つの独立した配列が欲しいときに使いました。一方、\code{Array.fork}は同じ実体を参照する二つのハンドルを返します。BendのBaseでは\code{Array.fork}と\code{Array.join}は\code{@unsafe}の付いた実装であり、共有更新の性質まで純粋な法則だけから主張することはできません。
@@ -1997,10 +2058,16 @@ Cのソースを出力しただけで、対応する実行環境において同�
 Bendの外部効果は、ホスト側のC・JavaScriptコードと対応しています。必要な効果を追加することは可能ですが、それらの効果の実行はBendの純粋な計算に対する証明の範囲外です。\code{@unsafe}の指定も、停止性などの保証を外す境界になります。外部コードを取り込んだプログラムを「証明済み」と呼ぶときは、\textbf{何を証明でき、何を外部環境へ委ねたのか}を明示します。
 
 \section{Audioは開いてから書く}
-音を出すための機能も、ファイルと同じように\textbf{使い始めと使い終わり}があります。\code{Audio.open}はサンプルレート（1秒当たりのサンプル数）を指定してデバイスを開き、\code{Result}を返します。使い終えたら\code{Audio.close}で閉じます。
+外部デバイスに依存するAPIの例として、ここでは音声を取り上げます。第7章で学んだリソース管理を応用します。音を出すための機能も、ファイルと同じように\textbf{使い始めと使い終わり}があります。\code{Audio.open}はサンプルレート（1秒当たりのサンプル数）を指定してデバイスを開き、\code{Result}を返します。使い終えたら\code{Audio.close}で閉じます。
 
 \sample{26_audio_open.bend}{Audioデバイスのオープン・書き込み・クローズ}
-この例では44100 Hzの音声デバイスを開き、空のサンプル列を書き込み、閉じます。\code{Audio.write}は継続して使う\code{Audio}と書き込んだサンプル数を返します。\textbf{空の列なので音は鳴りません}。最初はリソースの順番と型を確認するための例です。音声デバイスがない環境では\code{Audio.open}が失敗し得ます。
+この例では44100 Hzの音声デバイスを開き、空のサンプル列を書き込み、閉じます。\code{Audio.write}は継続して使う\code{Audio}と書き込んだサンプル数を返します。\textbf{空の列なので音は鳴りません}。最初はリソースの順番と型を確認するための例です。音声デバイスがない環境では\code{Audio.open}が失敗し得ます。Fileと異なり、この例の\code{Audio.write}は\code{Result}ではなく\code{Audio \& U32}を返します。APIごとの返り値を確認しましょう。
+
+\begin{lstlisting}[language={},caption={音声デバイスがなくてもできる型検査}]
+bend examples/26_audio_open.bend --check-only
+\end{lstlisting}
+
+このコマンドは音声の再生ではありません。
 
 実際に音を鳴らすには、\code{List<&2,F32>}のサンプル列を用意して渡します。音量、波形、出力デバイスの対応状況も確認する必要があります。音声APIが型検査に通っても、実際にスピーカーから音が鳴ったとは判断できません。
 

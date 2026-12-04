@@ -26,6 +26,8 @@ class ParallelAndTargetScopeTest(unittest.TestCase):
         body = chapter(19)
         self.assertIn("count_leaves(8n)", text("src/06_parallel.bend"))
         self.assertIn("256", body)
+        self.assertIn("node leaves.js", body)
+        self.assertIn("実際に8コアを使用したこと", body)
         self.assertIn("特定のGPUでの速度向上までは測定していません", body)
 
     def test_io_fork_is_not_cpu_parallelism(self):

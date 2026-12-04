@@ -73,6 +73,9 @@ class FileClockSectionReviewTest(unittest.TestCase):
                        "有限の実行検査", "パイプやソケット"):
             self.assertIn(phrase, chunks)
         self.assertIn("2\n2\n0\n0", chunks)
+        self.assertIn("56条件", chunks)
+        self.assertIn("12バイトと13バイトを区別できません", chunks)
+        self.assertIn("IO(Unit)", body["成功と失敗を型で追う"])
 
     def test_chapter8_five_sections_and_reader_samples(self):
         expected = [

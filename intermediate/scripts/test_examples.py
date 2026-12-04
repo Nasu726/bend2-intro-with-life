@@ -517,6 +517,7 @@ def main():
     if not env_output.splitlines()[-1].isdigit():
         raise AssertionError(f"Environment example did not return a numeric length: {env_output!r}")
     print("PASS environment variable Result example", flush=True)
+    run(sys.executable, str(ROOT / "scripts" / "test_io_parallel_lessons.py"))
 
     # Both sockets stay on localhost. The TCP example transfers only ONE
     # byte; it makes no false assumption about multi-byte recv boundaries.
