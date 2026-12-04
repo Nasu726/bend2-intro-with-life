@@ -72,7 +72,7 @@ class Chapter13And14ReviewTest(unittest.TestCase):
         self.assertNotIn("mines:", code)
         chapter = dict(sections(13))
         self.assertIn(r"結果は\code{1}", chapter["まず一つのマスを考える"])
-        self.assertIn("最初から地雷の位置を渡すことはできません",
+        self.assertIn("地雷位置ではなく公開された数字だけ",
                       chapter["閉じたマスの地雷は見えない"])
 
     def test_set_neighbor_example_is_non_wrapping(self):

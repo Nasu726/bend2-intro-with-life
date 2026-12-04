@@ -1,5 +1,5 @@
 # One-shot isolated PDF/ZIP build; never included in the final canonical tree.
-# Re-run after adapting the exercise wording contract and reader navigation.
+# Re-run after adapting the five legacy prose assertions; retain all runtime checks.
 name: Stage consolidated textbook lessons and reader edition
 on:
   push:
