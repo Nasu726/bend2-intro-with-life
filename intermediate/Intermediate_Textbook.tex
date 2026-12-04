@@ -131,7 +131,7 @@
 \section*{教材の使い方}
 配布ZIPにはPDF、実習用の\file{examples/}、使い始めるための案内が含まれます。ZIPを展開し、そのフォルダーで\code{bend examples/01_set.bend}のように実行します。通常のBend実習にはリポジトリのクローンは必要ありません。
 
-本書の実行例はBend 2.0.39を基準に検査しています。異なるバージョンで実行する場合は、型や標準APIが変わっていないかを確かめましょう。\code{--verdict}による証明検査にはLean 4が必要です。GUIの実習にはデスクトップ環境、LinuxでのネイティブGUIビルドにはX11の開発用ライブラリも必要です。
+本書の実行例はBend 2.0.39を基準に検査しています。異なるバージョンで実行する場合は、型や標準APIが変わっていないかを確かめましょう。ZIPのREADMEには、学習を始めるコマンドと第21章の通常版GUIの起動手順があります。\code{--verdict}による証明検査にはLean 4が必要です。GUIの実習にはデスクトップ環境、LinuxでのネイティブGUIビルドにはX11の開発用ライブラリも必要です。
 
 演習では、配布されたソースをコピーしてから変更しましょう。コードの実行と型検査、証明検査はそれぞれ別の確認です。リポジトリにだけ収録するPython検査器や演習の参考実装を使う場合は、該当する節に示した場所で実行してください。
 
@@ -3245,7 +3245,9 @@ bend examples/17_list_pipeline.bend
 文字（2章） & Char, String & 分割、解析、文字境界\\
 列・配列（3章） & List, Array & 走査、複製、所有権\\
 辞書・集合（4章） & Map, Set & 文字列キー、検索結果\\
-結果型（5章） & Maybe, Result, Either, Exists & 失敗と依存する値\\
+結果・選択（5章） & Maybe, Result, Either & 値の有無、成功と失敗\\
+組・依存型（5・16章） & Pair, Sigma, Exists & 値と証拠、型の依存\\
+数量（5章） & Kind, Quant, Type, Data & 使用回数と型の制約\\
 IO（6・8章） & IO, Process & 引数、時計、終了コード\\
 File（7章） & File, Byte & ハンドル、分割読込、EOF\\
 通信（10章） & TCP, UDP, Socket & 接続と切断、境界\\
@@ -3253,7 +3255,7 @@ File（7章） & File, Byte & ハンドル、分割読込、EOF\\
 GUI（11〜14章） & Image, App, Window, Event & 描画、入力、座標\\
 音声（20章） & Audio & デバイスと書込み\\
 証明（15〜18章） & law, Equal, Sigma & 仮定と結論、カーネル\\
-並列（19章） & Array.atomic & CPU・GPU、共有配列\\
+並列（19章） & Array.atomic.add & CPU・GPU、共有配列\\
 外部連携（20章） & import, C, JavaScript & モジュールと実行環境\\
 統合（21・22章） & Session, Public & ゲーム規則と公開情報\\
 \bottomrule
