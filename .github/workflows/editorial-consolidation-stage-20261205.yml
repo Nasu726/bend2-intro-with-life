@@ -1,5 +1,5 @@
 # One-shot isolated PDF/ZIP build; never included in the final canonical tree.
-# Re-run after adapting legacy structure assertions to the revised chapter roles.
+# Re-run after moving Poll, GUI evidence, and page-count metadata to stable learning contracts.
 name: Stage consolidated textbook lessons and reader edition
 on:
   push:

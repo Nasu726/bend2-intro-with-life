@@ -252,7 +252,7 @@ class BookStructure(unittest.TestCase):
         book = BOOK.read_text(encoding="utf-8")
         chapter9 = re.split(r"\\chapter\{[^}]+\}", book)[9]
         self.assertEqual(book.count(r"\sample{53_chan_poll.bend}"), 1)
-        for phrase in (r"\section{空のチャネルを試して、受信待ちを見分ける}",
+        for phrase in (r"\section{Pollは「いま待つ必要がある」を表す}",
                        "bend examples/53_chan_poll.bend", "0\n9",
                        "Wait{Unit{}}", "Ready{Some{9}}", "閉じた後の受信を試していません"):
             self.assertIn(phrase, chapter9)
