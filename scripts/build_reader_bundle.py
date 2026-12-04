@@ -66,7 +66,7 @@ INTERMEDIATE_GAME_FILES = (
     "game.bend", "board.bend", "board4.bend", "flood.bend",
     "session.bend", "start.bend", "cli_replay.bend", "gui.bend",
     "public_solver.bend", "public_two_corners.bend",
-    "noguess_generator.bend", "cli_save.bend",
+    "cli_save.bend",
     # Runnable N x N playthrough and bounded three-clue inference, with imports.
     "nxn_clues.bend",
     "nxn_flood.bend",
@@ -128,8 +128,8 @@ https://github.com/Nasu726/bend2-intro-with-life/tree/main/src
     return """# Bend 2を使いこなす — 学習用セット（執筆途中）
 
 PDFを読み、examples/ 内のコードを実行してください。
-初稿は執筆途中です。GUI、操作列の保存・復元、4×4・地雷2個限定の
-「運ゲー無し」盤面生成を含みます。
+初稿は執筆途中です。通常版GUI、操作列の保存・復元、公開情報からの推論を含みます。
+運ゲー無し盤面生成は本書の完成対象ではありません。
 10×10 GUIのS/Lによる保存・復元・成否通知はLinux X11仮想画面で有限検証済みです。
 通知付きGUIのSはLinux限定で、排他的な一時ファイルからGNU mv -fTで保存先を置換します。
 物理GPU・他OS、電源断後の永続性、同一UIDの同時保存、スクリーンリーダー通知、
@@ -159,10 +159,9 @@ bend examples/minesweeper/cli_save.bend load
 保存形式はBEND2-SAVE-1|c0|f1|ENDで、破損した形式は拒否します。
 GUIの状態全体を保存する機能ではありません。
 
-公開済みの数字だけで確実にクリアできる候補を生成（4×4・地雷2個・左上開始限定）:
-bend examples/minesweeper/noguess_generator.bend
-期待結果: mines=40960;moves=0,12,14
-生成器は真の地雷配置を持ちますが、推論器へは公開数字しか渡しません。
+公開情報推論の最小例（4×4・地雷2個限定）:
+bend examples/minesweeper/public_solver.bend
+推論器へは公開数字だけを渡します。盤面生成や完全ソルバーではありません。
 
 10×10の二領域をBendでクリック0→99と進めて勝利（GUIではない）:
 bend examples/minesweeper/nxn_playthrough.bend
@@ -194,6 +193,9 @@ bend examples/minesweeper/nxn_public_pair_gap.bend
 10×10保存・読込の成否を画面右端のタイルで表示するGUI（任意で選択）:
 bend examples/minesweeper/nxn_gui_status_app.bend -o minesweeper10status
 ./minesweeper10status
+別のシードで遊ぶ: ./minesweeper10status 42
+引数なしは20261029。Rは同じシードで再開。十進U32を一つだけ指定できます。
+512操作を超える履歴は保存できません（無作用の有効入力も含む）。
 S成功は緑1個、L成功は青2個、S失敗は赤3個、L失敗は橙4個の四角で表示します。
 保存データはminesweeper_nxn_save.txt。Linux限定のnxn_gui_atomic_store.bendを同梱します。
 一時ファイルはFile.open(..., "x")で排他的に作り、書込・close後にGNU mv -fTで置換します。

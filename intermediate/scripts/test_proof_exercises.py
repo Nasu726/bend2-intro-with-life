@@ -62,6 +62,20 @@ def verify() -> None:
         raise AssertionError("Already added exercise law to reader sample")
     with tempfile.TemporaryDirectory() as directory:
         temp = Path(directory)
+        identity = replace_once(
+            flag,
+            "case Hidden{}:\n      Marked{}\n    case Marked{}:\n      Hidden{}",
+            "case Hidden{}:\n      Hidden{}\n    case Marked{}:\n      Marked{}",
+        )
+        flag_identity = temp / "flag_identity.bend"
+        flag_identity.write_text(identity, encoding="utf-8")
+        accepted(flag_identity)
+        print("PASS chapter 15: identity implementation satisfies both weak laws", flush=True)
+        flag_identity_strong = temp / "flag_identity_strong.bend"
+        flag_identity_strong.write_text(identity + addition, encoding="utf-8")
+        rejected(flag_identity_strong)
+        print("PASS chapter 15: added specification rejects identity", flush=True)
+
         flag_verified = temp / "flag_verified.bend"
         flag_verified.write_text(flag + addition, encoding="utf-8")
         accepted(flag_verified)
@@ -94,6 +108,9 @@ def verify() -> None:
         ), encoding="utf-8")
         rejected(nat_unproved)
         print("PASS chapter 16: removing induction hypothesis rejects proof", flush=True)
+
+    from test_type_lessons import verify as verify_type_lessons
+    verify_type_lessons()
 
 
 if __name__ == "__main__":

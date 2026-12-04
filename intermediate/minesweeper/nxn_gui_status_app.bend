@@ -169,7 +169,48 @@ def tick(events: List<Event>, state: State) -> IO(Maybe<State>):
   List.foldl(~&1, ~Event, ~IO(Maybe<State>), ~fold_step,
     events, IO.pure(Maybe<State>, Some{state}))
 
+# One optional decimal U32 seed; the default keeps the textbook reproducible.
+# A round-trip check rejects noncanonical text even if U32.read accepts it.
+def canonical_seed(valid: Bool, seed: U32) -> Maybe<&2, U32>:
+  match valid:
+    case True{}:
+      Some{seed}
+    case False{}:
+      None{}
+
+def checked_seed(text: String, value: Maybe<&2, U32>) -> Maybe<&2, U32>:
+  match value:
+    case None{}:
+      None{}
+    case Some{+seed}:
+      canonical_seed(String.eq(text, U32.show(seed)), seed)
+
+def user_seed(args: List<String>) -> Maybe<&2, U32>:
+  match args:
+    case Nil{}:
+      Some{20261029}
+    case +text <> Nil{}:
+      checked_seed(text, U32.read(text))
+    case _:
+      None{}
+
+def seed_from_args(args: List<String>) -> Maybe<&2, U32>:
+  match args:
+    case Nil{}:
+      user_seed([])
+    case program <> rest:
+      user_seed(rest)
+
+def launch(seed: Maybe<&2, U32>) -> IO(Unit):
+  match seed:
+    case None{}:
+      IO.die(Unit, 2, "Usage: minesweeper10status [decimal U32 seed]")
+    case Some{seed}:
+      App.run(~State, ~App{view, tick},
+        "Minesweeper 10x10 S/L indicator: green/blue good red/amber error",
+        512, 512, State{History.new(seed), 0})
+
 def main() -> IO(Unit):
-  App.run(~State, ~App{view, tick},
-    "Minesweeper 10x10 S/L indicator: green/blue good red/amber error",
-    512, 512, State{History.new(20261029), 0})
+  do IO<Unit>:
+    args: List<String> <- IO.args()
+    launch(seed_from_args(args))

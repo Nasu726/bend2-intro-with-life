@@ -26,6 +26,8 @@ class ParallelAndTargetScopeTest(unittest.TestCase):
         body = chapter(19)
         self.assertIn("count_leaves(8n)", text("src/06_parallel.bend"))
         self.assertIn("256", body)
+        self.assertIn("node leaves.js", body)
+        self.assertIn("実際に8コアを使用したこと", body)
         self.assertIn("特定のGPUでの速度向上までは測定していません", body)
 
     def test_io_fork_is_not_cpu_parallelism(self):
@@ -33,7 +35,8 @@ class ParallelAndTargetScopeTest(unittest.TestCase):
         source = text("src/21_io_fork.bend")
         self.assertIn("IO.fork(U32, IO.pure(U32, 7))", source)
         self.assertIn("IO.join(U32, chan)", source)
-        self.assertIn("表示されるのは7", body)
+        self.assertIn("表示は7", body)
+        self.assertIn("CPU計算の分割とは異なり", body)
 
     def test_clone_and_shared_array_are_distinguished(self):
         body = chapter(19)
@@ -63,7 +66,8 @@ class ParallelAndTargetScopeTest(unittest.TestCase):
         self.assertIn("(6 * 7 : U32)", source)
         for phrase in ('expected != "42"', 'run(str(native))', 'run("node", str(js))'):
             self.assertIn(phrase, runner)
-        self.assertIn("三つで実際に", body)
+        self.assertIn("Bendの直接実行、ネイティブC、生成JavaScriptをそれぞれ実行", body)
+        self.assertIn(r"すべて\code{42}になることを確認", body)
         self.assertIn("外部FFI", body)
 
     def test_module_index_needs_caller_bounds(self):

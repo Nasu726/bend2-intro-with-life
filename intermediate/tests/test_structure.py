@@ -38,7 +38,7 @@ class BookStructure(unittest.TestCase):
         self.assertEqual(text.count(r"\part{"), 6)
         self.assertGreaterEqual(text.count(r"\chapter{"), 20)
         for heading in ("Baseを調べる", "MapとSet", "Fileとリソース",
-                        "Appとイベント", "lawを先に書く", "運ゲー無し"):
+                        "Appとイベント", "lawを先に書く", "公開情報から確実な手を求める"):
             self.assertIn(heading, text)
 
     def test_binary_file_and_elapsed_clock_lessons(self):
@@ -56,7 +56,7 @@ class BookStructure(unittest.TestCase):
         self.assertIn(r"\section{古い保存を上書きし、失敗も確かめる}", text)
         self.assertIn("old-save", text)
         self.assertIn("sample_bytes.bin').read_bytes().hex(' ')", text)
-        self.assertIn("この\code{21}は表示形式を示す一例", text)
+        self.assertIn(r"\code{21}は表示例です", text)
 
     def test_each_chapter_has_a_goal_and_an_exercise(self):
         text = BOOK.read_text(encoding="utf-8")
@@ -223,7 +223,7 @@ class BookStructure(unittest.TestCase):
         self.assertIn("nxn_gui_atomic_store.bend", book)
         plan = (ROOT / "COMPLETION_PLAN.md").read_text(encoding="utf-8")
         coverage = (ROOT / "COVERAGE.md").read_text(encoding="utf-8")
-        self.assertIn("ZIPは**103エントリ**", plan)
+        self.assertIn("ZIPは**102エントリ**", plan)
         current = coverage.partition("---")[0]
         self.assertIn("原子的な名前置換を行う配布GUIはLinux限定の学習用実装", current)
         self.assertIn("読者向け通知付きGUIでも、Bend型検査", current)

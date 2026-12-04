@@ -40,6 +40,8 @@ class TestReaderBundle(unittest.TestCase):
         """Every relative Bend import in a shipped game must also be shipped."""
         import re
         included = set(INTERMEDIATE_GAME_FILES)
+        self.assertNotIn("noguess_generator.bend", included)
+        self.assertNotIn("bend examples/minesweeper/noguess_generator.bend", readme("intermediate"))
         self.assertIn("nxn_playthrough.bend", included)
         self.assertIn("nxn_public_three_bridge.bend", included)
         self.assertIn("nxn_public_local.bend", included)

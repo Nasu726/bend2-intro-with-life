@@ -39,12 +39,15 @@ def reveal(i, opened, mines):
 
 class Chapter22And23Review(unittest.TestCase):
     def test_counts(self):
-        self.assertEqual(len(sections(22)), 13)
+        self.assertEqual(len(sections(22)), 11)
         self.assertEqual(len(sections(23)), 5)
         sections22 = dict(sections(22))
         self.assertIn("公開情報と真の地雷配置を分離", sections22["候補配置を手で比べてみる"])
-        self.assertIn("候補の全列挙は盤面が大きくなると指数的", sections22["候補生成と検証を繰り返す"])
-        self.assertIn("固定した初手から", sections22["候補生成と検証を繰り返す"])
+        self.assertIn("候補の全列挙は盤面が大きくなると指数的", sections22["公開情報だけで確定手を数え上げる"])
+        self.assertNotIn("候補生成と検証を繰り返す", sections22)
+        self.assertNotIn("候補盤面を実際に解いてから採用する", sections22)
+        self.assertIn("推測不要な盤面を生成する機能は通常版に含めません",
+                      sections22["推論の証明書を、別の処理で検査する"])
         self.assertIn("並列（19章）", dict(sections(23))["機能から探すための索引"])
         self.assertIn("File（7章）", dict(sections(23))["機能から探すための索引"])
 
@@ -90,6 +93,32 @@ class Chapter22And23Review(unittest.TestCase):
         self.assertEqual(models, [{1}, {4}, {5}])
         self.assertTrue(all(15 not in model for model in models))
         self.assertEqual(len(list(combinations(range(16), 2))), 120)
+        def models_for(clues):
+            return [set(pair) for pair in combinations(range(16), 2)
+                    if all(i not in pair and len(neighbors(i) & set(pair)) == clue
+                           for i, clue in clues)]
+        one = models_for([(0, 0)])
+        two = models_for([(0, 0), (15, 1)])
+        self.assertEqual((len(one), len(two)), (66, 24))
+        for candidates, opened in ((one, {0}), (two, {0, 15})):
+            safe = set(range(16)) - opened - set.union(*candidates)
+            self.assertEqual(safe, {1, 4, 5})
+        order = [title for title, _ in sections(22)]
+        progression = ["最小の推論規則をBend 2で書く",
+                       "一つの数字の確定情報を、次の数字へ渡す",
+                       "公開数字をリストで渡し、固定点まで繰り返す",
+                       "複数の数字から推論する",
+                       "二数字の差集合で、固定点の先へ進む",
+                       "候補配置を手で比べてみる",
+                       "公開情報だけで確定手を数え上げる",
+                       "公開数字を一つ増やして比べる",
+                       "公開数字三つをBendの推論器へつなぐ",
+                       "推論の証明書を、別の処理で検査する"]
+        indices = [order.index(title) for title in progression]
+        self.assertEqual(indices, sorted(indices))
+        self.assertIn("まず一数字規則に限定", dict(sections(22))["推論の証明書を、別の処理で検査する"])
+        self.assertIn("値341だけから三つの成分を復元できません",
+                      dict(sections(22))["公開数字三つをBendの推論器へつなぐ"])
 
     def test_public_bitmasks_and_bounded_three_clue_solver(self):
         code = read("minesweeper/public_solver.bend")
@@ -118,9 +147,9 @@ class Chapter22And23Review(unittest.TestCase):
         self.assertIn("Session.click(Session.new(mask), 0)", generator)
         self.assertIn("Solver.provably_safe(visible)", generator)
         self.assertIn("continue_play(16n", generator)
-        body = dict(sections(22))["候補盤面を実際に解いてから採用する"]
-        self.assertIn("mines=40960;moves=0,12,14", body)
-        self.assertIn("4×4、地雷2個", body)
+        # Preserve the existing finite research regression, not a publication gate.
+        body = read("Intermediate_Textbook.tex")
+        self.assertNotIn("bend examples/minesweeper/noguess_generator.bend", body)
 
     def test_final_api_pipeline_and_three_distinct_gates(self):
         code = read("src/17_list_pipeline.bend")

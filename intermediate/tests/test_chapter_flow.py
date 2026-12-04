@@ -138,6 +138,13 @@ class ChapterFlowTest(unittest.TestCase):
         self.assertIn(r"\sample{56_atomic_two_cells.bend}", chapter)
         self.assertIn(r"\exercise{", chapter)
 
+    def test_initial_placement_is_distinct_from_active_board_invariant(self):
+        ch17, ch21 = self.chapters[16][1], self.chapters[20][1]
+        self.assertIn("配置が確定した盤面では", ch17)
+        self.assertIn("初手安全のための配置決定", ch17)
+        self.assertIn("まず地雷が配置済みの盤面で", ch21)
+        self.assertIn("一手目を安全にする", ch21)
+
     def test_reader_samples_match_bend_verified_fixtures(self):
         for name, fixture in (
             ("54_binary_chunks.bend", "binary_chunks.bend"),

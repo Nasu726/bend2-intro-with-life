@@ -25,9 +25,9 @@ CHAPTER_SAMPLES = {
         "39_array_to_list.bend", "30_array_clone.bend",
     ),
     4: (
-        "01_set.bend", "05_marking.bend", "02_map.bend",
-        "36_map_missing.bend", "16_map_set_api.bend",
-        "49_map_update_delete.bend", "50_set_from_list.bend",
+        "01_set.bend", "05_marking.bend", "50_set_from_list.bend",
+        "02_map.bend", "36_map_missing.bend", "49_map_update_delete.bend",
+        "16_map_set_api.bend",
     ),
 }
 

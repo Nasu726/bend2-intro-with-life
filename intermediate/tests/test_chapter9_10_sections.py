@@ -86,6 +86,8 @@ class ConcurrencyNetworkSectionReviewTest(unittest.TestCase):
         for phrase in ("0\n9\n", "0はPollの返り値そのものではありません",
                        "閉じた後の受信を試していません", "送信側の待機"):
             self.assertIn(phrase, observed)
+        self.assertIn("閉じたチャネルからの受信を追加する", poll)
+        self.assertIn("0、9、100", poll)
         self.assertIn(r"\exercise{", body["いつ使うべきか"])
 
     def test_chapter10_results_and_network_boundaries(self):

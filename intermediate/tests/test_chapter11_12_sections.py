@@ -93,6 +93,9 @@ class ImageAndEventsReviewTest(unittest.TestCase):
         self.assertIn("マウスをクリックしたときだけ色が変わるプログラムではありません",
                       chapter["viewとtickを一行ずつ読む"])
         self.assertIn("IO(Maybe<U32>)", chapter["viewとtickを一行ずつ読む"])
+        self.assertIn("ウィンドウなしでイベントの処理を検査する", chapter["viewとtickを一行ずつ読む"])
+        self.assertIn("7\n8\nClose", chapter["viewとtickを一行ずつ読む"])
+        self.assertIn("左上をもう一段分割する", dict(self.chapter11)["Quaの中へさらにQuaを入れる"])
 
     def test_8x8_coordinate_example_and_none_boundary(self):
         hit = read("src/23_cell_hit_test.bend")
@@ -147,7 +150,7 @@ class ImageAndEventsReviewTest(unittest.TestCase):
         chapter = dict(self.chapter12)
         self.assertIn("実際にウィンドウが開いたことの確認にはなりません",
                       chapter["表示するだけでは画面は変わらない"])
-        self.assertIn("実際のゲームは4×4",
+        self.assertIn("4×4の基本実装から10×10の発展実装",
                       chapter["マインスイーパーのクリック処理につなぐ"])
 
     def test_exercises_are_present_without_inventing_gui_results(self):

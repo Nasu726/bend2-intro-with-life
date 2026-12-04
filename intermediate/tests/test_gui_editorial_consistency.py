@@ -24,7 +24,7 @@ class GuiEditorialConsistencyTest(unittest.TestCase):
             "Linux X11仮想デスクトップで確認した有限の操作例",
             "物理GPU・他OSでの表示は未検証",
             "スクリーンリーダーへの通知も未実装",
-            "配布PDF・ZIPとの",
+            "この推論器は通常版GUIには接続していません",
             "10×10 GUIのOS上での有限操作",
         ):
             with self.subTest(expected=expected):
@@ -50,7 +50,7 @@ class GuiEditorialConsistencyTest(unittest.TestCase):
         checklist = (root / "EDITORIAL_CHECKLIST.md").read_text(encoding="utf-8")
         current_coverage = coverage.partition("---")[0]
         self.assertIn("PDF全ページ描画", current_coverage)
-        self.assertIn("103エントリ", current_coverage)
+        self.assertIn("102エントリ", current_coverage)
         self.assertIn("原子的な名前置換", current_coverage)
         self.assertNotIn("検収をまだ終えていません", current_coverage)
         self.assertIn("現行の読者ZIPに収録しています", readme)
