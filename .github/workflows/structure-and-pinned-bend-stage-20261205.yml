@@ -1,4 +1,5 @@
 # One-shot isolated PDF/ZIP build; never included in the final canonical tree.
+# Re-run after adapting legacy structure assertions to the revised chapter roles.
 name: Stage textbook structure and pinned compiler
 on:
   push:

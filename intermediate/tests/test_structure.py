@@ -150,7 +150,11 @@ class BookStructure(unittest.TestCase):
     def test_gui_lesson_matches_existing_engine(self):
         text = BOOK.read_text(encoding="utf-8")
         gui = (ROOT / "minesweeper" / "gui.bend").read_text(encoding="utf-8")
-        self.assertIn(r"\section{4×4 GUIでは、一マスは64画素になる}", text)
+        chapters = re.split(r"\\chapter\{[^}]+\}", text)[1:]
+        self.assertNotIn("Start.Stage", chapters[11])
+        self.assertIn("64×64画素", chapters[20])
+        self.assertIn("Start.Stage", chapters[20])
+        self.assertIn("Array.clone(Game.Square, cells)", chapters[20])
         self.assertIn(r"\code{Array.clone}", text)
         self.assertIn("bend examples/minesweeper/gui.bend --check-only", text)
         self.assertNotIn("実機のGUIは、まだ完成していません", text)
@@ -276,8 +280,8 @@ class BookStructure(unittest.TestCase):
         book = BOOK.read_text(encoding="utf-8")
         chapters = re.split(r"\\chapter\{[^}]+\}", book)[1:]
         checks = {
-            14: ("23_cell_hit_test.bend", "bend examples/23_cell_hit_test.bend",
-                 "cell_if_valid(x, y", "10"),
+            14: ("23_cell_hit_test.bend", "bend hit_check.bend --check-only",
+                 "boundary_tag(pixel_to_cell(x, y))", "show_hit(255, 255)"),
             18: ("24_bool_proofs.bend", "bend examples/24_bool_proofs.bend",
                  "law not_twice:", "--verdict"),
             23: ("17_list_pipeline.bend", "bend examples/17_list_pipeline.bend",

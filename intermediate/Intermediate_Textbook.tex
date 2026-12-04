@@ -2165,6 +2165,7 @@ def replay(commands: List<String>, stage: Start.Stage) -> Start.Stage:
 GUIは画面を開ける環境が必要です。LinuxではBend 2のGUI実行にX11の開発用ライブラリが必要な場合があります。導入済みのデスクトップ環境から、次の順で試してみましょう。
 
 \begin{lstlisting}[language={},caption={ネイティブGUIをビルドして実行する}]
+bend examples/minesweeper/gui.bend --check-only
 bend examples/minesweeper/gui.bend -o minesweeper
 ./minesweeper
 \end{lstlisting}
