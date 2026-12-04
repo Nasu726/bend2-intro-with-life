@@ -101,8 +101,21 @@ class Chapter22And23Review(unittest.TestCase):
             safe = set(range(16)) - opened - set.union(*candidates)
             self.assertEqual(safe, {1, 4, 5})
         order = [title for title, _ in sections(22)]
-        self.assertLess(order.index("公開数字三つをBendの推論器へつなぐ"),
-                        order.index("候補生成と検証を繰り返す"))
+        progression = ["最小の推論規則をBend 2で書く",
+                       "一つの数字の確定情報を、次の数字へ渡す",
+                       "公開数字をリストで渡し、固定点まで繰り返す",
+                       "複数の数字から推論する",
+                       "二数字の差集合で、固定点の先へ進む",
+                       "候補配置を手で比べてみる",
+                       "公開情報だけで確定手を数え上げる",
+                       "公開数字を一つ増やして比べる",
+                       "公開数字三つをBendの推論器へつなぐ",
+                       "推論の証明書を、別の処理で検査する",
+                       "候補生成と検証を繰り返す",
+                       "候補盤面を実際に解いてから採用する"]
+        indices = [order.index(title) for title in progression]
+        self.assertEqual(indices, sorted(indices))
+        self.assertIn("まず一数字規則に限定", dict(sections(22))["推論の証明書を、別の処理で検査する"])
         self.assertIn("値341だけから三つの成分を復元できません",
                       dict(sections(22))["公開数字三つをBendの推論器へつなぐ"])
 
