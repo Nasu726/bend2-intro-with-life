@@ -39,15 +39,13 @@ class ConcurrencyNetworkSectionReviewTest(unittest.TestCase):
         cls.chapter9 = sections(chapter_body(source, 9))
         cls.chapter10 = sections(chapter_body(source, 10))
 
-    def test_chapter9_eight_sections_and_samples(self):
+    def test_chapter9_six_sections_and_samples(self):
         expected = [
             ("「二つの仕事を始める」と「結果を待つ」", ["21_io_fork.bend"]),
             ("Chanは何を受け渡すのか", []),
             ("送る側と受け取る側を一つの例で確認する", ["28_chan_roundtrip.bend"]),
-            ("時間内に終わらなかったら", ["29_io_within.bend"]),
-            ("時間制限は仕事の中止ではない", []),
-            ("Pollは「いま待つ必要がある」を表す", []),
-            ("空のチャネルを試して、受信待ちを見分ける", ["53_chan_poll.bend"]),
+            ("時間制限は仕事の中止ではない", ["29_io_within.bend"]),
+            ("Pollは「いま待つ必要がある」を表す", ["53_chan_poll.bend"]),
             ("いつ使うべきか", []),
         ]
         self.assertEqual([(title, SAMPLE.findall(body)) for title, body in self.chapter9],
@@ -57,15 +55,13 @@ class ConcurrencyNetworkSectionReviewTest(unittest.TestCase):
                 with self.subTest(sample=name):
                     self.assertTrue((ROOT / "src" / name).is_file())
 
-    def test_chapter10_eight_sections_and_samples(self):
+    def test_chapter10_six_sections_and_samples(self):
         expected = [
             ("通信はファイルと似ているだろうか", []),
             ("TCPは接続を作ってから使う", []),
-            ("UDPは何が違うのか", []),
             ("接続できなかった場合の最小例", ["27_tcp_connect.bend"]),
             ("TCPで一文字を届ける", ["47_tcp_loopback.bend"]),
             ("UDPで一つのデータグラムを受け取る", ["48_udp_loopback.bend"]),
-            ("安全に試すには", []),
             ("通信データには境界が必要", ["44_message_boundary.bend"]),
         ]
         self.assertEqual([(title, SAMPLE.findall(body)) for title, body in self.chapter10],
@@ -86,7 +82,7 @@ class ConcurrencyNetworkSectionReviewTest(unittest.TestCase):
         for phrase in ("Ready{Some{v}}", "Ready{None{}}", "Wait{Unit{}}",
                        "まだ送れていない値"):
             self.assertIn(phrase, poll)
-        observed = body["空のチャネルを試して、受信待ちを見分ける"]
+        observed = poll
         for phrase in ("0\n9\n", "0はPollの返り値そのものではありません",
                        "閉じた後の受信を試していません", "送信側の待機"):
             self.assertIn(phrase, observed)
@@ -107,7 +103,7 @@ class ConcurrencyNetworkSectionReviewTest(unittest.TestCase):
         for phrase in ("2n", "String.split", "未完了の部分を保持",
                        "ソケットの受信や未完了データの蓄積は実装していません"):
             self.assertIn(phrase, framing)
-        self.assertIn("127.0.0.1", body["安全に試すには"])
+        self.assertIn("127.0.0.1", body["接続できなかった場合の最小例"])
 
     def test_reader_bend_code_matches_taught_operations(self):
         def source(name: str) -> str:

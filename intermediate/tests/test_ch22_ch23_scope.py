@@ -39,8 +39,14 @@ def reveal(i, opened, mines):
 
 class Chapter22And23Review(unittest.TestCase):
     def test_counts(self):
-        self.assertEqual(len(sections(22)), 16)
+        self.assertEqual(len(sections(22)), 13)
         self.assertEqual(len(sections(23)), 5)
+        sections22 = dict(sections(22))
+        self.assertIn("公開情報と真の地雷配置を分離", sections22["候補配置を手で比べてみる"])
+        self.assertIn("候補の全列挙は盤面が大きくなると指数的", sections22["候補生成と検証を繰り返す"])
+        self.assertIn("固定した初手から", sections22["候補生成と検証を繰り返す"])
+        self.assertIn("並列（19章）", dict(sections(23))["機能から探すための索引"])
+        self.assertIn("File（7章）", dict(sections(23))["機能から探すための索引"])
 
     def test_local_inference_has_four_outcomes_and_narrow_law(self):
         code = read("src/14_local_inference.bend")

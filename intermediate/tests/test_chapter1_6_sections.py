@@ -46,7 +46,7 @@ class FirstSixChaptersReview(unittest.TestCase):
                 "36_map_missing.bend", "16_map_set_api.bend",
                 "49_map_update_delete.bend", "50_set_from_list.bend"],
             5: ["22_result_and_game.bend", "52_pair_exists.bend", "25_either_case.bend"],
-            6: [],
+            6: ["08_args.bend"],
         }
         for n, names in expected.items():
             actual = [name for _, body in self.chapters[n] for name in SAMPLE.findall(body)]
@@ -115,6 +115,7 @@ class FirstSixChaptersReview(unittest.TestCase):
         for phrase in ("IO(Unit)", "IO.args()", "IO.try", "Result", "純粋関数",
                        "IO.pure", "第7章", "第8章", "第9章"):
             self.assertIn(phrase, text)
+        self.assertIn("./count_args alpha beta\n3", text)
         args = source("08_args.bend")
         for phrase in ("def main() -> IO(Unit):", "do IO<Unit>:",
                        "xs: List<String> <- IO.args()", "IO.print(Nat.show("):

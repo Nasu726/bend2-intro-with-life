@@ -112,8 +112,10 @@ class Chapter13And14ReviewTest(unittest.TestCase):
                 self.assertEqual(pixel_cell(x, y, 8, 32), result)
                 expected = f"\\code{{Some{{{result}}}}}" if result is not None else r"\code{None{}}"
                 self.assertIn(f"({x},{y}) & {expected}", table)
-        self.assertIn("六つの境界例をすべて実行した結果ではありません",
-                      chapter["関数の戻り値と実行結果を確かめる"])
+        lesson = chapter["関数の戻り値と実行結果を確かめる"]
+        self.assertIn("六行を次の表と比べます", lesson)
+        self.assertIn("boundary_tag", lesson)
+        self.assertIn("bend hit_check.bend --check-only", lesson)
 
     def test_none_is_not_click_on_cell_zero(self):
         chapter = dict(sections(14))
@@ -122,13 +124,14 @@ class Chapter13And14ReviewTest(unittest.TestCase):
         self.assertEqual(pixel_cell(256, 0, 8, 32), None)
         self.assertEqual(pixel_cell(0, 0, 8, 32), 0)
 
-    def test_existing_bend_runtime_is_not_six_case_execution(self):
+    def test_existing_bend_runtime_and_new_six_case_execution(self):
         runner = read("scripts/test_examples.py")
         for fragment in ('"09_minesweeper_status.bend": "1"',
                          '"10_board_neighbors.bend": "2"',
                          '"23_cell_hit_test.bend": "10"',
                          'gui_result != "13"'):
             self.assertIn(fragment, runner)
+        self.assertIn("boundary_tag", read("scripts/test_cell_hit_boundaries.py"))
         gui_smoke = read("minesweeper/gui_smoke.bend")
         self.assertIn("The GUI window is not opened", gui_smoke)
         self.assertIn("Gui.cell_at(255, 255)", gui_smoke)

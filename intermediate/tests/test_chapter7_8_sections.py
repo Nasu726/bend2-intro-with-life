@@ -86,7 +86,9 @@ class FileClockSectionReviewTest(unittest.TestCase):
             [(title, SAMPLE.findall(body)) for title, body in self.clock_sections],
             expected,
         )
-        self.assertIn(r"\sample{08_args.bend}", self.chapter8)
+        self.assertNotIn(r"\sample{08_args.bend}", self.chapter8)
+        self.assertIn("第6章の", self.chapter8)
+        self.assertIn("08_args.bend", self.chapter8)
         for _, names in expected:
             for name in names:
                 with self.subTest(sample=name):

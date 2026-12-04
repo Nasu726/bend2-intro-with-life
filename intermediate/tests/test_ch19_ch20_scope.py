@@ -20,7 +20,7 @@ def chapter(number):
 class ParallelAndTargetScopeTest(unittest.TestCase):
     def test_section_counts(self):
         self.assertEqual(len(re.findall(r"^\\section\{", chapter(19), re.M)), 6)
-        self.assertEqual(len(re.findall(r"^\\section\{", chapter(20), re.M)), 8)
+        self.assertEqual(len(re.findall(r"^\\section\{", chapter(20), re.M)), 7)
 
     def test_balanced_tree_is_not_a_gpu_benchmark(self):
         body = chapter(19)
@@ -77,7 +77,8 @@ class ParallelAndTargetScopeTest(unittest.TestCase):
         self.assertIn("--publish", body)
         self.assertIn("公開操作そのものは行いません", body)
         self.assertIn("モジュールをパッケージとして配るとき", body)
-        self.assertIn("パッケージを公開する前に確かめる", body)
+        self.assertNotIn("パッケージを公開する前に確かめる", body)
+        self.assertEqual(body.count(r"\code{--publish}"), 1)
 
     def test_audio_is_typechecked_not_playback_verified(self):
         body = chapter(20)

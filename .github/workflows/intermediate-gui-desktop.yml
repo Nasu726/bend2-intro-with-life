@@ -31,8 +31,7 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          curl -fsSL https://bend-lang.com/install.sh -o /tmp/install-bend.sh
-          sh /tmp/install-bend.sh
+          bash scripts/install_bend_ci.sh
           echo "$HOME/.bend/bin" >> "$GITHUB_PATH"
       - name: Native GUI smoke preflight
         run: python3 intermediate/scripts/test_nxn_gui_desktop.py --static-only
