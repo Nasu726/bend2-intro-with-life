@@ -117,6 +117,10 @@ class Chapter21ScopeTest(unittest.TestCase):
         self.assertIn('Process.run("/usr/bin/mv"', atomic)
         self.assertIn("No fsync", atomic)
         body = chapter(21)
+        self.assertIn("Atomic.save_atomic_report", body)
+        self.assertIn("比較用の直接上書き・成否返却", body)
+        self.assertIn("保存ファイルは正解を秘密にする仕組みではありません", body)
+        self.assertNotIn("Linux限定の検証候補", body)
         for limit in ("fsync", "スクリーンリーダー", "物理GPU", "他OS"):
             self.assertIn(limit, body)
 

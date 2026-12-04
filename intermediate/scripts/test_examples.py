@@ -517,6 +517,7 @@ def main():
     if not env_output.splitlines()[-1].isdigit():
         raise AssertionError(f"Environment example did not return a numeric length: {env_output!r}")
     print("PASS environment variable Result example", flush=True)
+    run(sys.executable, str(ROOT / "scripts" / "test_io_parallel_lessons.py"))
 
     # Both sockets stay on localhost. The TCP example transfers only ONE
     # byte; it makes no false assumption about multi-byte recv boundaries.
@@ -587,6 +588,7 @@ def main():
     if gui_result != "13":
         raise AssertionError(f"GUI logic check expected 13; got {gui_result}")
     print("PASS GUI 13 geometry, input-button and state-transition checks", flush=True)
+    run(sys.executable, str(ROOT / "scripts" / "test_gui_lesson_exercises.py"))
     public_mask = run("bend", str(game / "public_solver.bend")).splitlines()[-1]
     if public_mask != "50":
         raise AssertionError(f"Public two-mine deduction expected 50, got {public_mask!r}")
@@ -600,6 +602,7 @@ def main():
     if actual != "19506":
         raise AssertionError(f"Two zero corners expected 19506, got {actual!r}")
     print("PASS two-zero-corner public deduction = 19506", flush=True)
+    run(sys.executable, str(ROOT / "scripts" / "test_two_corner_lesson.py"))
     print("PASS public-only exact deduction and independent oracle", flush=True)
     generator = run(sys.executable, str(ROOT / "scripts" / "test_noguess_generator.py"))
     if "PASS independent Bend no-guess generator replay" not in generator:

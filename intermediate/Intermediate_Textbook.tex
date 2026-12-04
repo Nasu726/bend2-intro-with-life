@@ -120,16 +120,20 @@
 \nopagecolor
 \chapter*{本書の読み方}
 \addcontentsline{toc}{chapter}{本書の読み方}
-本書は『ライフゲームで学ぶ はじめてのBend2』の続編です。『使いこなす』とは、あらゆるAPIを暗記することではありません。必要な処理から適切な機能を探し、型と失敗条件を確かめ、実装と検証を自分で進められることです。前巻で学んだ関数、パターンマッチ、配列、アフィン性、\code{do}の基本から始め、\term{標準ライブラリの使い分け、入出力、GUI、形式的証明}へ進みます。
+本書は『ライフゲームで学ぶ はじめてのBend2』の続編です。目標はAPIを暗記することではなく、必要な機能を探し、引数・返り値・所有権・失敗条件を確認して、自分で使えるようになることです。
 
-目標は、難しいテクニックを暗記することではありません。\textbf{Bend 2で何ができるかを把握し、引数・返り値・所有権・失敗時の挙動を理解して、必要な機能を自分で使えること}です。マインスイーパーはそのための共通の実習題材ですが、ゲームに不要な機能も独立した例で扱います。
+前巻の関数、パターンマッチ、配列、アフィン性、\code{do}を出発点に、\term{標準ライブラリ、入出力、GUI、形式的証明}を学びます。マインスイーパーを共通の題材とし、ゲーム以外の用途も小さな実習で扱います。
 
 \begin{pointbox}
 各例は「\textbf{結果を予想する} $\rightarrow$ \textbf{実行する} $\rightarrow$ \textbf{解説を読む} $\rightarrow$ \textbf{少し改造する}」という順序で進めてください。例を読んだときの疑問が、次の型や仕様の説明につながるようにしています。
 \end{pointbox}
 
 \section*{教材の使い方}
-配布ZIPにはPDF、実習用の\file{examples/}、使い始めるための案内が含まれます。ZIPを展開し、そのフォルダーで\code{bend examples/01_set.bend}のように実行します。リポジトリのクローンは必要ありません。
+配布ZIPにはPDF、実習用の\file{examples/}、使い始めるための案内が含まれます。ZIPを展開し、そのフォルダーで\code{bend examples/01_set.bend}のように実行します。通常のBend実習にはリポジトリのクローンは必要ありません。
+
+本書の実行例はBend 2.0.39を基準に検査しています。異なるバージョンで実行する場合は、型や標準APIが変わっていないかを確かめましょう。\code{--verdict}による証明検査にはLean 4が必要です。GUIの実習にはデスクトップ環境、LinuxでのネイティブGUIビルドにはX11の開発用ライブラリも必要です。
+
+演習では、配布されたソースをコピーしてから変更しましょう。コードの実行と型検査、証明検査はそれぞれ別の確認です。リポジトリにだけ収録するPython検査器や演習の参考実装を使う場合は、該当する節に示した場所で実行してください。
 
 演習の参考実装や追加の検証資料は、必要なときに
 \href{https://github.com/Nasu726/bend2-intro-with-life/tree/feat/intermediate-minesweeper-textbook/intermediate}{参考コードのリポジトリ}から参照できます。
@@ -182,7 +186,7 @@ s1 = Set.add(s0, "2,3")
 result = Set.has(s1, "2,3")
 \end{lstlisting}
 
-ここで気になるのは、\code{result}の型です。単に\code{Bool}でしょうか。実際には\code{Set() \& Bool}という\textbf{組}です。所属判定の後も集合を使えるように、集合も一緒に返します。第4章で実行例を見ますが、まずは「戻り値には何が入っているか」が重要です。
+\code{result}の型は\code{Bool}ではなく、\code{Set() \& Bool}という\textbf{組}です。所属判定の後も使えるように、集合と真偽値を一緒に返します。第4章で実際に使ってみましょう。
 
 \section{bend baseで関数の定義を探す}
 \code{bend base}は、Bend 2が提供するBaseライブラリを調べるためのコマンドです。使い方を知りたい型や関数の名前を指定できます。
@@ -277,7 +281,7 @@ cleaned = String.trim(" 42 ")
 parsed = U32.read(cleaned)
 \end{lstlisting}
 
-ここで\code{U32.read("abc")}を試したらどうなるでしょうか。文字列を数値として読めないので\code{None{}}になります。サンプルは失敗時に0を返しますが、本当に0が入力された場合との区別は失われます。次の章の\code{Maybe}を読むときはこの例を思い出してください。
+\code{U32.read("abc")}は数値に変換できないので\code{None{}}を返します。このサンプルは失敗を0に変換するため、入力が数値の0だった場合と区別できません。第5章で\code{Maybe}の使い方を学びます。
 
 \section{設定の一行を区切ってみる}
 ゲームの保存ファイルに\code{board-size=4}という一行が入っているとします。「項目名」と「値」の二つに分けるにはどうすればよいでしょうか。Bend 2の\code{String.split}が使えます。
@@ -295,7 +299,7 @@ List.length(&2, String, fields)
 bend examples/35_string_fields.bend
 \end{lstlisting}
 
-実行結果が2でも、これだけで\textbf{保存形式が正しいと分かったわけではありません}。例えば\code{board-size=abc}も二つに分かれます。値が数値であるかを\code{U32.read}で確かめ、さらに盤面として許される大きさか検査する必要があります。
+実行結果が\code{2n}でも、これだけで\textbf{保存形式が正しいと分かったわけではありません}。例えば\code{board-size=abc}も二つに分かれます。値が数値であるかを\code{U32.read}で確かめ、さらに盤面として許される大きさか検査する必要があります。
 
 \code{String.join}は文字列のリストを区切り文字でつなぐ操作です。文字列操作を手動の再帰で毎回作るのではなく、必要に合う標準APIを使いましょう。
 
@@ -324,12 +328,6 @@ bend examples/03_list.bend
 
 \sample{40_list_map.bend}{mapで各要素を変えてから合計する}
 
-\begin{lstlisting}[caption={要素ごとの変換と集計}]
-xs = {[1, 2, 3] : List<U32>}
-ys = List.map(~U32, ~U32, ~plus_one, xs)
-List.foldl(~&1, ~U32, ~U32, ~add, ys, 0)
-\end{lstlisting}
-
 \code{plus_one}は一つの数値へ1を足す関数です。\code{List.map}はこれを各要素へ適用します。結果のリスト\code{ys}は\code{[2,3,4]}なので、\code{List.foldl}で合計すると\code{9}になります。
 
 \begin{lstlisting}[language={},caption={各要素を変換して合計する}]
@@ -345,22 +343,17 @@ bend examples/40_list_map.bend
 
 \code{List.range(4n)}で\code{[0,1,2,3]}を作り、\code{small}で3未満の値だけを残します。残るのは\code{[0,1,2]}です。それを\code{List.foldl}で足すと\code{3n}になります。
 
-\begin{lstlisting}[caption={絞り込みと集計を分ける}]
-xs = List.range(4n)
-ys = List.filter(~Nat, ~small, xs)
-List.foldl(~&2, ~Nat, ~Nat, ~sum, ys, 0n)
-\end{lstlisting}
+\code{map}は要素ごとに変換し、\code{filter}は条件で選び、\code{foldl}は左から順に一つの結果へ集約します。これらは関数を引数に取る\term{高階関数}です。\code{foldl}の初期値\code{0n}を\code{5n}に変えると、結果は\code{8n}になります。
 
-\code{foldl}は、左から順に「途中までの結果」と「次の要素」をまとめていきます。最後の\code{0n}は合計の初期値です。最初の値を5にすれば結果は8になります。これらは関数を引数に受け取る\term{高階関数}です。難しい仕組みだから使うのではなく、必要な操作がはっきりしているから使っています。
+\begin{lstlisting}[language={},caption={選んだ値の合計を確認する}]
+bend examples/17_list_pipeline.bend
+3n
+\end{lstlisting}
 
 \section{並べ替えると最初の値が変わる}
 順位やスコアの一覧を小さい順に見たいなら、\code{List.sort}を使います。
 
 \sample{38_list_sort.bend}{標準のsortで三つの整数を昇順に並べる}
-
-\begin{lstlisting}[caption={比較の関数をsortに渡す}]
-sorted = List.sort(~U32, ~U32.is_le, [7, 2, 4])
-\end{lstlisting}
 
 \code{U32.is_le(a,b)}は「aがb以下なら真」を返す関数です。この比較を使えば、\code{[7,2,4]}は\code{[2,4,7]}の順になります。\code{List.head}で最初の要素を取り出すと\code{2}です。
 
@@ -381,13 +374,12 @@ bend examples/38_list_sort.bend
 
 この例では2番目の値を17、7番目の値を25へ書き換え、2番目の値を読みます。
 
-\begin{lstlisting}[caption={更新された配列を次へ渡す}]
-a = Array.new(U32, 3n, 0)
-b = Array.set(U32, a, 2, 17)
-c = Array.set(U32, b, 7, 25)
-\end{lstlisting}
+\code{Array.set}は更新済みの配列を返します。\code{Array.get}は配列と読み出した値の組を返すので、必要に応じて両方を受け取ります。最終結果は\code{17}です。添字は0から始まるので、番号2は三つ目の要素です。以前の\code{a}を後から勝手に使い回さず、\code{b}、\code{c}と\textbf{更新後の値を受け渡す}ことが、所有権の基本です。
 
-\code{Array.set}は更新済みの配列を返します。\code{Array.get}は配列と読み出した値の組を返すので、必要に応じて両方を受け取ります。最終結果は\code{17}です。以前の\code{a}を後から勝手に使い回さず、\code{b}、\code{c}と\textbf{更新後の値を受け渡す}ことが、所有権の基本です。
+\begin{lstlisting}[language={},caption={配列の更新と読出しを確かめる}]
+bend examples/18_array_mutations.bend
+17
+\end{lstlisting}
 
 添字が範囲外のときにどうなるかはAPIの実装に依存するため、ゲームからはそのような添字を渡さないようにします。第14章の座標変換と組み合わせれば、画面の外から盤面外の添字を作らないようにできます。
 
@@ -396,14 +388,12 @@ c = Array.set(U32, b, 7, 25)
 
 \sample{39_array_to_list.bend}{配列をリストに変換して合計する}
 
-\begin{lstlisting}[caption={配列をリストへ変換して集計する}]
-xs = Array.new(U32, 2n, 1)
-ys = Array.set(U32, xs, 0, 7)
-items = Array.to_list(~U32, ys)
-List.foldl(~&1, ~U32, ~U32, ~add, items, 0)
-\end{lstlisting}
-
 配列には4要素あり、最初はすべて1です。0番目だけ7へ変えるので、合計は\(7+1+1+1=10\)です。最後の返り値は\code{10}になります。
+
+\begin{lstlisting}[language={},caption={配列の集計を確かめる}]
+bend examples/39_array_to_list.bend
+10
+\end{lstlisting}
 
 リストの操作を使いたいから変換したのであって、\textbf{配列のまま扱える処理まで必ず変換する必要はありません}。データをどのように利用するかによって選びます。
 
@@ -411,6 +401,11 @@ List.foldl(~&1, ~U32, ~U32, ~add, items, 0)
 \sample{30_array_clone.bend}{配列を二つの独立した値に複製する}
 
 \code{Array.clone}は独立した複製を作ります。一方の0番目を17に変えても、もう一方の0番目は5のままです。合計は\code{22}となります。
+
+\begin{lstlisting}[language={},caption={独立した配列の値を確認する}]
+bend examples/30_array_clone.bend
+22
+\end{lstlisting}
 
 \code{Array.fork}はこれとは異なり、同じ配列を共有するハンドルを作る操作です。共有した配列への書き込みには競合や原子的操作の問題が伴います。第19章でその違いを扱います。
 
@@ -447,7 +442,23 @@ result = Set.has(s1, "2,3")
 bend examples/05_marking.bend
 \end{lstlisting}
 
-途中の\code{s0}、\code{s1}、\code{s2}は別々に扱われる値です。集合を操作した結果として返ってきた値を次の行へ渡し、すでに消費した集合を再び使うことはしません。これがBendの所有権に沿った使い方です。
+集合を操作すると、後続の操作に使う集合が返ります。\code{s0}から\code{s1}、\code{s2}へ順に受け渡し、消費した値を再利用しません。
+
+\section{リストからSetを作る}
+旗を保存した座標リストに、同じマスが二回入っている場合を考えます。\code{List}は重複を保持しますが、\code{Set}はキーの\textbf{有無}だけを記録します。既存のリストから集合を作る\code{Set.from_list}と、集合の要素をリストに戻す\code{Set.to_list}を試しましょう。
+
+\sample{50_set_from_list.bend}{重複する座標リストを集合へ変換する}
+
+\begin{lstlisting}[language={},caption={リストから集合を作り直す}]
+bend examples/50_set_from_list.bend
+\end{lstlisting}
+
+入力の\code{["0,0", "1,1", "0,0"]}は三要素ですが、\code{Set.from_list}で集合にすると二つのキーだけが残ります。存在しない\code{"3,3"}を\code{Set.del}で削除しても変化しません。\code{Set.to_list}で取り出したリストの長さを調べるため、表示は\code{2n}です。
+
+\code{Set.to_list}が返すキーの\textbf{並び順}を、入力リストの順序と同じだと思ってはいけません。今回確認したのは要素数と重複排除です。画面で座標を一定順に表示したいなら、別途並べ替えを行います。
+
+\exercise{\code{50_set_from_list.bend}の削除対象を\code{"1,1"}に変え、結果を予想してみましょう。さらに入力リストに\code{"2,2"}を追加したとき、集合の要素数がいくつになるか確かめてみましょう。}
+
 
 \section{戦績を名前と数値で記録する}
 今度は\code{"wins"}という名前から勝利回数を取り出したいとします。「キーがあるか」だけではなく、キーに対応する数値が必要なので\code{Map}を選びます。
@@ -485,13 +496,6 @@ bend examples/36_map_missing.bend
 
 これを保存データに応用するとき、登録されていなければ0回と扱ってよい設定なのか、未登録をエラーにすべき項目なのかを先に決めます。後者なら\code{Map.has}などで区別する必要があります。
 
-\section{重複する座標を追加したら？}
-\sample{16_map_set_api.bend}{Setの重複とMapのキー一覧}
-
-同じ\code{"0,0"}を二度\code{Set.add}しても、重複したキーは一つとして扱います。その後\code{"0,0"}を削除し、残る集合は\code{"1,1"}の一要素です。別の\code{Map}には二つのキーがあり、\code{Map.keys}で一覧を取り出します。両方の個数を足すので結果は\code{3n}です。
-
-\code{Map.keys}の順序が追加した順番と同じだと仮定してはいけません。順番も必要な画面なら、並べ替えの操作や別の順序管理を使います。
-
 \section{Mapの値を上書きし、不要なキーを削除する}
 戦績に\code{"wins"}と\code{"games"}を保存しているとしましょう。勝利が一回増えたら、\code{"wins"}をもう一度登録するのでしょうか。それとも新しいキーが増えるのでしょうか。実際に動かして確かめます。
 
@@ -516,21 +520,12 @@ m4 = Map.del(&2, U32, m3, "games")
 
 \exercise{\code{49_map_update_delete.bend}で\code{"wins"}の上書き値を\code{12}に変えると、表示はどうなるでしょうか。次に\code{Map.del}の削除対象を\code{"not-found"}に変え、残るキーの個数と結果を予想してみましょう。}
 
-\section{リストからSetを作る}
-旗を保存した座標リストに、同じマスが二回入っている場合を考えます。\code{List}は重複を保持しますが、\code{Set}はキーの\textbf{有無}だけを記録します。既存のリストから集合を作る\code{Set.from_list}と、集合の要素をリストに戻す\code{Set.to_list}を試しましょう。
+\section{重複する座標を追加したら？}
+\sample{16_map_set_api.bend}{Setの重複とMapのキー一覧}
 
-\sample{50_set_from_list.bend}{重複する座標リストを集合へ変換する}
+同じ\code{"0,0"}を二度\code{Set.add}しても、重複したキーは一つとして扱います。その後\code{"0,0"}を削除し、残る集合は\code{"1,1"}の一要素です。別の\code{Map}には二つのキーがあり、\code{Map.keys}で一覧を取り出します。両方の個数を足すので結果は\code{3n}です。
 
-\begin{lstlisting}[language={},caption={リストから集合を作り直す}]
-bend examples/50_set_from_list.bend
-\end{lstlisting}
-
-入力の\code{["0,0", "1,1", "0,0"]}は三要素ですが、\code{Set.from_list}で集合にすると二つのキーだけが残ります。存在しない\code{"3,3"}を\code{Set.del}で削除しても変化しません。\code{Set.to_list}で取り出したリストの長さを調べるため、表示は\code{2n}です。
-
-\code{Set.to_list}が返すキーの\textbf{並び順}を、入力リストの順序と同じだと思ってはいけません。今回確認したのは要素数と重複排除です。画面で座標を一定順に表示したいなら、別途並べ替えを行います。
-
-\exercise{\code{50_set_from_list.bend}の削除対象を\code{"1,1"}に変え、結果を予想してみましょう。さらに入力リストに\code{"2,2"}を追加したとき、集合の要素数がいくつになるか確かめてみましょう。}
-
+\code{Map.keys}の順序が追加した順番と同じだと仮定してはいけません。順番も必要な画面なら、並べ替えの操作や別の順序管理を使います。
 
 \section{Map・Set・Arrayは何を基準に選ぶ？}
 「旗があるか」なら\code{Set}、「設定名から値を取り出す」なら\code{Map}、「盤面の何番のマスを更新する」なら\code{Array}が候補になります。ただし、小さい4×4の盤面ならビットマスクで状態を記録する方法もあります。
@@ -540,16 +535,14 @@ bend examples/50_set_from_list.bend
 \exercise{\code{36_map_missing.bend}で\code{"losses"}にも0を登録し、\code{Map.has}の結果がどう変わるか確かめてみましょう。次に\code{16_map_set_api.bend}の\code{Set.del}を外した結果を予想してから実行し、照合してみましょう。}
 
 \chapter{失敗、選択肢、依存する値}
-\sectiongoal{「値がない」と「操作を受け付けない」を区別し、型を選べるようになる。}
+\sectiongoal{値の有無・失敗・選択・組を表す型を選び、値の使用回数と依存する証拠を区別できるようになる。}
 
 \section{0を返せば十分だろうか}
 \begin{pointbox}
 「値が見つからない」という情報まで消して0にしてしまうと、本当に0という値を返す場合と区別できません。\code{Some{0}}と\code{None{}}を区別する\code{Maybe}なら、この二つを正しく扱えます。
 \end{pointbox}
 
-座標を調べる関数が0を返したとします。これは「周囲の地雷数が0」なのか、「その座標が見つからなかった」のか、関数の外からは判断できません。値そのものと、値を得られなかったという状況を別々に表す必要があります。
-
-前巻で学んだ\code{Maybe}は、\code{Some{value}}と\code{None{}}を区別します。存在しなかった理由までは必要ない場合に便利です。例えば数値として読めない文字列を\code{U32.read}へ渡すと\code{None{}}になり得ます。既出の\code{15_string_parse.bend}をもう一度見て、成功と失敗でどの分岐を通るか確認しましょう。
+第4章の\code{Map.get}でも、登録済みの0と既定値0を区別する必要がありました。前巻で学んだ\code{Maybe}は、\code{Some{value}}と\code{None{}}を区別します。存在しなかった理由までは必要ない場合に便利です。例えば数値として読めない文字列を\code{U32.read}へ渡すと\code{None{}}になり得ます。既出の\code{15_string_parse.bend}をもう一度見て、成功と失敗でどの分岐を通るか確認しましょう。
 
 \section{失敗の理由を知りたいときはResult}
 マインスイーパーでは「すでに開いたマスには旗を付けられない」という操作を考えます。失敗したことだけでなく、なぜ操作できないかを伝えたいとき、\code{Result}を使います。
@@ -569,31 +562,6 @@ def flag(s: Cell) -> Result<&2, &2, String, Cell>:
 
 \code{Result}を読む際は、\textbf{成功の値の型}と\textbf{失敗の理由の型}を別々に確かめましょう。この例では成功の値は\code{Cell}で、失敗の理由は\code{String}です。\code{Result}の宣言には数量引数も含まれているため、型を記すときは\code{Result<&2, &2, String, Cell>}のようになります。こうした追加の型引数を適当に省略すると、型検査で失敗することがあります。
 
-\section{複数の値を返すことと、二種類の結果とは違う}
-\code{A & B}は二つの値をまとめた組です。\code{Map.get}が「辞書と読み出した値」を返すのは、\textbf{両方を同時に持っている}からです。一方、\code{Either}の\code{Inl}と\code{Inr}は、\textbf{どちらか一方が入っている}ことを表します。\code{Result}はこの発想を成功・失敗という用途に特化した型です。
-
-\code{Sigma}はさらに一般的な組で、\textbf{最初の値によって次の値の型が決まる}場合に使います。普通の二つの数を返すだけなら依存型にする必要はありません。この段階では「普通の組と、依存する組を区別できる」ことを目標にし、実際の存在命題と依存型は証明のPartで扱います。
-
-\section{PairとExistsを一つのコードで比べる}
-マインスイーパーで「横座標と縦座標」を返すなら、二つの値の型は互いに独立しています。しかし「ある数と、その数が条件を満たす証拠」を返すなら、後ろの値の型は前の数によって変わります。ここで\code{Pair}と\code{Exists}を実際に比べてみましょう。
-
-\sample{52_pair_exists.bend}{独立した二つの値と、条件を満たす値の組}
-
-\begin{lstlisting}[language={},caption={組と存在する値を実行する}]
-bend examples/52_pair_exists.bend
-\end{lstlisting}
-
-表示は\code{5}です。まず\code{coordinate()}は\code{Tuple{1, 2}}を返します。\code{sum_coordinate}が二つの座標を足すので\code{3}です。この二つはともに\code{U32}であり、片方の値によってもう片方の型が変わることはありません。
-
-\code{Exists}では、最初の値\code{n}を選んだ後で、二番目の値が満たす型が決まります。この例は「\code{n + 1 = 3}となる自然数\code{n}が存在する」という主張です。\code{2n}を選べば\code{Nat.add(2n, 1n)}は\code{3n}になるため、\code{{==}}でその等式を示せます。\code{witness_number}は組から\code{2n}を取り出して\code{U32}へ変換します。したがって、先ほどの\code{3}に\code{2}を足して\code{5}です。
-
-\begin{pointbox}
-標準の\code{Pair(A, B)}も\code{Exists(A, P)}も、内部では\code{Sigma}を使って表現されます。\code{Pair}では二番目の型が最初の値に依存しません。\code{Exists}では\code{P(n)}のように依存します。ただし、\textbf{型検査に成功したこと}と\textbf{任意の自然数についての法則を証明したこと}は別です。この例が与えるのは\code{n=2}という一つの具体的な証拠です。すべての値に関する証明は第16章で学びます。
-\end{pointbox}
-
-\Needspace{45mm}
-\exercise{\code{coordinate()}を\code{Tuple{4, 5}}へ変更し、表示がどう変わるか予想してから実行しましょう。次に\code{next_is_three()}の\code{2n}だけを\code{1n}へ変えて型検査し、なぜ\code{{==}}では証拠を作れなくなるのか説明してみましょう。最後に、座標を返すだけなら\code{Exists}より\code{Pair}が自然な理由を考えてみましょう。}
-
 \section{Eitherを使って「どちらか一方」を表す}
 「設定ファイルに数値がある場合」と「説明文をそのまま扱う場合」の二種類を一つの値として持ちたいとします。二つが\textbf{同時にある}わけではないので、普通の組とは違います。\code{Either}は左側の\code{Inl}または右側の\code{Inr}で、異なる二種類の値を受け取れる型です。
 
@@ -612,6 +580,31 @@ match choice:
 
 \exercise{\code{main}から右側の\code{Inr}に短い文字列を渡し、返り値を予想してから実行しましょう。}
 
+\section{PairとExistsを一つのコードで比べる}
+\code{Either}と違い、\code{A & B}は二つの値を同時に持つ組です。第4章の\code{Map.get}が辞書と読み出した値を返すのも、このためです。マインスイーパーで「横座標と縦座標」を返すなら、二つの値の型は互いに独立しています。しかし「ある数と、その数が条件を満たす証拠」を返すなら、後ろの値の型は前の数によって変わります。ここで\code{Pair}と\code{Exists}を実際に比べてみましょう。
+
+\sample{52_pair_exists.bend}{独立した二つの値と、条件を満たす値の組}
+
+\begin{lstlisting}[language={},caption={組と存在する値を実行する}]
+bend examples/52_pair_exists.bend
+\end{lstlisting}
+
+表示は\code{5}です。まず\code{coordinate()}は\code{Tuple{1, 2}}を返し、\code{sum_coordinate}で合計\code{3}を求めます。どちらの座標も\code{U32}で、値が変わってももう一方の型は変わりません。
+
+\code{Exists}では、最初の値\code{n}を選んだ後で、二番目の値が満たす型が決まります。この例は「\code{n + 1 = 3}となる自然数\code{n}が存在する」という主張です。\code{2n}を選べば\code{Nat.add(2n, 1n)}は\code{3n}になるため、\code{{==}}でその等式を示せます。\code{witness_number}は組から\code{2n}を取り出して\code{U32}へ変換します。したがって、先ほどの\code{3}に\code{2}を足して\code{5}です。
+
+\begin{pointbox}
+標準の\code{Pair(A, B)}も\code{Exists(A, P)}も、内部では\code{Sigma}を使って表現されます。\code{Pair}では二番目の型が最初の値に依存しません。\code{Exists}では\code{P(n)}のように依存します。ただし、\textbf{型検査に成功したこと}と\textbf{任意の自然数についての法則を証明したこと}は別です。この例が与えるのは\code{n=2}という一つの具体的な証拠です。
+
+\[
+ P(n) = (n+1=3)
+\]
+と書けば、\code{Exists(Nat, P)}が求める組は\(n\)と\(P(n)\)の証拠です。例えば1を選ぶと、必要な証拠は\(1+1=3\)へ変わります。整数の組なら\code{(1,2)}も\code{(2,2)}も型の上では問題ありませんが、存在型では二つ目を自由に選べません。証拠を実行時の真偽値として返しているのではないことにも注意してください。すべての値に関する証明は第16章で学びます。
+\end{pointbox}
+
+\Needspace{45mm}
+\exercise{\code{coordinate()}を\code{Tuple{4, 5}}へ変更し、表示がどう変わるか予想してから実行しましょう。次に\code{next_is_three()}の\code{2n}だけを\code{1n}へ変え、\code{--verdict}で証明検査してみましょう。必要な等式が変わるため、元の証拠では合格できません。最後に、座標を返すだけなら\code{Exists}より\code{Pair}が自然な理由を考えてみましょう。}
+
 \section{Kindと数量指定は何を制限しているのか}
 一見難しい型を暗記するより先に、\code{bend base Result}などで公開された型の引数を確認しましょう。たとえば\code{Result}の数量は失敗側と成功側でそれぞれ指定されます。型の名前だけから勝手に省略しないことが大切です。
 \begin{lstlisting}[language={},caption={型と数量指定を調べる}]
@@ -620,11 +613,51 @@ bend base Either
 bend base List.foldl
 \end{lstlisting}
 
-ここまでの\code{Map.get}や\code{List.filter}では、\code{&1}・\code{&2}・\code{Type}・\code{Data}などを見ました。これらは装飾ではありません。ある値を複数回使ってよいか、使った後に戻す必要があるかに関係します。\code{Kind}はそうした型の分類を表し、\code{Quant}は数量を指定する仕組みです。
+ここまでの\code{Map.get}や\code{List.filter}では、\code{&1}・\code{&2}・\code{Type}・\code{Data}などを見ました。\code{Quant}は使用回数を表し、\code{Kind}は型が許容する使用回数の上限を表します。Bend 2.0.39では次の三つを区別します。
 
-最初に覚えるべき手順は三つです。関数の引数の型を読むこと、返り値で所有権が戻るかを見ること、複製が必要なら適切な数量指定を使うことです。すべての種類の数量を暗記するより、\code{Set.has}と\code{File.read}のような実例で意味を確認すると混乱しません。
+\begin{center}
+\begin{tabularx}{\linewidth}{@{}lllX@{}}
+\toprule
+数量 & 変数の印 & 使用回数 & 意味\\\midrule
+\code{&0} & \code{-x} & 実行時0回 & 型・証明に使い、実行時には消去\\
+\code{&1} & \code{x} & 高々1回 & 使わなくてもよい\\
+\code{&2} & \code{+x} & 複数回可 & 値の型が\code{Data}であることが必要\\
+\bottomrule
+\end{tabularx}
+\end{center}
 
-\exercise{「座標を探したが見つからない」「保存が失敗したので理由を知らせたい」「辞書と読み出した値を返したい」それぞれに、\code{Maybe}、\code{Result}、組のどれが適切かを選び、理由を説明してみましょう。}
+\code{Type}は\code{Kind(&1)}、\code{Data}は\code{Kind(&2)}の略記です。\code{U32}は\code{Data}ですが、変数を普通に宣言すれば高々1回だけ使えます。例えば次のコードを\code{quantity_demo.bend}として保存しましょう。
+
+\begin{lstlisting}[caption={数値を二度利用する}]
+import Base
+
+def twice(+x: U32) -> U32:
+  (x + x : U32)
+
+def main() -> U32:
+  twice(7)
+\end{lstlisting}
+
+\begin{lstlisting}[language={},caption={数量指定を試す}]
+bend quantity_demo.bend --check-only
+bend quantity_demo.bend
+14
+\end{lstlisting}
+
+\code{+x}の\code{+}を外して同じ関数を型検査すると、一つの変数を二度使うため拒否されます。反対に、\code{Array}は\code{Type}なので、\code{+}を付けて配列そのものを二度使うことはできません。配列が二つ必要なら第3章の\code{Array.clone}を使います。
+
+\begin{lstlisting}[caption={許可された操作で配列を複製する}]
+import Base
+
+def copies(a: Array<U32>) -> Array<U32> & Array<U32>:
+  Array.clone(U32, a)
+\end{lstlisting}
+
+この定義だけを\code{array_copies.bend}に置き、\code{bend array_copies.bend --check-only}で検査できます。\code{copies}の引数を\code{+a}にし、関数本体を\code{(a, a)}へ変えると拒否されます。\code{Result<a,b,E,A>}のような型では、各要素の使用可能な数量を型引数で指定します。結果型自身の種類は\code{Kind(a <&> b)}で、二つの数量の小さい方になります。例えば一方が\code{Type}なら組全体を自由に複製できません。
+
+最初に覚えるべき手順は三つです。関数の引数の型を読むこと、返り値で所有権が戻るかを見ること、複製が必要なら許可された複製操作を選ぶことです。数量指定を変えるだけで任意の値を複製できるわけではありません。すべての種類の数量を暗記するより、\code{Set.has}と\code{File.read}のような実例で意味を確認すると混乱しません。
+
+\exercise{「座標を探したが見つからない」「保存が失敗したので理由を知らせたい」「辞書と読み出した値を返したい」それぞれに適切な型を選びましょう。次に\code{quantity_demo.bend}の\code{+}を外した場合と\code{array_copies.bend}の変更を実際に型検査し、なぜ数値と配列で複製の方法が異なるか説明してみましょう。}
 \part{入出力と並行処理}
 \partchaptertoc
 \chapter{IOを読む}
@@ -693,7 +726,22 @@ bend examples/12_file_write.bend
 \section{成功と失敗を型で追う}
 \code{File.open}は\code{IO(Result<...,File>)}を返します。外部の操作であることに加え、その操作が失敗し得ることを表す型です。この例では\code{IO.try}で成功したファイルを取り出し、開けなかった場合は失敗を伝えます。
 
-書き込みを行う\code{File.write}はハンドルと\code{Result}を返すので、\code{Done}と\code{Fail}を\code{match}で分けます。失敗したら後の処理へ進まないというだけでなく、\textbf{閉じ忘れを防ぐ}ように両方の分岐で\code{File.close}しています。
+書き込みを行う\code{File.write}はハンドルと\code{Result}を返すので、\code{Done}と\code{Fail}を\code{match}で分けます。どの分岐で何を所有しているかを表にしてみましょう。
+
+\begin{center}
+\begin{tabularx}{\linewidth}{@{}L{35mm}L{27mm}X@{}}
+\toprule
+操作と結果 & 所有する値 & 次の処理\\\midrule
+openのFail & ハンドルなし & エラーを伝える\\
+openのDone & File & 読み書きする\\
+writeのDone & 返されたFile & 続けるか閉じる\\
+writeのFail & 返されたFile & 閉じてエラーを伝える\\
+closeの後 & ハンドルなし & そのFileを使わない\\
+\bottomrule
+\end{tabularx}
+\end{center}
+
+この例は成功・失敗の両方で\code{File.close}を呼びます。ただし\code{File.close}の返り値は\code{IO(Unit)}であり、書き込みが永続化されたことを表す\code{Result}ではありません。\code{"w"}による上書きと原子的な名前置換の違いは第21章で扱います。
 
 \section{読み戻せたら保存を確認できる}
 ファイルに文字列を書いたとしても、保存した内容を本当に使えるかはまだ分かりません。今度は読み込みを試します。
@@ -741,7 +789,7 @@ File.write_bytes(file, [0, 10, 13, 255])
 \code{File.read_bytes(input, 16)}の\code{16}は一度に読み取る最大量です。4バイトのファイルからは4要素が返りますが、任意のファイルから必ず16バイトを読み取れるわけではありません。また、要素数が4でも、値と順序が正しいとは限りません。
 
 \begin{pointbox}
-本書のCIでは、Bendの出力\code{4}だけでなく、\textbf{実際のファイルの4バイト}が\code{00 0A 0D FF}であることを別のプログラムで確かめています。読み取れた「量」と読み取れた「内容」を分けて確認するためです。
+Bendの出力\code{4}に加え、\textbf{実際のファイルの4バイト}が\code{00 0A 0D FF}であることも別のプログラムで照合しました。読み取った量だけでは、内容や順序が正しいとは限りません。
 \end{pointbox}
 
 ファイルの中身も自分で見てみましょう。Python 3を使うと、保存された各バイトを16進数で表示できます。
@@ -797,7 +845,11 @@ length  first  second  third  fourth
 
 5バイトのファイルでは3回目に1バイト返るため、3回の読み取りだけでは終端を直接観測できません。\textbf{4回目の空リスト}によって、今回の通常ファイルで終端に達したことを確認できます。ファイルの内容が変化していないことと、存在しないファイルを正常な空ファイルと取り違えないことも検査しています。
 
-ただし、これは\textbf{0〜5バイトの通常ファイルに対する有限の実行検査}です。パイプやソケット、途中で短く返る読み取り、すべてのOSの挙動を保証するものではありません。長さだけで値や順序の一致も分からないので、前節の\code{00 0a 0d ff}という実バイトの照合も必要です。
+表は\textbf{0〜5バイトの通常ファイルに対する有限の実行検査}です。さらにリポジトリの別の検査では、4種類のバイト列の長さ0〜13の接頭辞を使い、最大2バイトの読み取りを6回行って、長さと内容を56条件で照合しています。
+
+例えば8バイトと9バイトのファイルが最初の8バイトまで同じなら、4回の読み取りだけでは区別できません。5回目に空リストが返れば8バイトの方は終端に達しています。同じ理由で、6回の読み取りでは12バイトと13バイトを区別できません。読み取った長さが上限と等しいだけでは、終端を観測したとは言えません。
+
+パイプやソケット、途中で短く返る読み取り、すべてのOSの挙動を保証するものではありません。長さだけで値や順序の一致も分からないので、前節の\code{00 0a 0d ff}という実バイトの照合も必要です。
 
 \exercise{\code{54_binary_chunks.bend}の読み取り上限を2から3に変え、0〜5バイトのファイルで4回の表示がどう変わるか予想してから試してみましょう。次に、読み取り上限より長いファイルを終端まで読むための反復を考えてみましょう。}
 
@@ -821,6 +873,20 @@ match value:
 
 \code{IO.get_env}の結果は\code{Result}です。\code{Done}の場合は文字列を受け取り、\code{Fail}の場合は例のように既定動作へ分岐できます。エラー内容が必要なら、\code{Fail}の値を捨てずに利用します。環境変数の中身をそのままログに出すと、パスワードなどの機密情報を漏らす可能性があります。この例では値そのものではなく長さだけを出力します。
 
+\code{PATH}は環境によって長さが変わるので、一定の出力で実験するには別の変数を使いましょう。\code{19_environment.bend}のコピーを作り、\code{IO.get_env("PATH")}を\code{IO.get_env("BEND_LESSON_VALUE")}に変え、\code{env_demo.bend}として保存します。Linuxではネイティブ実行ファイルを作った後、次のように三つの状態を指定できます。
+
+\begin{lstlisting}[language={},caption={環境変数の有無と空文字列を比較する}]
+bend env_demo.bend -o env_demo
+env -u BEND_LESSON_VALUE ./env_demo
+0
+BEND_LESSON_VALUE= ./env_demo
+0
+BEND_LESSON_VALUE=BEND ./env_demo
+4
+\end{lstlisting}
+
+最初の0は\code{Fail}、次の0は空文字列を受け取った\code{Done}に対応します。表示だけでは両者を区別できないので、必要なら\code{Result}の分岐を残しましょう。
+
 \code{IO.now}は時間の計測、\code{IO.sleep}は待機、\code{IO.random_u32}は乱数を扱います。いずれも外部環境に関わりますが、返り値の型と確認する方法は違います。まず時計から試しましょう。
 
 \section{時計と待機を組み合わせる}
@@ -842,13 +908,13 @@ IO.print(Nat.show(Nat.sub(finish, start)))
 
 現行のネイティブ・JavaScript実装では\code{IO.now}はミリ秒単位で経過時間を測るための時計値を返します。\textbf{年月日や日本時間の時刻ではありません}。\code{Nat.sub(130n, 100n)}の結果は常に\code{30n}ですが、時計から取得する値は実行ごとに異なります。
 
-\code{IO.sleep(20)}は20ミリ秒の待機を要求します。実際の経過時間にはOSのスケジューリングなども含まれるため、\textbf{表示が毎回ちょうど20になるとは限りません}。CIでも出力が数値であることを確認し、20との一致を要求しません。
+\code{IO.sleep(20)}は20ミリ秒の待機を要求します。OSのスケジューリングなどの影響を受けるため、\textbf{表示が毎回ちょうど20になるとは限りません}。
 
 \begin{lstlisting}[language={},caption={表示例（実行環境で値は変わる）}]
 21
 \end{lstlisting}
 
-この\code{21}は表示形式を示す一例であり、固定の期待値ではありません。テストでは二回実行して整数として読めることを確かめます。一方、待機を要求した\code{20}と実測値を等号で比較するテストにはしません。長い処理が割り込む可能性もあるため、ここで時計の精度や待機時間の上限を保証することはできません。
+\code{21}は表示例です。二回の実行で整数が得られることを確認していますが、要求した\code{20}と実測値の一致、時計の精度、待機時間の上限は保証しません。
 
 \begin{pointbox}
 ゲームにタイマーを追加するなら、最初の有効なクリックで計測を開始し、勝敗が決まった時点で終了する構成が考えられます。勝敗の判断は純粋な関数として保ち、時計の取得と表示をアプリ側へ置きます。
@@ -881,7 +947,7 @@ request(ms)   observed condition
 100           finish >= start; elapsed >= 50
 \end{lstlisting}
 
-CIではBendの型検査を通し、プログラムを\textbf{3回実行}してこの条件を確認しています。これは\textbf{有限の受入検査}であり、一般的な保証ではありません。さらに、各待機で観測した差の合計が、外側の単調時計で測ったプロセス全体の時間を大幅に超えないかも調べます。10と50はLinux CIで待機が完全に無視されていないかを見るための\textbf{緩い受入下限}であり、すべてのOSでの精度保証や厳密な待機時間の仕様ではありません。上限も保証していません。
+Linuxで型検査を行い、プログラムを\textbf{3回実行}して表の条件を照合しました。観測差の合計も、外側の単調時計で測った実行時間と比べています。10と50は待機が無視されていないか調べるための\textbf{緩い受入下限}です。この有限の受入検査は、他OSの時計精度や厳密な待機時間の上下限を保証しません。
 
 \code{Nat.sub(finish, start)}だけを表示すると、時計が逆行しても自然数の減算結果が0になり、問題を見落とす可能性があります。そのため、この検証では差にする前の値を表示して\code{start <= finish}を直接調べます。ゲームのタイマーでも、外部の時計を読む処理と、読み取った数値を扱う純粋な計算を分けると確認しやすくなります。
 
@@ -920,7 +986,7 @@ IO.print(U32.show(value))
 \end{lstlisting}
 
 
-実行結果は7です。\code{IO.pure(U32,7)}は外部に作用せず7を返すIO計算です。ここで分かるのは、\textbf{計算を開始して結果を受け取れること}です。複数のCPUコアを使ったとか、処理時間が短くなったとまでは言えません。
+実行結果は7です。\code{IO.pure(U32,7)}は外部に作用せず7を返します。ここで確認したのは\textbf{計算を開始して結果を受け取れること}であり、CPUコアの使用数や速度ではありません。
 
 \section{Chanは何を受け渡すのか}
 \code{Chan}は\term{チャネル（channel）}と呼ばれ、値の送信と受信に使います。\code{Chan.new}はチャネルを用意し、\code{Chan.send}は値を送信し、\code{Chan.recv}は値を受け取ります。\code{Chan.close}でチャネルを閉じます。
@@ -1012,18 +1078,27 @@ bend examples/53_chan_poll.bend
 
 最初に容量1のチャネルを作ります。まだ何も送らずに、待機時間0ミリ秒で\code{Chan.try_recv}を呼ぶと\code{Wait{Unit{}}}になります。次に9を送った後、もう一度受信を試すと\code{Ready{Some{9}}}となります。二行の表示は、この二つの状態に対応します。
 
-サンプル内の\code{poll_number}は、\code{Wait}なら表示用に0を返し、\code{Ready{Some{number}}}ならその数値を返します。\textbf{0はPollの返り値そのものではありません。}受信した数値0でも表示は0になるため、実際のアプリケーションでは\code{match}の分岐を保ったまま扱いましょう。また、\code{Ready{None{}}}はチャネルが閉じて受信できる値が残っていない状態ですが、このプログラムは閉じた後の受信を試していません。
+サンプル内の\code{poll_number}は、\code{Wait}なら表示用に0を返し、\code{Ready{Some{number}}}ならその数値を返します。\textbf{0はPollの返り値そのものではありません。}受信した数値0でも表示は0になるため、実際のアプリケーションでは\code{match}の分岐を保ったまま扱いましょう。また、\code{Ready{None{}}}はチャネルが閉じて受信できる値が残っていない状態ですが、このプログラムは閉じた後の受信を試していません。閉鎖まで試すには、コピーしたサンプルの\code{demonstrate}の最後の\code{Chan.close(U32, chan)}を次の三行に置き換えます。
+
+\begin{lstlisting}[caption={閉じたチャネルからの受信を追加する}]
+    Unit <- Chan.close(U32, chan)
+    ended: Poll<&1, &1, Maybe<&1, U32>, Unit> <-
+      Chan.try_recv(U32, chan, 0)
+    IO.print(U32.show(poll_number(ended)))
+\end{lstlisting}
+
+この変更後の表示は0、9、100の三行です。100は元の\code{poll_number}が終了状態に付けている表示用の数値です。未送信の0、値を受信した9、閉鎖後の100を分けて観察できます。これは容量1、送信した値を読み切った後に閉じる場合の有限実験です。
 
 \exercise{\code{53_chan_poll.bend}で送る9を17に変えて実行してみましょう。最初の0はなぜ変わらないのでしょうか。次に、表示用の0と、本当に数値0を受信した場合を区別するには、\code{poll_number}をどう変更すればよいか考えてみましょう。}
 
 \begin{pointbox}
-この実習で確認したのは、\textbf{空のチャネルでの\code{Wait}と送信後の\code{Ready{Some}}}です。閉鎖後の受信、送信側の待機、時間の競合、仕事の取り消しまで検証したわけではありません。
+元の実習と変更後の実習で、空のチャネルでの\code{Wait}、送信後の\code{Ready{Some}}、読み切って閉じた後の\code{Ready{None}}を区別します。閉鎖時に値が残っている場合、送信側の待機、時間の競合、仕事の取り消しまで検証したわけではありません。
 \end{pointbox}
 
 \section{いつ使うべきか}
 小さなマインスイーパーの通常の操作は、まず一つずつ順番に実装する方が理解しやすいでしょう。一方、時間のかかる分析や外部処理を追加する場合には、処理を分ける選択肢があります。並行処理が必要になるまでは、単純な純粋関数と順序どおりのIOで十分です。
 
-\exercise{\code{21_io_fork.bend}が7を返す理由を説明してみましょう。次に\code{IO.pure}の7を別の数値へ変え、\code{IO.join}が同じ数値を受け取れるか確かめましょう。}
+\exercise{\code{21_io_fork.bend}が7を返す理由を説明してみましょう。次に\code{IO.pure}の7を別の数値へ変え、\code{IO.join}が同じ数値を受け取れるか確かめてみましょう。}
 \chapter{TCP、UDPと外部環境}
 \sectiongoal{通信の開始・送受信・終了と、相手が応答しない場合の扱いを理解する。}
 
@@ -1082,7 +1157,7 @@ TCP.send(client, "B")
 TCP.recv(server, 1)
 \end{lstlisting}
 
-送りたいデータをまず\textbf{一文字、一バイト}に限定したのは、TCPの受信単位とアプリのメッセージ境界を混同しないためです。\code{TCP.recv(server, 1)}は最大1バイトだけを受け取り、成功時には\code{Some}、相手の送信が終わった後のEOFでは\code{None}を返します。文字列を受け取っても、複数バイトの完全な文章だとは限りません。
+送りたいデータをまず\textbf{一文字、一バイト}に限定したのは、TCPの受信単位とアプリのメッセージ境界を混同しないためです。\code{TCP.recv(server, 1)}は最大1バイトだけを受け取り、返り値はソケットと\code{Result}の組です。\code{Done{Some{message}}}ならデータを取得でき、相手の送信が終わった後のEOFは\code{Done{None{}}}、通信エラーは\code{Fail}です。文字列を受け取っても、複数バイトの完全な文章だとは限りません。
 
 この実装は\code{TCP.listen}の失敗時、少しずつポート番号を変えて試し、24候補で止めます。待ち受けを無期限に繰り返しません。接続・送信・受信の失敗も\code{Result}で分岐し、取得した\code{Listener}と二つの\code{Socket}を閉じてから終了します。
 
@@ -1196,7 +1271,17 @@ bend examples/31_image_quadrants.bend
 \section{Quaの中へさらにQuaを入れる}
 四つの領域に分けた後、その一つをさらに四分割できます。例えば、左上だけが細かい模様になり、ほかは単色の画像を作れます。このように一つの領域の中に同じ種類の構造が現れるものを\term{再帰的な構造}と呼びます。
 
-先ほどの\code{top_left_color}では、\code{Pix}に到達したらその色を返し、\code{Qua}なら左上の子\code{tl}に対して同じ関数を呼びます。最後には\code{Pix}へ到達するので処理が終わります。前巻の再帰で学んだ「小さくして進める」「終わる場合を設ける」という考え方が、そのまま画像に使えます。
+\code{top_left_color}は\code{Pix}なら色を返し、\code{Qua}なら左上の子\code{tl}を再帰的に調べます。有限の画像をたどると最後は\code{Pix}に到達するため、再帰が終了します。
+
+\code{31_image_quadrants.bend}の\code{make_icon}を次の定義に置き換え、\code{main}は変更せずに実行してみましょう。
+
+\begin{lstlisting}[caption={左上をもう一段分割する}]
+def make_icon() -> Image:
+  Qua{Qua{Pix{255}, Pix{16711680}, Pix{0}, Pix{0}},
+      Pix{0}, Pix{0}, Pix{0}}
+\end{lstlisting}
+
+結果は255です。外側の左上だけでなく、内側の左上も選ぶためです。図全体の色を検査しているわけではありません。右下だけを変更しても、左上を調べる関数の結果は変わらない場合があります。
 
 画像を四つに分ける\code{Qua}の並び順を、画面での見た目に結び付けて覚えておきましょう。コード上では\code{tl, tr, bl, br}の順です。\textbf{左上、右上、左下、右下}であり、時計回りではありません。
 
@@ -1222,7 +1307,7 @@ bend examples/31_image_quadrants.bend
 \code{Pix}は「必ず1画素」という意味ではありません。\code{Qua}でどこまで分割し、\code{App.run}で何画素のウィンドウに表示するかによって、実際の画面で占める面積が決まります。また、画像の木を作ることと、画面上でその画像が正しく描画されたことは別の検査です。
 \end{pointbox}
 
-\exercise{\code{31_image_quadrants.bend}の左上の赤を青（\code{255}）に変え、返り値を予想してから実行してみましょう。次に赤い\code{Pix}を右下へ移し、\code{top_left_color}の結果がどう変わるか確かめてください。表示される図と、プログラムが検査している領域を区別しましょう。}
+\exercise{\code{31_image_quadrants.bend}の左上の赤を青（\code{255}）に変え、返り値を予想してから実行してみましょう。次に赤い\code{Pix}を右下へ移し、\code{top_left_color}の結果がどう変わるか確かめてください。表示される図と、プログラムが検査している領域を区別してみましょう。}
 
 \chapter{Appとイベントの処理}
 \sectiongoal{小さなウィンドウを動かし、イベントを状態の更新へ結び付ける流れを理解する。}
@@ -1250,11 +1335,41 @@ App.run(~U32, ~App{+s => (s, Pix{s}), tick},
   "GUI example", 256, 256, 0)
 \end{lstlisting}
 
-ここで状態\code{s}は一つの\code{U32}です。\code{+s => (s, Pix{s})}は、状態を受け取り、\textbf{状態そのものと、その状態を使って作った画像の組}を返します。Bend 2では値の所有権があるため、表示のために状態を勝手に消費してはいけません。描画した後も次の更新に使うので、元の状態を返しているのです。
+状態\code{s}は\code{U32}です。\code{+s => (s, Pix{s})}は状態と画像の組を返します。描画後も次の更新で状態を使えるように、元の状態を返します。
 
 \code{tick}は\code{List<Event>}と現在の状態を受け取り、次の状態を\code{IO(Maybe<U32>)}として返します。ここで\code{Maybe}が役に立ちます。\code{Some{state}}なら続行、\code{None{}}なら終了です。
 
 サンプルには三つの分岐があります。イベントがない\code{Nil{}}では色を変えずに続行します。\code{Close{}}を受け取った場合は\code{None{}}で終了します。それ以外のイベントを受けたら色の値を1増やして、残りのイベントを再帰的に調べます。つまり、\textbf{マウスをクリックしたときだけ色が変わるプログラムではありません}。キー操作やほかのイベントでも変わることに注意してください。
+
+画面が開かない環境でも、\code{tick}の三分岐を直接調べられます。\code{07_gui_hello.bend}を\code{tick_check.bend}へコピーし、\code{main}を次の二関数に置き換えます。
+
+\begin{lstlisting}[caption={ウィンドウなしでイベントの処理を検査する}]
+def show_state(r: Maybe<U32>) -> IO(Unit):
+  match r:
+    case Some{color}:
+      IO.print(U32.show(color))
+    case None{}:
+      IO.print("Close")
+
+def main() -> IO(Unit):
+  do IO<Unit>:
+    a: Maybe<U32> <- tick([], 7)
+    Unit <- show_state(a)
+    b: Maybe<U32> <- tick([Mouse{0, 0, 0, True{}}], 7)
+    Unit <- show_state(b)
+    c: Maybe<U32> <- tick([Close{}], 7)
+    show_state(c)
+\end{lstlisting}
+
+\begin{lstlisting}[language={},caption={三つの分岐を実行する}]
+bend tick_check.bend --check-only
+bend tick_check.bend
+7
+8
+Close
+\end{lstlisting}
+
+ここで渡したイベントはテスト用の値であり、OSから届いたものではありません。アプリの状態更新を検査する方法と、OSとの接続を検査する方法を分けられます。
 
 \section{マウスから得られるのは盤面の番号ではない}
 マインスイーパーでは、色を増やすだけでは足りません。画面のどこをクリックしたかによって、開くマスを選びたいのです。
@@ -1287,9 +1402,9 @@ bend examples/32_mouse_events.bend
 \section{マインスイーパーのクリック処理につなぐ}
 ここまでの8×8盤面の小例で、画面の入力を盤面の番号へ変換し、無効な入力を区別できるようになりました。ゲームへつなぐときも、\code{tick}で入力を受け、ゲームの規則に従って状態を更新し、\code{view}で新しい画像を作る、という順序は同じです。
 
-実際のゲームは4×4です。練習の8×8盤面は一マス32画素ですが、256×256画素の4×4盤面では一マス64画素になります。次章でゲームの状態と盤面を作り、第14章で入力の境界を検査した後、第21章でこの流れを実際のゲームへ接続します。ここではゲームの内部の型を覚える必要はありません。
+第21章では4×4の基本実装から10×10の発展実装へ進みます。練習の8×8盤面は一マス32画素ですが、256×256画素の4×4盤面では一マス64画素になります。次章でゲームの状態と盤面を作り、第14章で入力の境界を検査した後、第21章でこの流れを実際のゲームへ接続します。ここではゲームの内部の型を覚える必要はありません。
 
-\exercise{まず\code{07_gui_hello.bend}でキー操作と終了を観察し、\code{32_mouse_events.bend}の\code{down}を\code{False{}}に変えた場合の結果を予想し、実行してみましょう。次に、押されていないマウスイベントや盤面外のイベントでは状態を変更しない理由を説明してみましょう。}
+\exercise{まず\code{tick_check.bend}のイベント列に二つのMouseを入れた場合を予想し、実行してみましょう。デスクトップ環境があれば\code{07_gui_hello.bend}でキー操作と終了も観察します。次に\code{32_mouse_events.bend}の内側のMouseの\code{down}を\code{False{}}へ変え、結果を比較してみましょう。押されていないマウスイベントや盤面外のイベントでは、ゲームの状態を変更しない理由を説明してみましょう。}
 
 
 \chapter{マインスイーパーの状態}
@@ -1310,7 +1425,7 @@ bend examples/32_mouse_events.bend
 bend examples/09_minesweeper_status.bend
 \end{lstlisting}
 
-結果は\code{1}です。最初は\code{Hidden}ですが、旗を立てると\code{Flag}となり、\code{is_flag}が1を返すからです。これが最初の小さな完成部分です。
+結果は\code{1}です。最初は\code{Hidden}ですが、旗を立てると\code{Flag}となり、\code{is_flag}が1を返すからです。次の章では複数の入力を検査し、第15章では任意の状態について旗の法則を証明します。
 
 \section{閉じたマスの地雷は見えない}
 ここで一つ疑問があります。閉じたマスの中に地雷があるかどうかは、\code{Hidden}という値だけで表せるでしょうか。表せません。\code{Hidden}は、\textbf{プレイヤーにまだ見えていない}という意味であり、\textbf{地雷がない}という意味ではないからです。
@@ -1325,7 +1440,7 @@ bend examples/09_minesweeper_status.bend
 \end{tikzpicture}
 \end{center}
 
-\code{09_minesweeper_status.bend}は見た目の状態を学ぶための最小例です。盤面全体を管理する参考実装では、内部の地雷位置を別の情報として保持します。後に作る運ゲー無しソルバーへ\textbf{最初から地雷の位置を渡すことはできません}。それでは考えて解くプログラムにならないからです。
+この例は見た目の状態だけを表します。実際のゲームは地雷位置を別に保持します。第22章の運ゲー無しソルバーには、\textbf{地雷位置ではなく公開された数字だけ}を渡します。
 
 \section{左上のマスに隣は何個ある？}
 次に、開いたときの数字を作りましょう。数字は、周囲8方向にある\textbf{地雷の個数}です。しかし左上の隅では、左や上にはマスがありません。隅のマスから調べる対象は三か所だけです。
@@ -1343,6 +1458,19 @@ bend examples/10_board_neighbors.bend
 \end{lstlisting}
 
 結果は\code{2}です。これは「盤面全体に地雷が二つある」という意味ではありません。\textbf{二つの位置からそれぞれ数えた結果を足した値}です。何を\code{main}が返しているかを必ず確認しましょう。
+
+各位置の結果を個別に見たい場合は、\code{10_board_neighbors.bend}の\code{main}だけを次の定義に置き換えます。隅の(0,0)に地雷を置き、三つの位置の数字を比べます。
+
+\begin{lstlisting}[caption={三つの位置の隣接地雷数を個別に表示する}]
+def main() -> IO(Unit):
+  +mines = Set.add(Set.new(), "0,0")
+  do IO<Unit>:
+    Unit <- IO.print(U32.show(adjacent(mines, 0, 1)))
+    Unit <- IO.print(U32.show(adjacent(mines, 1, 1)))
+    IO.print(U32.show(adjacent(mines, 3, 3)))
+\end{lstlisting}
+
+表示は1、1、0です。上や左に盤面がつながっていると考えてはいけません。入力座標が有効な範囲にある場合、隣の座標が範囲内かを調べてから地雷集合を参照することで、端の外を数えないようにしています。
 
 \section{座標を使い、内部では一次元配列に格納する}
 実装では次の小さな関数に座標変換を任せます。\code{x}が横方向の列、\code{y}が縦方向の行です。
@@ -1431,6 +1559,8 @@ bend hit_check.bend
 \end{tabularx}
 \end{center}
 
+六行だけでは縦方向の境界の内側をすべて調べたことにはなりません。例えば(0,32)は\code{Some{8}}、(255,256)は\code{None{}}です。演習でこの二条件も追加して、表示9と0を独立に確認します。
+
 ここで\code{None{}}を0へ置き換えて操作してはいけません。盤面の外をクリックしたことが、左上のマスをクリックしたことになってしまうからです。\code{Maybe}を使う理由は、\textbf{有効な位置と無効な位置を別々に扱う}ためです。
 
 \section{実際の盤面へ渡す前に}
@@ -1456,7 +1586,7 @@ bend hit_check.bend
 \part{仕様駆動開発と形式的証明}
 \partchaptertoc
 \chapter{lawを先に書く}
-\sectiongoal{期待する動きをコードにする前に言葉で決め、法則を実際に実行して検査する。}
+\sectiongoal{期待する動きを法則として記述し、形式的証明の検査と仕様の十分性を区別する。}
 
 \section{「旗を二回押せば戻る」だけで十分？}
 第13章で作った旗の操作を思い出してください。閉じたマスに旗を立て、もう一度押せば閉じた状態へ戻りました。これを「二回操作すると元へ戻る」と言い表せます。
@@ -1474,7 +1604,7 @@ bend hit_check.bend
 \end{tabular}
 \end{center}
 
-この三つが期待する動きです。さらに「二回操作すると元へ戻る」という一般的な性質も加えます。最初から複雑な証明を書く必要はありません。身近な操作の結果から考えればよいのです。
+この三つの動作に加え、「二回操作すると元へ戻る」という一般的な性質も考えます。
 
 \section{小さなlawを書いて確かめる}
 \sample{04_flag_laws.bend}{旗の操作を法則で表す}
@@ -1495,7 +1625,7 @@ law toggle_twice:
 bend examples/04_flag_laws.bend --verdict
 \end{lstlisting}
 
-Lean 4の証明カーネルを用意した環境で実行し、\code{ALL PROOFS CHECK}を確認してください。普通に\code{bend examples/04_flag_laws.bend}と実行して数値を見る場合とは、調べていることが違います。
+Lean 4の証明カーネルを用意した環境で実行し、\code{ALL PROOFS CHECK}を確認してください。このサンプルには\code{main}がないので、通常実行で数値を得る例ではありません。ここでは法則と証明を検査します。
 
 \section{正しいのに、仕様が足りないことがある}
 この例では、開いたマスが旗操作で変わらない法則\code{opened_stays_open}も検査します。ただし\code{toggle_twice}と\code{opened_stays_open}の二つだけでは、「閉じたマスが旗付きになる」という性質までは独立に指定していません。
@@ -1509,14 +1639,18 @@ law hidden_is_marked:
   {toggle(Hidden{}) == Marked{} : Cover}
 \end{lstlisting}
 
-これは学習用の\code{04_flag_laws.bend}にはまだ追加していない\textbf{演習用の法則}です。実装した\code{toggle}に対して成立するはずなので、実際に追加して証明を書いてみましょう。
+これは学習用の\code{04_flag_laws.bend}にはまだ追加していない\textbf{演習用の法則}です。証明を加える前に、既存の二つの法則だけでどこまで実装を制限できるかを試しましょう。
+
+作業用のコピーを作り、\code{toggle}の閉じたマスと旗付きのマスの分岐を、どちらも入力と同じ状態を返すようにします。公開済みの分岐は変更しません。この何もしない実装に対しても、元の二つの法則は成立します。\code{--verdict}は\code{ALL PROOFS CHECK}を返します。
+
+元の実装に戻してから、上の法則と対応する証明を追加すると検査に成功します。しかし、その追加後にもう一度何もしない実装へ変更すると、新しい法則の証明は成立しません。これで、法則の数ではなく要求する性質の内容が大切だと確認できます。
 
 \section{大きなプログラムではファイルを分ける}
 小さな例では、関数と法則と証明を一つのファイルに置くと読みやすくなります。ゲーム全体では数が増えるため、必要に応じて\code{LAWS.bend}に要求、\code{game.bend}などに実装、\code{PROOF.bend}に証明を分けます。役割が分かれていれば、\textbf{法則を弱く書き換えて実装を合格させる}という誤りを避けやすくなります。
 
 この後の章でも、まず一マスの操作を確かめ、次に盤面全体へ対象を広げます。どの操作を証明したのか、忘れずに確認してください。
 
-\exercise{\code{04_flag_laws.bend}に上の\code{hidden_is_marked}と、それに対応する\code{def hidden_is_marked()}の証明を追加し、\code{--verdict}で検査しましょう。次に\code{toggle}の\code{Hidden}の分岐を\code{Hidden{}}のままに変更すると、どの法則が失敗するか予想し、\code{--verdict}の結果と照合してみましょう。}
+\exercise{何もしない実装で元の二つの法則が通るか、予想してから\code{--verdict}で確かめてみましょう。元の実装へ戻し、上の\code{hidden_is_marked}と対応する証明を追加してください。次に何もしない実装へ変え、検査結果が変わる理由を説明し、\code{--verdict}の結果と照合してみましょう。}
 
 \chapter{等式、帰納法、補題と書き換え}
 \sectiongoal{場合分けで終わる証明から、いくらでも大きい値についての証明へ進む。}
@@ -1558,8 +1692,7 @@ law times_zero:
 
 この\code{for x: Nat}があるため、0や3だけを検査する法則ではありません。続く証明の\code{case 0n}は最初の値、\code{case 1n+p}は次の値を表しています。
 
-\section{帰納法で何を再利用しているのか}
-\code{Nat.mul}は第一引数に対して再帰的に定義されています。\code{1n+p}に0を掛けると、定義に従って\code{Nat.add(0n, Nat.mul(p, 0n))}の形になります。\code{Nat.add(0n, t)}は\code{t}なので、残るのは\code{Nat.mul(p, 0n)}です。
+では、帰納法の中で何を再利用しているのでしょうか。\code{Nat.mul}は第一引数に対して再帰的に定義されています。\code{1n+p}に0を掛けると、定義に従って\code{Nat.add(0n, Nat.mul(p, 0n))}の形になります。\code{Nat.add(0n, t)}は\code{t}なので、残るのは\code{Nat.mul(p, 0n)}です。
 
 ここで「\code{p}については0になる」と示した結果を再利用します。それが証明内の次の行です。
 
@@ -1579,9 +1712,34 @@ bend examples/33_nat_induction.bend --verdict
 \section{大きな証明では補題を使う}
 一つの式変形だけでは終わらないときは、別の小さな法則を先に示し、その結果を使うことができます。これを\term{補題}と呼びます。
 
-例えば紙の上で\(a=b\)と\(b=c\)が分かれば、\(a=c\)と結論できます。等式の向きを逆にする操作が\code{Equal.sym}、二つの等式をつなぐ操作が\code{Equal.trans}です。すぐに複雑な証明を書き始める必要はありません。まず「どの中間式が分かれば前へ進めるか」を書き出すと、補題の役割が見えてきます。
+例えば紙の上で\(a=b\)と\(b=c\)が分かれば、\(a=c\)と結論できます。等式の向きを逆にする操作が\code{Equal.sym}、二つの等式をつなぐ操作が\code{Equal.trans}です。ここではBaseの\code{Equal.trans}と同じ考え方を\code{Nat}に限定して書いてみましょう。
 
-\exercise{\code{33_nat_induction.bend}の\code{0n}の場合が何の計算だけで終わるか説明しましょう。次に\code{1n+p}の場合から\texttt{\%times\_zero(p)}の行を外し、\code{--verdict}の結果を調べてください。なぜ小さい値についての証明が必要なのでしょうか。}
+\begin{lstlisting}[caption={二つの等式の証拠をつなぐ}]
+import Base
+
+law chain_nat:
+  for -a: Nat
+  for -b: Nat
+  for -c: Nat
+  for ab: {a == b : Nat}
+  for bc: {b == c : Nat}
+  {a == c : Nat}
+
+def chain_nat(a, b, c, ab, bc):
+  %bc : {a == _ : Nat}
+  ab
+\end{lstlisting}
+
+\code{-a}、\code{-b}、\code{-c}は型と証明のための引数です。\code{ab}と\code{bc}はそれぞれ等式の証拠です。最初の目標は\(a=c\)ですが、\code{bc}を使って右辺を書き換えると、残る目標は\(a=b\)です。これはすでに\code{ab}として受け取っているため、その値を返せば証明が終わります。
+
+\begin{lstlisting}[language={},caption={補題の書き換えを検査する}]
+bend chain_nat.bend --verdict
+ALL PROOFS CHECK
+\end{lstlisting}
+
+このファイルには\code{main}がありません。具体的な数値の出力ではなく、任意の\(a,b,c\)について、二つの前提から結論が得られることを検査します。\texttt{\%bc}の行を外すと、一般には\(a=b\)の証拠を\(a=c\)の証拠として使えません。補題は既知の事実を使って目標を変えるための道具です。
+
+\exercise{\code{33_nat_induction.bend}の\code{0n}の場合が何の計算だけで終わるか説明しましょう。次に\code{1n+p}の場合から\texttt{\%times\_zero(p)}の行を外し、\code{--verdict}の結果を調べてください。なぜ小さい値についての証明が必要なのでしょうか。続いて補題の例を\code{chain_nat.bend}として保存し、\texttt{\%bc}の行を外す前後で証明検査の結果を比べてみましょう。}
 
 \chapter{盤面の不変条件}
 \sectiongoal{一マスの動作に関する法則から、盤面のどこを操作しても変えてはいけない情報へ進む。}
@@ -1658,7 +1816,7 @@ bend examples/34_mine_mask_law.bend --verdict
 
 参考実装では、4×4の地雷マスクから数字を計算する関数と、クリック後に状態を進める関数を別々に持っています。細かい証明コードは参考資料にありますが、この章ではまず\textbf{何を変えず、何を更新し、何が別の法則を必要とするか}を説明できるようになりましょう。
 
-\exercise{(1) 旗を付けるたびに地雷位置を変更する実装、(2) 地雷位置は変えずに表示数字だけ間違える実装、(3) 新しいゲームを始めて公開済み集合を空にする操作を考えてください。それぞれ、どの不変条件に反するか、または反しないかを説明しましょう。}
+\exercise{(1) 旗を付けるたびに地雷位置を変更する実装、(2) 地雷位置は変えずに表示数字だけ間違える実装、(3) 新しいゲームを始めて公開済み集合を空にする操作を考えてください。それぞれ、どの不変条件に反するか、または反しないかを説明してみましょう。}
 
 \chapter{証明の範囲と信頼境界}
 \sectiongoal{何を型検査・実行・形式的証明で確かめたかを区別し、結果を正確に伝えられるようになる。}
@@ -1682,13 +1840,9 @@ bend examples/34_mine_mask_law.bend --verdict
 例えば第16章の\code{33_nat_induction.bend}で\code{main}を実行して0が返ることと、任意の\code{Nat}で掛け算の法則が成り立つことは違います。\code{--verdict}の結果が必要なのは、後者の確認です。
 
 \section{実行結果と法則の証明を比べる}
-配布ZIPの\code{examples/24_bool_proofs.bend}には、次の法則があります。
+配布ZIPの\code{examples/24_bool_proofs.bend}をもう一度使います。
 
-\begin{lstlisting}[caption={Boolの二回反転を検査する法則}]
-law not_twice:
-  for b: Bool
-  {Bool.not(Bool.not(b)) == b : Bool}
-\end{lstlisting}
+第16章で確認した\code{law not_twice:}は\code{for b: Bool}を使った全称命題です。同じファイルで、二種類の検査を比べます。
 
 \begin{lstlisting}[language={},caption={実行と形式的証明は別の確認}]
 bend examples/24_bool_proofs.bend
@@ -1699,12 +1853,14 @@ bend examples/24_bool_proofs.bend --verdict
 \code{1}は、\code{main}で\code{True{}}を二回反転して\code{U32}として表示した値です。一方、\code{--verdict}は\code{law not_twice}の\code{b}が取り得る\code{Bool}のすべての値について証明を検査します。どちらも、ゲーム全体の旗操作が正しいという主張ではありません。
 
 \section{正しい法則でも、問いが足りない場合}
-第15章では「旗を二回切り替えると元に戻る」法則を学びました。その法則が正しくても、何もしない関数は排除できませんでした。証明が成立したかどうかだけでなく、\textbf{本当に必要な規則を言葉にしたか}を確かめましょう。
-
-同じことはマインスイーパーの数字にも当てはまります。「地雷は移動しない」を証明しても、数字が正しいとは限りません。「数字が正しい」と「公開済みのマスが再び閉じない」も別の性質です。
+第15章の何もしない関数の実験と、第17章の不変条件を思い出しましょう。前者は仕様の不足、後者は地雷位置・公開状態・数字という別々の性質を扱っています。証明済みの法則を列挙したとき、必要な性質に抜けがないか確認します。
 
 \section{実機でしか分からないこと}
-GUIの座標変換は純粋関数なので、ウィンドウを開かなくても\code{23_cell_hit_test.bend}で調べられます。一方、OSからのクリック配送と画面表示は、実際のウィンドウで確かめる必要があります。10×10 GUIについては、Linux X11仮想デスクトップでマウス操作・旗・リセット・S/Lキーによる保存と復元・再起動後の復元を、有限の入力列で検査しました。通知付きGUIでは、保存・読込の成否を色と四角の個数で知らせます。たとえば保存失敗は赤い32×32画素の四角3個で示し、失敗時にも盤面を維持することをLinux X11仮想デスクトップの有限操作で確かめました。ただし、物理GPU・他OSでの表示は未検証で、スクリーンリーダーへの通知も未実装です。通知付きGUIの原子的な名前置換はLinux限定で、配布用コードのBend型検査とX11仮想画面での有限操作を確認しました。ここでいう原子的な更新は、一時ファイルを閉じた後に保存先の名前を置換することです。電源断後の永続性、同時実行の競合回避、他OSでの動作は保証せず、書込みが常に成功するわけでもありません。
+座標変換は純粋関数なので、\code{23_cell_hit_test.bend}で画面を開かずに検査できます。OSからのイベント配送と描画は、実際のウィンドウで確かめる必要があります。
+
+10×10 GUIはLinux X11仮想デスクトップでマウス操作・旗・リセット・S/Lキーによる保存復元・再起動後の復元を有限の入力列で検査しました。保存失敗は赤い32×32画素の四角3個で示し、失敗時にも盤面を維持します。物理GPU・他OSでの表示は未検証、スクリーンリーダーへの通知も未実装です。
+
+原子的な名前置換はLinux限定で、型検査とX11上の有限操作で検査しました。原子的な更新とは、一時ファイルを閉じた後に保存先の名前を置換することです。電源断後の永続性や同時実行の競合回避は保証しません。詳しい実装と検査条件は第21章で扱います。
 
 さらに、外部のC・JavaScriptの実装や\code{@unsafe}を用いる場合は、Bend側の証明に何を仮定しているか確認します。型検査が通ったことだけで外部システムの動作が保証されるわけではありません。
 
@@ -1718,7 +1874,7 @@ GUIの座標変換は純粋関数なので、ウィンドウを開かなくて�
 \item 「10×10 GUIのマウス操作・保存復元はLinux X11仮想画面で有限検証済みですが、物理GPU・他OSは未確認です」
 \end{itemize}
 
-現在の開発用参考コードには、旗・盤面境界・勝敗・初手安全・0の連鎖公開について、明示した法則と独立の有限実行テストがあります。ただし、これらを足しても完成ゲームの全操作列の証明にはなりません。同様に、X11仮想デスクトップで10×10 GUIを操作できたことは、すべてのOSやGPUでの動作保証ではありません。\textbf{どの処理を、どの条件で確かめたのか}を述べることが、信頼できる説明の基本です。
+旗・盤面境界・勝敗・初手安全・0の連鎖公開には、個別の法則と独立した有限実行テストがあります。これらを足しても完成ゲームの全操作列の証明にはなりません。\textbf{どの処理を、どの条件で確かめたのか}を明確にしましょう。
 
 \exercise{\code{04_flag_laws.bend}の\code{toggle_twice}について、「動作例が一つ正しい」「任意の状態で法則が正しい」「完成ゲームの旗操作が正しい」の三つの説明を比べてみましょう。さらに10×10 GUIのX11仮想デスクトップで有限検証済みの保存失敗通知（赤い四角3個）と盤面維持を、未検証の物理GPU・他OS、未実装のスクリーンリーダー通知、Linux限定の原子的保存の有限検証と分けて書いてみましょう。}
 
@@ -1751,7 +1907,15 @@ bend examples/06_parallel.bend -o leaves
 ./leaves --threads 8
 \end{lstlisting}
 
-どちらも同じ計算なので、結果は256になるはずです。この実験では\textbf{結果が変わらないことを先に確かめ}、次に実行時間を比較します。関数の呼び出しや実行環境の準備にも費用があるため、短い例ではスレッド数を増やしても速くなるとは限りません。
+どちらも同じ計算なので、結果は256です。さらに同じソースをJavaScriptに生成しても、同じ結果になるか確かめましょう。
+
+\begin{lstlisting}[language={},caption={逐次のJavaScriptターゲットでも照合する}]
+bend examples/06_parallel.bend -o leaves.js
+node leaves.js
+256
+\end{lstlisting}
+
+この比較は計算結果についての検査であり、実行中に実際に8コアを使用したことや高速化の測定ではありません。この実験では\textbf{結果が変わらないことを先に確かめ}、次に実行時間を比較します。関数の呼び出しや実行環境の準備にも費用があるため、短い例ではスレッド数を増やしても速くなるとは限りません。
 
 二つの呼び出しを同時に始められるからといって、必ず実行時間が半分になるわけではありません。仕事を分配・合流させる費用もあり、短い計算では並列化の方が遅くなる場合があります。Bendの並列呼び出しにとって大切なのは、\textbf{二つの処理が独立していること}と\textbf{処理時間がおおむね釣り合うこと}です。後者はプログラムを書く側が判断します。
 
@@ -1763,7 +1927,18 @@ GPUが得意なのは、多数の要素へ同じような数値計算を施す�
 このサンプルのCPUでの結果256はCIで確認していますが、\textbf{特定のGPUでの速度向上までは測定していません}。性能について報告するなら、実行ターゲット、入力の規模、計測条件を記録する必要があります。
 
 \section{IO.forkは別の仕事を待ちながら進める}
-第9章の\code{21_io_fork.bend}では、\code{IO.fork}で仕事を開始し、\code{IO.join}で結果を待ちました。表示されるのは7です。独立したCPU計算の並列化とは異なり、通信などの待機中に別のIOを進めるための仕組みです。計算の分割と待ち時間の活用を区別して選びましょう。
+第9章の\code{21_io_fork.bend}では、\code{IO.fork}で仕事を開始し、\code{IO.join}で結果を待ちました。表示は7です。CPU計算の分割とは異なり、通信などの待機中に別のIOを進めるために使います。
+
+\begin{center}
+\begin{tabularx}{\linewidth}{@{}L{28mm}X X@{}}
+\toprule
+仕組み & 主な目的 & この教材の確認範囲\\\midrule
+CPU並列 & 独立計算を分割 & 結果の一致\\
+GPU呼び出し & 多数の計算を実行 & 構文と実行環境の説明\\
+IO.fork & 外部処理の待機中に進む & 開始・結果受信\\
+\bottomrule
+\end{tabularx}
+\end{center}
 
 \section{配列を独立に複製するか、共有するか}
 第3章の\code{Array.clone}は、二つの独立した配列が欲しいときに使いました。一方、\code{Array.fork}は同じ実体を参照する二つのハンドルを返します。BendのBaseでは\code{Array.fork}と\code{Array.join}は\code{@unsafe}の付いた実装であり、共有更新の性質まで純粋な法則だけから主張することはできません。
@@ -1893,7 +2068,7 @@ Cの\textbf{ソースコードだけ}を見たい場合は、次のようにも�
 bend examples/43_target_hello.bend -o hello.c
 \end{lstlisting}
 
-\code{hello.c}を作っただけでは、まだCの実行結果は得られません。ネイティブ版の生成と実行までを別に確認してください。本書の検証環境では、Bend・ネイティブC・生成JavaScriptの三つで実際に\code{42}が得られることをCIで確認しています。
+\code{hello.c}の生成だけでは実行結果は分かりません。Bendの直接実行、ネイティブC、生成JavaScriptをそれぞれ実行し、すべて\code{42}になることを確認しました。
 
 ただし、この検査から分かるのは\textbf{このIOと数値計算の例で三つの結果が一致すること}です。GPU処理、外部FFI、GUI表示、共有配列まで同じだとは主張できません。扱う機能が増えたら、その機能に対応した検査を追加しましょう。
 
@@ -1946,10 +2121,16 @@ Cのソースを出力しただけで、対応する実行環境において同�
 Bendの外部効果は、ホスト側のC・JavaScriptコードと対応しています。必要な効果を追加することは可能ですが、それらの効果の実行はBendの純粋な計算に対する証明の範囲外です。\code{@unsafe}の指定も、停止性などの保証を外す境界になります。外部コードを取り込んだプログラムを「証明済み」と呼ぶときは、\textbf{何を証明でき、何を外部環境へ委ねたのか}を明示します。
 
 \section{Audioは開いてから書く}
-音を出すための機能も、ファイルと同じように\textbf{使い始めと使い終わり}があります。\code{Audio.open}はサンプルレート（1秒当たりのサンプル数）を指定してデバイスを開き、\code{Result}を返します。使い終えたら\code{Audio.close}で閉じます。
+外部デバイスに依存するAPIの例として、ここでは音声を取り上げます。第7章で学んだリソース管理を応用します。音を出すための機能も、ファイルと同じように\textbf{使い始めと使い終わり}があります。\code{Audio.open}はサンプルレート（1秒当たりのサンプル数）を指定してデバイスを開き、\code{Result}を返します。使い終えたら\code{Audio.close}で閉じます。
 
 \sample{26_audio_open.bend}{Audioデバイスのオープン・書き込み・クローズ}
-この例では44100 Hzの音声デバイスを開き、空のサンプル列を書き込み、閉じます。\code{Audio.write}は継続して使う\code{Audio}と書き込んだサンプル数を返します。\textbf{空の列なので音は鳴りません}。最初はリソースの順番と型を確認するための例です。音声デバイスがない環境では\code{Audio.open}が失敗し得ます。
+この例では44100 Hzの音声デバイスを開き、空のサンプル列を書き込み、閉じます。\code{Audio.write}は継続して使う\code{Audio}と書き込んだサンプル数を返します。\textbf{空の列なので音は鳴りません}。最初はリソースの順番と型を確認するための例です。音声デバイスがない環境では\code{Audio.open}が失敗し得ます。Fileと異なり、この例の\code{Audio.write}は\code{Result}ではなく\code{Audio \& U32}を返します。APIごとの返り値を確認しましょう。
+
+\begin{lstlisting}[language={},caption={音声デバイスがなくてもできる型検査}]
+bend examples/26_audio_open.bend --check-only
+\end{lstlisting}
+
+このコマンドは音声の再生ではありません。
 
 実際に音を鳴らすには、\code{List<&2,F32>}のサンプル列を用意して渡します。音量、波形、出力デバイスの対応状況も確認する必要があります。音声APIが型検査に通っても、実際にスピーカーから音が鳴ったとは判断できません。
 
@@ -1966,6 +2147,19 @@ Bendの外部効果は、ホスト側のC・JavaScriptコードと対応して�
 ここまでで、\code{List}や\code{Array}、\code{IO}、\code{Image}、\code{App}、\code{law}といった機能を個別に見てきました。最終的にはそれらを組み合わせ、マインスイーパーを一人で遊べるアプリにします。ただし\textbf{個別の関数が正しく動いても、ゲーム全体が完成したとは限りません}。どこまで実装したかを追いながら組み立てます。
 
 \section{ゲームに必要な状態を先に決める}
+第13〜18章で作った部品を、ここから一つのゲームへ接続します。読み進める際には、次の三つの役割を区別しましょう。
+
+\begin{center}
+\begin{tabularx}{\linewidth}{@{}L{26mm}X@{}}
+\toprule
+役割 & この章で確認すること\\\midrule
+純粋な規則 & 盤面、旗、初手、連鎖公開、勝敗\\
+操作の入口 & CLIでの再生、GUI入力と描画\\
+外部との境界 & 時計、ファイル、復元、成否通知\\
+\bottomrule
+\end{tabularx}
+\end{center}
+
 まず、一つのマスについて画面に見える状態は\code{Hidden}、\code{Flag}、\code{Open{clue}}の三種類です。内部の地雷位置は別に保持します。4×4の参考実装では、16ビットの地雷マスクと16要素の\code{Array}を用いる\code{Board4.State}を採用しました。
 
 クリックを扱うときは、盤面だけでは不十分です。ゲームが続いているか、勝ったか、負けたかも区別します。そこで\code{session.bend}では次の三種類を使用します。
@@ -2269,7 +2463,7 @@ BEND2-SAVE-1|c0|f1|END
 
 条件に合わない場合は、\code{IO.die}でエラーを報告します。誤ったコマンドを黙って読み飛ばし、別の盤面として復元したふりをしてはいけません。
 
-また、\code{File.open}と\code{File.read}・\code{File.write}が成功するとは限りません。ファイルハンドルはBendの所有権のある値です。読み書きの結果が\code{Done}であっても\code{Fail}であっても、取得できたハンドルを\code{File.close}へ渡します。第6章の\code{Result}の解説が、具体的なゲームのデータ保存につながる場面です。
+ファイルの取得・読み書きは失敗することがあります。第7章で学んだように、読み書きの結果が\code{Done}でも\code{Fail}でも、取得済みのハンドルを\code{File.close}へ渡します。
 
 \begin{pointbox}
 \textbf{保存方式の制限：} この例が復元できるのは、\textbf{固定初期地雷マスク33からのCLI操作履歴}です。ランダムに生成した別の盤面、実際にGUIでクリックした途中状態、経過時間をこの方法で保存しているわけではありません。これらを扱う場合は、初期配置や時刻なども含むバージョン付きの保存形式へ拡張し、復元時の整合性を検査する必要があります。
@@ -2404,7 +2598,7 @@ GUIを起動できる環境では、最初の左クリックの前後で右ク�
 4×4の\code{cli_save.bend}は固定の地雷配置からコマンドを再生しました。
 10×10のGUIでは、最初のクリックまで地雷が存在しないので、
 \textbf{初期シードと公開操作だけ}を保存し、復元時に最初から再生します。
-隠された地雷の位置や\code{Array}の内部表現をファイルに書きません。
+隠された地雷の位置や\code{Array}の内部表現を直接ファイルに書きません。ただしシードと初手から地雷配置を再現できるため、保存ファイルは正解を秘密にする仕組みではありません。
 
 \code{nxn_gui_history.bend}は\code{History.Model}に現在のゲーム、
 操作履歴、初期シードを保持します。
@@ -2476,7 +2670,7 @@ LinuxのX11仮想デスクトップで\code{S}→\code{R}→\code{L}、
 
 \exercise{まず最初のクリック前に\code{L}を押し、盤面が変わらないことを
 確かめてみましょう。次に左クリックと旗操作の後で\code{S}を押し、
-保存ファイルに地雷の正解が書かれていないことを確かめてみましょう。
+保存ファイルが地雷マスクではなくシードと公開操作を記録していることを確かめてみましょう。
 \code{R}でリセットしてから\code{L}で戻し、
 さらにアプリを再起動して\code{L}を押してみましょう。
 最後に\code{END}を削除し、壊れた保存データで盤面が
@@ -2488,13 +2682,28 @@ LinuxのX11仮想デスクトップで\code{S}→\code{R}→\code{L}、
 盤面を保持します。しかし画面が変わらないだけでは成功と失敗を
 区別できず、保存前の状態のまま閉じる危険があります。
 
-読者ZIPには追加の\code{nxn_gui_status_app.bend}と
-\code{nxn_gui_feedback_store.bend}を収録しました。
-前者は\code{History.Model}と通知番号を持つ\code{State}を使い、
-後者は\code{File.open}と\code{File.write}の結果から
-\code{History.Model \& Bool}を返します。
+現行の通知付きGUIは\code{nxn_gui_status_app.bend}です。
+\code{State}は\code{History.Model}と通知番号を持ちます。
+保存では\code{Atomic.save_atomic_report}がゲームと成否の組を返し、
+復元では\code{Store.load}が成功か破損かを返します。
 ファイルがない・書込不能の場合もゲームを終了しません。
-元の保存対応GUIも比較のため収録したままです。
+
+同梱する入口と保存用部品を、次のように区別します。
+
+\begin{center}
+\begin{tabularx}{\linewidth}{@{}L{65mm}X@{}}
+\toprule
+ファイル & 役割\\\midrule
+\code{nxn_gui_app.bend} & 描画と入力だけの入口\\
+\code{nxn_gui_app_store.bend} & 比較用の直接上書きGUI\\
+\code{nxn_gui_status_app.bend} & 現行の成否通知付き入口\\
+\code{nxn_gui_feedback_store.bend} & 比較用の直接上書き・成否返却\\
+\code{nxn_gui_atomic_store.bend} & 現行入口のLinux限定保存部品\\
+\bottomrule
+\end{tabularx}
+\end{center}
+
+実際に保存と通知を試したい場合は、三番目の入口を選びましょう。
 
 \begin{lstlisting}[language={},caption={保存成否を通知するGUIの起動}]
 bend examples/minesweeper/nxn_gui_status_app.bend -o minesweeper10status
@@ -2520,11 +2729,10 @@ Qua{Pix{color},
 \code{paint_if}は条件が偽なら元の画像を保つため、
 色を区別できなくても塗られた正方形の個数で結果を読み分けられます。
 初回の\code{L}、保存後の\code{S}・\code{L}、保存先を
-同名ディレクトリにした\code{S}で、それぞれの変化と盤面維持を確認しました。
-実際の保存ファイルは実行時の作業ディレクトリに置かれます。
+同名ディレクトリにした\code{S}で、通知と盤面維持を照合しました。
 
 保存中に既存ファイルを直接切り詰めると、書込み途中の失敗で
-前回の保存内容まで失う可能性があります。Linux限定の検証候補では、
+前回の保存内容まで失う可能性があります。現行のLinux限定実装では、
 \code{nxn_gui_status_app.bend}の\code{S}を
 \code{nxn_gui_atomic_store.bend}へ接続し、
 同じディレクトリに一時ファイルを排他的に作ってから置換します。
@@ -2546,20 +2754,14 @@ Process.run("/usr/bin/mv",
 成功時は緑1個、失敗時は赤3個です。配布用GUIのS/L操作は、
 Linux X11仮想デスクトップで成功・失敗・復元・再起動・
 一時ファイルの後片付けを有限の入力列で検査しました。
-Bend型検査と実ファイル置換試験も通しました。
-読者ZIPには同じBendコードを収録し、このPDFは実行手順を説明します。
+Bend型検査と実ファイルの置換試験も行いました。
 書込み後に保存先の名前を置換することと、電源断後も必ず残ることは
 異なります。fsyncによる永続性、close失敗の検出、
 同一UIDの複数プロセス競合、他OSは保証しません。
 
-色と個数は併用していますが、文字・音声読み上げや
-スクリーンリーダーとの連携はまだ実装していません。
-正方形の個数は画面が見える場合の手掛かりであり、
-アクセシビリティの完成を意味しません。比較用の旧GUI
-\code{nxn_gui_app_store.bend}は\code{File.open("w")}で
-既存ファイルを直接切り詰めるため、\textbf{原子的な保存ではありません}。
-現行配布の通知付きGUIも、電源断後の永続性や任意の操作列、
-物理GPU・他OSでの動作を保証するものではありません。
+色と個数を併用しても、画面を見ない利用者には通知が伝わりません。
+文字・音声読み上げやスクリーンリーダーとの連携は未実装です。
+現行配布の通知付きGUIも、任意の操作列や物理GPU・他OSでの動作は保証しません。
 \exercise{\code{S}で保存した後に\code{L}で戻し、緑1個と青2個の通知を
 保存内容と照合してみましょう。次に保存ファイルがない状態で\code{L}を押し、
 橙4個が表示されても盤面が維持されることを確かめてみましょう。
@@ -2568,7 +2770,7 @@ Bend型検査と実ファイル置換試験も通しました。
 最後に画面を見ずに成否を知るためには何が必要か考えてみましょう。}
 
 \section{部品から完成へ進むための検査順}
-ここまでの参考実装には、旗・クリック・敗北・勝利と初手安全、0の連鎖公開があります。4×4のGUIとCLI操作履歴の保存に加え、10×10の二手勝利もBendで実行検証しました。10×10 GUIのX11仮想デスクトップ操作と公開履歴の保存・復元、通知付きGUIの原子的な名前置換は有限検証済みです。ただし、スクリーンリーダーの読み上げ、電源断後の永続性、同一UIDでの同時保存、物理GPU・他OS・任意の盤面での動作保証は残っています。実装の進捗と、読者が遊べる完成品を混同しないでください。
+4×4のCLI・GUI、10×10の二手勝利、公開履歴の保存・復元、通知付きGUIの原子的な名前置換は有限検証済みです。前節で述べたように、電源断後の永続性や同一UIDでの同時保存、他OS・物理GPUでの動作、スクリーンリーダーへの通知は保証されていません。
 
 まず4×4盤面の全256座標対で近傍関係を調べ、次に地雷マスクと数字の計算、複数クリックでの勝敗を検査します。このように\textbf{正解を別の方法で計算するテスト}を使うと、実装とテストが同じ誤りを含む危険を減らせます。初手安全のテストに加えて0の連鎖公開も独立した探索で照合し、最後に実機の画面操作を確認します。
 
@@ -2737,7 +2939,7 @@ Bend側は公開数字0〜9個の19条件で型検査・実行照合していま
 \term{証明書}を作ります。リポジトリ側のPython参照実装では、
 公開数字だけから証明書を生成し、別プロセスの検査器へ渡せます。
 
-リポジトリのルートで次の五項目を\code{public.json}に保存します。
+この証明書の実習は、読者ZIPだけでは実行できません。参考コードのリポジトリを取得して、そのルートで次の五項目を\code{public.json}に保存します。
 \code{certified_mines}と\code{certified_safe}は、
 最初から\textbf{別の根拠で確定済み}のマスです。
 この例ではどちらも空です。
@@ -2861,8 +3063,6 @@ Bendはこの48条件で独立オラクルと照合しました。
 
 候補が一つもなければ、それは数字や総地雷数が矛盾する入力です。\textbf{候補が空のまま、安全なマスを発見したと扱ってはいけません}。候補の数が多すぎて列挙を打ち切った場合も、安全性の保証はまだ得られていません。
 
-\exercise{4×4の例で、添字2と5のどちらを確実に開けるか予想してみましょう。次に地雷の総数が二つなら、候補の集合はどう変わるか考えてみましょう。}
-
 この手計算をプログラムに移すときは、公開情報と真の地雷配置を分離します。
 
 公開状態\(V\)から矛盾なく置ける地雷配置の集合を\(\mathcal{C}(V)\)とします。ここには\textbf{開いたマスとその数字、盤面サイズ、総地雷数}だけが反映されます。未公開の本当の地雷位置は渡しません。
@@ -2880,29 +3080,7 @@ Bendはこの48条件で独立オラクルと照合しました。
 \item \textbf{検証器}：ソルバーの提案した操作をゲーム本体で再生し、最後まで安全にクリアできるか検査する。
 \end{itemize}
 
-\section{候補生成と検証を繰り返す}
-初手\(p_0\)を決め、そのマスを必ず安全にするよう候補の地雷配置を作ります。より大きく開ける開始局面にしたい場合は、初手とその周囲8マスを地雷禁止領域にできます。その後、ソルバーに\textbf{公開状態だけ}を渡して確実な操作を繰り返させます。
-\begin{enumerate}[leftmargin=*]
-\item 初手が安全な地雷配置を生成します。
-\item 初手を開き、数字が0なら周囲を連鎖的に開きます。
-\item 公開数字と総地雷数から、確実な安全マスを探します。
-\item 安全マスが見つかれば開き、全安全マスを開けるまで続けます。
-\item 候補が残っているのに確実な手がなければ、その盤面は採用しません。
-\end{enumerate}
-生成の試行回数には上限を設けます。上限に達した場合は\textbf{生成失敗を明示}し、推測が必要な盤面を無断で運ゲー無し版として公開してはいけません。あらかじめ検証した盤面を別途用意して代替する方法もあります。
-
-この生成・検証の発展用参考実装はリポジトリの
-\href{https://github.com/Nasu726/bend2-intro-with-life/tree/feat/intermediate-minesweeper-textbook/intermediate/solutions}{本書の参考実装}にあります。学習用ZIPには完成コードを入れず、読者が必要に応じて参照できます。
-
-小盤面用のPython検証器は、公開数字と総地雷数に矛盾しない候補配置を\textbf{全列挙}し、そのすべてで安全なマスだけを開きます。列挙数が上限を超えた場合は採用を保留します。これにより、限定した盤面サイズでは、局所規則で分からない確定手まで探せます。
-
-ただし、候補の全列挙は盤面が大きくなると指数的に重くなります。これは本書の学習・テスト用の独立した参考実装であり、実用サイズのBend版ソルバーやGUIアプリの完成を意味しません。Bendへの移植を進める際は、まず局所推論と集合の差分から取り組みましょう。
-
-\textbf{保証の範囲を確認しましょう。} \textbf{解が一意}であることと、途中の局面で確実な手を選べることは異なります。また、局所規則しか知らないソルバーが手詰まりになっても、もっと強い推論で解ける可能性があります。したがって、ソルバーが最後まで解けた盤面だけを採用する方法は確実ですが、採用されなかった盤面が必ず運ゲーであるとは断言できません。
-
-この教材では「\textbf{固定した初手から、このソルバーが公開情報のみで全安全マスを開ける}」ことを明示的な合格条件にします。初手が変わっても常に同じ条件を満たす、すべての推論規則を網羅している、すべての盤面を等確率で生成する、といった強い条件は主張しません。
-
-\exercise{公開状態と真の地雷配置を別の型で定義してみましょう。また、局所推論しか使わないソルバーが行き詰まるが、集合の差分を使えば先に進める例を考えてみましょう。}
+\exercise{4×4の例で、添字2と5のどちらを確実に開けるか予想してみましょう。次に地雷の総数が二つなら、候補の集合はどう変わるか考えてみましょう。}
 
 \section{公開情報だけで確定手を数え上げる}
 これまでの推論では、二つの数字の制約を差し引きました。さらに一歩進むと、\textbf{公開された数字と矛盾しないすべての地雷配置}を調べる方法があります。今回は4×4盤面に地雷がちょうど2個ある場合に限定して考えましょう。
@@ -2969,7 +3147,10 @@ def main() -> U32:
 \]
 となり、予想と一致します。\code{Some{bits}}は安全なマスの集合を表し、\code{None{}}は公開数字が矛盾して候補が一つも残らない場合です。この例では後者を65536と表示し、\textbf{確定手なしの0と区別}しています。真の地雷配置はソルバーの引数に含まれていません。
 
-\exercise{\code{Number{15, 0}}を\code{Number{15, 1}}に変更し、結果を予想してから実行してみましょう。元の50と比べ、公開数字が増えても確定安全マスが必ず増えるとは限らない理由を説明してみましょう。}
+公開数字を追加すると、矛盾しない候補は減るか同じです。
+ただし、新しく開いたマスは次に開く対象から除くため、確定した安全性と未公開の確定手の個数は別に考えます。
+
+\exercise{\code{Number{15, 0}}を\code{Number{15, 1}}に変更し、結果を予想してから実行してみましょう。第0番の数字0だけなら66候補、15番の数字1も使うと24候補です。どちらも未公開の確定安全マスは1・4・5で、表示は50のままです。候補が減っても確定手が増えない理由を説明してみましょう。}
 
 \section{公開数字三つをBendの推論器へつなぐ}
 一つの公開数字から安全マスを見つけても、次の局面では
@@ -2997,8 +3178,9 @@ bend examples/minesweeper/nxn_public_three_bridge.bend
 
 \code{341}はマス番号ではなく、
 \(\text{候補数}\times100+\text{安全ビット}\times10+
-\text{地雷ビット}\)という教材用の符号です。
-候補数は2、安全ビットは14、地雷ビットは1です。
+\text{地雷ビット}\)という教材用の符号です。これは各項が一桁に収まるとは限らず、
+一般には値341だけから三つの成分を復元できません。
+この例を候補集合で照合すると、候補数は2、安全ビットは14、地雷ビットは1です。
 未知マスを並べた順番にビット0〜5を割り当てるため、
 3・4・5番は確定安全、1番は確定地雷と分かります。
 
@@ -3024,16 +3206,36 @@ bend examples/minesweeper/nxn_public_three_bridge.bend
 一般のN×N盤面から未知集合を自動選択する機能、
 四数字以上の一般連立、運ゲー無し盤面の一般生成は、
 \textbf{この実習では実装・検証していません}。
-第21章のGUIについてはLinux X11仮想デスクトップの
-有限操作のみ検証済みです。通知付きGUIの原子的保存も
-Linux X11仮想画面の有限操作とBend型検査で確認しました。
-配布PDF・ZIPとの同一版照合は、再組版とZIP内PDFのバイト一致で
-確認しました。ただし、電源断耐性・同時保存競合・他OSでの動作や
-スクリーンリーダー通知は保証していません。
+通常版GUIの検証範囲は第21章を参照してください。
+この推論器は通常版GUIには接続していません。
 \end{pointbox}
 
+\section{候補生成と検証を繰り返す}
+初手\(p_0\)を決め、そのマスを必ず安全にするよう候補の地雷配置を作ります。より大きく開ける開始局面にしたい場合は、初手とその周囲8マスを地雷禁止領域にできます。その後、ソルバーに\textbf{公開状態だけ}を渡して確実な操作を繰り返させます。
+\begin{enumerate}[leftmargin=*]
+\item 初手が安全な地雷配置を生成します。
+\item 初手を開き、数字が0なら周囲を連鎖的に開きます。
+\item 公開数字と総地雷数から、確実な安全マスを探します。
+\item 安全マスが見つかれば開き、全安全マスを開けるまで続けます。
+\item 候補が残っているのに確実な手がなければ、その盤面は採用しません。
+\end{enumerate}
+生成の試行回数には上限を設けます。上限に達した場合は\textbf{生成失敗を明示}し、推測が必要な盤面を無断で運ゲー無し版として公開してはいけません。あらかじめ検証した盤面を別途用意して代替する方法もあります。
+
+この生成・検証の発展用参考実装はリポジトリの
+\href{https://github.com/Nasu726/bend2-intro-with-life/tree/feat/intermediate-minesweeper-textbook/intermediate/solutions}{本書の参考実装}にあります。学習用ZIPには完成コードを入れず、読者が必要に応じて参照できます。
+
+小盤面用のPython検証器は、公開数字と総地雷数に矛盾しない候補配置を\textbf{全列挙}し、そのすべてで安全なマスだけを開きます。列挙数が上限を超えた場合は採用を保留します。これにより、限定した盤面サイズでは、局所規則で分からない確定手まで探せます。
+
+ただし、候補の全列挙は盤面が大きくなると指数的に重くなります。これは本書の学習・テスト用の独立した参考実装であり、実用サイズのBend版ソルバーやGUIアプリの完成を意味しません。Bendへの移植を進める際は、まず局所推論と集合の差分から取り組みましょう。
+
+\textbf{保証の範囲を確認しましょう。} \textbf{解が一意}であることと、途中の局面で確実な手を選べることは異なります。また、局所規則しか知らないソルバーが手詰まりになっても、もっと強い推論で解ける可能性があります。したがって、ソルバーが最後まで解けた盤面だけを採用する方法は確実ですが、採用されなかった盤面が必ず運ゲーであるとは断言できません。
+
+この教材では「\textbf{固定した初手から、このソルバーが公開情報のみで全安全マスを開ける}」ことを明示的な合格条件にします。初手が変わっても常に同じ条件を満たす、すべての推論規則を網羅している、すべての盤面を等確率で生成する、といった強い条件は主張しません。
+
+\exercise{公開状態と真の地雷配置を別の型で定義してみましょう。また、局所推論しか使わないソルバーが行き詰まるが、集合の差分を使えば先に進める例を考えてみましょう。}
+
 \section{候補盤面を実際に解いてから採用する}
-「ある時点で安全なマスが分かる」だけでは、運ゲー無しの盤面とは言えません。数手進めた後に安全なマスを一つも確定できなくなる場合があるからです。そこで、盤面を採用する前に\textbf{最初のクリックから勝利まで}を検証しましょう。
+前節の採用条件を実装します。数手後に確定手がなくなる場合もあるため、\textbf{最初のクリックから勝利まで}を検証します。
 
 配布ZIPの\code{examples/minesweeper/noguess_generator.bend}は、4×4・地雷2個という限定条件で、この考え方を実装したものです。プログラムは次の順で進みます。
 
@@ -3077,7 +3279,7 @@ mines=40960;moves=0,12,14
 \sectiongoal{知らない機能に出会っても、標準ライブラリを探し、最小例で確かめ、使いどころを判断できる。}
 
 \section{答えを暗記するより、調べ方を身につけよう}
-本書では、\code{List}と\code{Array}の使い分けから始め、\code{Map}、\code{Set}、\code{IO}、\code{File}、\code{App}、形式的な\code{law}まで見てきました。一度にすべての関数を覚える必要はありません。これまでと同じように、\textbf{何が必要かを決め、関数の型を読み、小さく試す}習慣を身につけましょう。
+本書で使ったAPIをすべて覚える必要はありません。\textbf{必要な処理を決め、関数の型を読み、小さく試す}という第1章の手順を、初めて使う機能にも応用しましょう。
 
 例えば「保存先のファイルが開けるか確かめたい」場合、\code{bend base File.open}を調べます。戻り値に\code{IO}と\code{Result}があるので、外部の操作であり、失敗もあり得ることが分かります。さらに開いた\code{File}を後で閉じる必要があります。型を読むだけでも、使い方の大切な部分が見えてきます。
 
@@ -3130,7 +3332,7 @@ GUI（11〜14章） & Image, App, Window, Event & 描画、入力、座標\\
 \section{これから一人で学ぶときの順序}
 知らない操作が必要になったら、まず\code{bend base}で公開APIの形を調べます。次に、必要な入力だけを持つ10〜20行ほどの最小例を作ります。期待する結果を先に予想し、実行して照合します。失敗し得るAPIなら、その失敗も検討します。動作を理解できたら、マインスイーパーなどの大きなプログラムに組み込みます。
 
-\textbf{標準の機能で十分な処理は、標準の機能を使ってください。} 特別な型や並列処理を使うこと自体は目標ではありません。必要になったとき、適切に選べることが目標です。
+標準の機能で十分なら、それを使いましょう。特別な型や並列処理も、目的に合わせて選ぶための道具です。
 
 公式の\href{https://github.com/bendlang/bend/blob/main/guide/GUIDE.md}{Bend 2 GUIDE}と\href{https://github.com/bendlang/bend/blob/main/bend2/base.bend}{Baseライブラリ}も手元に置いておきましょう。
 

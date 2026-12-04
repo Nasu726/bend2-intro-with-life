@@ -24,7 +24,7 @@ class GuiEditorialConsistencyTest(unittest.TestCase):
             "Linux X11仮想デスクトップで確認した有限の操作例",
             "物理GPU・他OSでの表示は未検証",
             "スクリーンリーダーへの通知も未実装",
-            "配布PDF・ZIPとの",
+            "この推論器は通常版GUIには接続していません",
             "10×10 GUIのOS上での有限操作",
         ):
             with self.subTest(expected=expected):

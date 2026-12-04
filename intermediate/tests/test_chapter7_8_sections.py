@@ -73,6 +73,9 @@ class FileClockSectionReviewTest(unittest.TestCase):
                        "有限の実行検査", "パイプやソケット"):
             self.assertIn(phrase, chunks)
         self.assertIn("2\n2\n0\n0", chunks)
+        self.assertIn("56条件", chunks)
+        self.assertIn("12バイトと13バイトを区別できません", chunks)
+        self.assertIn("IO(Unit)", body["成功と失敗を型で追う"])
 
     def test_chapter8_five_sections_and_reader_samples(self):
         expected = [
@@ -98,11 +101,11 @@ class FileClockSectionReviewTest(unittest.TestCase):
         body = dict(self.clock_sections)
         self.assertIn("値そのものではなく長さ", body["環境変数は常に存在するとは限らない"])
         elapsed = body["時計と待機を組み合わせる"]
-        for phrase in ("IO.now()", "IO.sleep(20)", "固定の期待値ではありません"):
+        for phrase in ("IO.now()", "IO.sleep(20)", "は表示例です", "実測値の一致", "待機時間の上限は保証しません"):
             self.assertIn(phrase, elapsed)
         intervals = body["待機時間の境界を実際に測る"]
         for phrase in ("合計6行", "3回実行", "有限の受入検査",
-                       "すべてのOS", "固定の6個の数値"):
+                       "他OSの時計精度", "厳密な待機時間の上下限を保証しません", "固定の6個の数値"):
             self.assertIn(phrase, intervals)
         self.assertIn("固定して比較するテストには不向き", body["乱数の取得と失敗の伝播"])
         process = body["外部プログラムを起動する"]
