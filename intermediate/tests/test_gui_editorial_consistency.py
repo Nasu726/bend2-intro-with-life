@@ -50,7 +50,7 @@ class GuiEditorialConsistencyTest(unittest.TestCase):
         checklist = (root / "EDITORIAL_CHECKLIST.md").read_text(encoding="utf-8")
         current_coverage = coverage.partition("---")[0]
         self.assertIn("PDF全ページ描画", current_coverage)
-        self.assertIn("103エントリ", current_coverage)
+        self.assertIn("102エントリ", current_coverage)
         self.assertIn("原子的な名前置換", current_coverage)
         self.assertNotIn("検収をまだ終えていません", current_coverage)
         self.assertIn("現行の読者ZIPに収録しています", readme)

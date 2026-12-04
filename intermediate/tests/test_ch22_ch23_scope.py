@@ -39,12 +39,15 @@ def reveal(i, opened, mines):
 
 class Chapter22And23Review(unittest.TestCase):
     def test_counts(self):
-        self.assertEqual(len(sections(22)), 13)
+        self.assertEqual(len(sections(22)), 11)
         self.assertEqual(len(sections(23)), 5)
         sections22 = dict(sections(22))
         self.assertIn("公開情報と真の地雷配置を分離", sections22["候補配置を手で比べてみる"])
-        self.assertIn("候補の全列挙は盤面が大きくなると指数的", sections22["候補生成と検証を繰り返す"])
-        self.assertIn("固定した初手から", sections22["候補生成と検証を繰り返す"])
+        self.assertIn("候補の全列挙は盤面が大きくなると指数的", sections22["公開情報だけで確定手を数え上げる"])
+        self.assertNotIn("候補生成と検証を繰り返す", sections22)
+        self.assertNotIn("候補盤面を実際に解いてから採用する", sections22)
+        self.assertIn("推測不要な盤面を生成する機能は通常版に含めません",
+                      sections22["推論の証明書を、別の処理で検査する"])
         self.assertIn("並列（19章）", dict(sections(23))["機能から探すための索引"])
         self.assertIn("File（7章）", dict(sections(23))["機能から探すための索引"])
 
@@ -110,9 +113,7 @@ class Chapter22And23Review(unittest.TestCase):
                        "公開情報だけで確定手を数え上げる",
                        "公開数字を一つ増やして比べる",
                        "公開数字三つをBendの推論器へつなぐ",
-                       "推論の証明書を、別の処理で検査する",
-                       "候補生成と検証を繰り返す",
-                       "候補盤面を実際に解いてから採用する"]
+                       "推論の証明書を、別の処理で検査する"]
         indices = [order.index(title) for title in progression]
         self.assertEqual(indices, sorted(indices))
         self.assertIn("まず一数字規則に限定", dict(sections(22))["推論の証明書を、別の処理で検査する"])
@@ -146,9 +147,9 @@ class Chapter22And23Review(unittest.TestCase):
         self.assertIn("Session.click(Session.new(mask), 0)", generator)
         self.assertIn("Solver.provably_safe(visible)", generator)
         self.assertIn("continue_play(16n", generator)
-        body = dict(sections(22))["候補盤面を実際に解いてから採用する"]
-        self.assertIn("mines=40960;moves=0,12,14", body)
-        self.assertIn("4×4、地雷2個", body)
+        # Preserve the existing finite research regression, not a publication gate.
+        body = read("Intermediate_Textbook.tex")
+        self.assertNotIn("bend examples/minesweeper/noguess_generator.bend", body)
 
     def test_final_api_pipeline_and_three_distinct_gates(self):
         code = read("src/17_list_pipeline.bend")
