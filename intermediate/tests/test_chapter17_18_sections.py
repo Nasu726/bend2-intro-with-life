@@ -123,7 +123,7 @@ class BoardInvariantAndTrustReview(unittest.TestCase):
         ch18 = "\n".join(b for _, b in sections(18))
         self.assertEqual(ch17.count(r"\exercise{"), 1)
         self.assertEqual(ch18.count(r"\exercise{"), 1)
-        self.assertIn("説明しましょう", ch17)
+        self.assertIn("説明してみましょう", ch17)
         self.assertIn("書いてみましょう", ch18)
         summary = dict(sections(18))["小さな確認から確かな説明へ"]
         self.assertIn("全256座標対", summary)

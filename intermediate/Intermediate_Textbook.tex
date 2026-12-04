@@ -129,7 +129,11 @@
 \end{pointbox}
 
 \section*{教材の使い方}
-配布ZIPにはPDF、実習用の\file{examples/}、使い始めるための案内が含まれます。ZIPを展開し、そのフォルダーで\code{bend examples/01_set.bend}のように実行します。リポジトリのクローンは必要ありません。
+配布ZIPにはPDF、実習用の\file{examples/}、使い始めるための案内が含まれます。ZIPを展開し、そのフォルダーで\code{bend examples/01_set.bend}のように実行します。通常のBend実習にはリポジトリのクローンは必要ありません。
+
+本書の実行例はBend 2.0.39を基準に検査しています。異なるバージョンで実行する場合は、型や標準APIが変わっていないかを確かめましょう。\code{--verdict}による証明検査にはLean 4が必要です。GUIの実習にはデスクトップ環境、LinuxでのネイティブGUIビルドにはX11の開発用ライブラリも必要です。
+
+演習では、配布されたソースをコピーしてから変更しましょう。コードの実行と型検査、証明検査はそれぞれ別の確認です。リポジトリにだけ収録するPython検査器や演習の参考実装を使う場合は、該当する節に示した場所で実行してください。
 
 演習の参考実装や追加の検証資料は、必要なときに
 \href{https://github.com/Nasu726/bend2-intro-with-life/tree/feat/intermediate-minesweeper-textbook/intermediate}{参考コードのリポジトリ}から参照できます。
@@ -277,7 +281,7 @@ cleaned = String.trim(" 42 ")
 parsed = U32.read(cleaned)
 \end{lstlisting}
 
-ここで\code{U32.read("abc")}を試したらどうなるでしょうか。文字列を数値として読めないので\code{None{}}になります。サンプルは失敗時に0を返しますが、本当に0が入力された場合との区別は失われます。次の章の\code{Maybe}を読むときはこの例を思い出してください。
+ここで\code{U32.read("abc")}を試したらどうなるでしょうか。文字列を数値として読めないので\code{None{}}になります。サンプルは失敗時に0を返しますが、本当に0が入力された場合との区別は失われます。第5章の\code{Maybe}を読むときはこの例を思い出してください。
 
 \section{設定の一行を区切ってみる}
 ゲームの保存ファイルに\code{board-size=4}という一行が入っているとします。「項目名」と「値」の二つに分けるにはどうすればよいでしょうか。Bend 2の\code{String.split}が使えます。
@@ -295,7 +299,7 @@ List.length(&2, String, fields)
 bend examples/35_string_fields.bend
 \end{lstlisting}
 
-実行結果が2でも、これだけで\textbf{保存形式が正しいと分かったわけではありません}。例えば\code{board-size=abc}も二つに分かれます。値が数値であるかを\code{U32.read}で確かめ、さらに盤面として許される大きさか検査する必要があります。
+実行結果が\code{2n}でも、これだけで\textbf{保存形式が正しいと分かったわけではありません}。例えば\code{board-size=abc}も二つに分かれます。値が数値であるかを\code{U32.read}で確かめ、さらに盤面として許される大きさか検査する必要があります。
 
 \code{String.join}は文字列のリストを区切り文字でつなぐ操作です。文字列操作を手動の再帰で毎回作るのではなく、必要に合う標準APIを使いましょう。
 
@@ -531,7 +535,7 @@ m4 = Map.del(&2, U32, m3, "games")
 \exercise{\code{36_map_missing.bend}で\code{"losses"}にも0を登録し、\code{Map.has}の結果がどう変わるか確かめてみましょう。次に\code{16_map_set_api.bend}の\code{Set.del}を外した結果を予想してから実行し、照合してみましょう。}
 
 \chapter{失敗、選択肢、依存する値}
-\sectiongoal{「値がない」と「操作を受け付けない」を区別し、型を選べるようになる。}
+\sectiongoal{値の有無・失敗・選択・組を表す型を選び、値の使用回数と依存する証拠を区別できるようになる。}
 
 \section{0を返せば十分だろうか}
 \begin{pointbox}
@@ -1582,7 +1586,7 @@ bend hit_check.bend
 \part{仕様駆動開発と形式的証明}
 \partchaptertoc
 \chapter{lawを先に書く}
-\sectiongoal{期待する動きをコードにする前に言葉で決め、法則を実際に実行して検査する。}
+\sectiongoal{期待する動きを法則として記述し、形式的証明の検査と仕様の十分性を区別する。}
 
 \section{「旗を二回押せば戻る」だけで十分？}
 第13章で作った旗の操作を思い出してください。閉じたマスに旗を立て、もう一度押せば閉じた状態へ戻りました。これを「二回操作すると元へ戻る」と言い表せます。
@@ -2936,7 +2940,7 @@ Bend側は公開数字0〜9個の19条件で型検査・実行照合していま
 \term{証明書}を作ります。リポジトリ側のPython参照実装では、
 公開数字だけから証明書を生成し、別プロセスの検査器へ渡せます。
 
-リポジトリのルートで次の五項目を\code{public.json}に保存します。
+この証明書の実習は、読者ZIPだけでは実行できません。参考コードのリポジトリを取得して、そのルートで次の五項目を\code{public.json}に保存します。
 \code{certified_mines}と\code{certified_safe}は、
 最初から\textbf{別の根拠で確定済み}のマスです。
 この例ではどちらも空です。
