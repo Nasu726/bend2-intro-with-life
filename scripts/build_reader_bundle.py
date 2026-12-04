@@ -194,6 +194,9 @@ bend examples/minesweeper/nxn_public_pair_gap.bend
 10×10保存・読込の成否を画面右端のタイルで表示するGUI（任意で選択）:
 bend examples/minesweeper/nxn_gui_status_app.bend -o minesweeper10status
 ./minesweeper10status
+別のシードで遊ぶ: ./minesweeper10status 42
+引数なしは20261029。Rは同じシードで再開。十進U32を一つだけ指定できます。
+512操作を超える履歴は保存できません（無作用の有効入力も含む）。
 S成功は緑1個、L成功は青2個、S失敗は赤3個、L失敗は橙4個の四角で表示します。
 保存データはminesweeper_nxn_save.txt。Linux限定のnxn_gui_atomic_store.bendを同梱します。
 一時ファイルはFile.open(..., "x")で排他的に作り、書込・close後にGNU mv -fTで置換します。
