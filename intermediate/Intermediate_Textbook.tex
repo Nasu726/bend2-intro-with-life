@@ -1094,7 +1094,7 @@ bend examples/53_chan_poll.bend
 \section{いつ使うべきか}
 小さなマインスイーパーの通常の操作は、まず一つずつ順番に実装する方が理解しやすいでしょう。一方、時間のかかる分析や外部処理を追加する場合には、処理を分ける選択肢があります。並行処理が必要になるまでは、単純な純粋関数と順序どおりのIOで十分です。
 
-\exercise{\code{21_io_fork.bend}が7を返す理由を説明してみましょう。次に\code{IO.pure}の7を別の数値へ変え、\code{IO.join}が同じ数値を受け取れるか確かめましょう。}
+\exercise{\code{21_io_fork.bend}が7を返す理由を説明してみましょう。次に\code{IO.pure}の7を別の数値へ変え、\code{IO.join}が同じ数値を受け取れるか確かめてみましょう。}
 \chapter{TCP、UDPと外部環境}
 \sectiongoal{通信の開始・送受信・終了と、相手が応答しない場合の扱いを理解する。}
 
@@ -1269,6 +1269,16 @@ bend examples/31_image_quadrants.bend
 
 先ほどの\code{top_left_color}では、\code{Pix}に到達したらその色を返し、\code{Qua}なら左上の子\code{tl}に対して同じ関数を呼びます。最後には\code{Pix}へ到達するので処理が終わります。前巻の再帰で学んだ「小さくして進める」「終わる場合を設ける」という考え方が、そのまま画像に使えます。
 
+\code{31_image_quadrants.bend}の\code{make_icon}を次の定義に置き換え、\code{main}は変更せずに実行してみましょう。
+
+\begin{lstlisting}[caption={左上をもう一段分割する}]
+def make_icon() -> Image:
+  Qua{Qua{Pix{255}, Pix{16711680}, Pix{0}, Pix{0}},
+      Pix{0}, Pix{0}, Pix{0}}
+\end{lstlisting}
+
+結果は255です。外側の左上だけでなく、内側の左上も選ぶためです。図全体の色を検査しているわけではありません。右下だけを変更しても、左上を調べる関数の結果は変わらない場合があります。
+
 画像を四つに分ける\code{Qua}の並び順を、画面での見た目に結び付けて覚えておきましょう。コード上では\code{tl, tr, bl, br}の順です。\textbf{左上、右上、左下、右下}であり、時計回りではありません。
 
 \section{画像を作る処理と表示する処理を分ける}
@@ -1293,7 +1303,7 @@ bend examples/31_image_quadrants.bend
 \code{Pix}は「必ず1画素」という意味ではありません。\code{Qua}でどこまで分割し、\code{App.run}で何画素のウィンドウに表示するかによって、実際の画面で占める面積が決まります。また、画像の木を作ることと、画面上でその画像が正しく描画されたことは別の検査です。
 \end{pointbox}
 
-\exercise{\code{31_image_quadrants.bend}の左上の赤を青（\code{255}）に変え、返り値を予想してから実行してみましょう。次に赤い\code{Pix}を右下へ移し、\code{top_left_color}の結果がどう変わるか確かめてください。表示される図と、プログラムが検査している領域を区別しましょう。}
+\exercise{\code{31_image_quadrants.bend}の左上の赤を青（\code{255}）に変え、返り値を予想してから実行してみましょう。次に赤い\code{Pix}を右下へ移し、\code{top_left_color}の結果がどう変わるか確かめてください。表示される図と、プログラムが検査している領域を区別してみましょう。}
 
 \chapter{Appとイベントの処理}
 \sectiongoal{小さなウィンドウを動かし、イベントを状態の更新へ結び付ける流れを理解する。}
@@ -1327,6 +1337,36 @@ App.run(~U32, ~App{+s => (s, Pix{s}), tick},
 
 サンプルには三つの分岐があります。イベントがない\code{Nil{}}では色を変えずに続行します。\code{Close{}}を受け取った場合は\code{None{}}で終了します。それ以外のイベントを受けたら色の値を1増やして、残りのイベントを再帰的に調べます。つまり、\textbf{マウスをクリックしたときだけ色が変わるプログラムではありません}。キー操作やほかのイベントでも変わることに注意してください。
 
+画面が開かない環境でも、\code{tick}の三分岐を直接調べられます。\code{07_gui_hello.bend}を\code{tick_check.bend}へコピーし、\code{main}を次の二関数に置き換えます。
+
+\begin{lstlisting}[caption={ウィンドウなしでイベントの処理を検査する}]
+def show_state(r: Maybe<U32>) -> IO(Unit):
+  match r:
+    case Some{color}:
+      IO.print(U32.show(color))
+    case None{}:
+      IO.print("Close")
+
+def main() -> IO(Unit):
+  do IO<Unit>:
+    a: Maybe<U32> <- tick([], 7)
+    Unit <- show_state(a)
+    b: Maybe<U32> <- tick([Mouse{0, 0, 0, True{}}], 7)
+    Unit <- show_state(b)
+    c: Maybe<U32> <- tick([Close{}], 7)
+    show_state(c)
+\end{lstlisting}
+
+\begin{lstlisting}[language={},caption={三つの分岐を実行する}]
+bend tick_check.bend --check-only
+bend tick_check.bend
+7
+8
+Close
+\end{lstlisting}
+
+ここで渡したイベントはテスト用の値であり、OSから届いたものではありません。アプリの状態更新を検査する方法と、OSとの接続を検査する方法を分けられます。
+
 \section{マウスから得られるのは盤面の番号ではない}
 マインスイーパーでは、色を増やすだけでは足りません。画面のどこをクリックしたかによって、開くマスを選びたいのです。
 
@@ -1358,9 +1398,9 @@ bend examples/32_mouse_events.bend
 \section{マインスイーパーのクリック処理につなぐ}
 ここまでの8×8盤面の小例で、画面の入力を盤面の番号へ変換し、無効な入力を区別できるようになりました。ゲームへつなぐときも、\code{tick}で入力を受け、ゲームの規則に従って状態を更新し、\code{view}で新しい画像を作る、という順序は同じです。
 
-実際のゲームは4×4です。練習の8×8盤面は一マス32画素ですが、256×256画素の4×4盤面では一マス64画素になります。次章でゲームの状態と盤面を作り、第14章で入力の境界を検査した後、第21章でこの流れを実際のゲームへ接続します。ここではゲームの内部の型を覚える必要はありません。
+第21章では4×4の基本実装から10×10の発展実装へ進みます。練習の8×8盤面は一マス32画素ですが、256×256画素の4×4盤面では一マス64画素になります。次章でゲームの状態と盤面を作り、第14章で入力の境界を検査した後、第21章でこの流れを実際のゲームへ接続します。ここではゲームの内部の型を覚える必要はありません。
 
-\exercise{まず\code{07_gui_hello.bend}でキー操作と終了を観察し、\code{32_mouse_events.bend}の\code{down}を\code{False{}}に変えた場合の結果を予想し、実行してみましょう。次に、押されていないマウスイベントや盤面外のイベントでは状態を変更しない理由を説明してみましょう。}
+\exercise{まず\code{tick_check.bend}のイベント列に二つのMouseを入れた場合を予想し、実行してみましょう。デスクトップ環境があれば\code{07_gui_hello.bend}でキー操作と終了も観察します。次に\code{32_mouse_events.bend}の内側のMouseの\code{down}を\code{False{}}へ変え、結果を比較してみましょう。押されていないマウスイベントや盤面外のイベントでは、ゲームの状態を変更しない理由を説明してみましょう。}
 
 
 \chapter{マインスイーパーの状態}
@@ -1381,7 +1421,7 @@ bend examples/32_mouse_events.bend
 bend examples/09_minesweeper_status.bend
 \end{lstlisting}
 
-結果は\code{1}です。最初は\code{Hidden}ですが、旗を立てると\code{Flag}となり、\code{is_flag}が1を返すからです。これが最初の小さな完成部分です。
+結果は\code{1}です。最初は\code{Hidden}ですが、旗を立てると\code{Flag}となり、\code{is_flag}が1を返すからです。次の章では複数の入力を検査し、第15章では任意の状態について旗の法則を証明します。
 
 \section{閉じたマスの地雷は見えない}
 ここで一つ疑問があります。閉じたマスの中に地雷があるかどうかは、\code{Hidden}という値だけで表せるでしょうか。表せません。\code{Hidden}は、\textbf{プレイヤーにまだ見えていない}という意味であり、\textbf{地雷がない}という意味ではないからです。
@@ -1414,6 +1454,19 @@ bend examples/10_board_neighbors.bend
 \end{lstlisting}
 
 結果は\code{2}です。これは「盤面全体に地雷が二つある」という意味ではありません。\textbf{二つの位置からそれぞれ数えた結果を足した値}です。何を\code{main}が返しているかを必ず確認しましょう。
+
+各位置の結果を個別に見たい場合は、\code{10_board_neighbors.bend}の\code{main}だけを次の定義に置き換えます。隅の(0,0)に地雷を置き、三つの位置の数字を比べます。
+
+\begin{lstlisting}[caption={三つの位置の隣接地雷数を個別に表示する}]
+def main() -> IO(Unit):
+  +mines = Set.add(Set.new(), "0,0")
+  do IO<Unit>:
+    Unit <- IO.print(U32.show(adjacent(mines, 0, 1)))
+    Unit <- IO.print(U32.show(adjacent(mines, 1, 1)))
+    IO.print(U32.show(adjacent(mines, 3, 3)))
+\end{lstlisting}
+
+表示は1、1、0です。上や左に盤面がつながっていると考えてはいけません。入力座標が有効な範囲にある場合、隣の座標が範囲内かを調べてから地雷集合を参照することで、端の外を数えないようにしています。
 
 \section{座標を使い、内部では一次元配列に格納する}
 実装では次の小さな関数に座標変換を任せます。\code{x}が横方向の列、\code{y}が縦方向の行です。
@@ -1501,6 +1554,8 @@ bend hit_check.bend
 \bottomrule
 \end{tabularx}
 \end{center}
+
+六行だけでは縦方向の境界の内側をすべて調べたことにはなりません。例えば(0,32)は\code{Some{8}}、(255,256)は\code{None{}}です。演習でこの二条件も追加して、表示9と0を独立に確認します。
 
 ここで\code{None{}}を0へ置き換えて操作してはいけません。盤面の外をクリックしたことが、左上のマスをクリックしたことになってしまうからです。\code{Maybe}を使う理由は、\textbf{有効な位置と無効な位置を別々に扱う}ためです。
 
@@ -1757,7 +1812,7 @@ bend examples/34_mine_mask_law.bend --verdict
 
 参考実装では、4×4の地雷マスクから数字を計算する関数と、クリック後に状態を進める関数を別々に持っています。細かい証明コードは参考資料にありますが、この章ではまず\textbf{何を変えず、何を更新し、何が別の法則を必要とするか}を説明できるようになりましょう。
 
-\exercise{(1) 旗を付けるたびに地雷位置を変更する実装、(2) 地雷位置は変えずに表示数字だけ間違える実装、(3) 新しいゲームを始めて公開済み集合を空にする操作を考えてください。それぞれ、どの不変条件に反するか、または反しないかを説明しましょう。}
+\exercise{(1) 旗を付けるたびに地雷位置を変更する実装、(2) 地雷位置は変えずに表示数字だけ間違える実装、(3) 新しいゲームを始めて公開済み集合を空にする操作を考えてください。それぞれ、どの不変条件に反するか、または反しないかを説明してみましょう。}
 
 \chapter{証明の範囲と信頼境界}
 \sectiongoal{何を型検査・実行・形式的証明で確かめたかを区別し、結果を正確に伝えられるようになる。}

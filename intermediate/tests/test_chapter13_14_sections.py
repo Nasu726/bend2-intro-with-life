@@ -123,6 +123,9 @@ class Chapter13And14ReviewTest(unittest.TestCase):
                       chapter["関数の戻り値と実行結果を確かめる"])
         self.assertEqual(pixel_cell(256, 0, 8, 32), None)
         self.assertEqual(pixel_cell(0, 0, 8, 32), 0)
+        self.assertEqual(pixel_cell(0, 32, 8, 32), 8)
+        self.assertIsNone(pixel_cell(255, 256, 8, 32))
+        self.assertIn("三つの位置の隣接地雷数を個別に表示する", dict(sections(13))["左上のマスに隣は何個ある？"])
 
     def test_existing_bend_runtime_and_new_six_case_execution(self):
         runner = read("scripts/test_examples.py")

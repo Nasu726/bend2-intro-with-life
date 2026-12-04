@@ -588,6 +588,7 @@ def main():
     if gui_result != "13":
         raise AssertionError(f"GUI logic check expected 13; got {gui_result}")
     print("PASS GUI 13 geometry, input-button and state-transition checks", flush=True)
+    run(sys.executable, str(ROOT / "scripts" / "test_gui_lesson_exercises.py"))
     public_mask = run("bend", str(game / "public_solver.bend")).splitlines()[-1]
     if public_mask != "50":
         raise AssertionError(f"Public two-mine deduction expected 50, got {public_mask!r}")
