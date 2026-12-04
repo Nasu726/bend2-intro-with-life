@@ -22,9 +22,7 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          curl --fail --location --silent --show-error https://bend-lang.com/install.sh -o /tmp/bend-install.sh
-          # Official installer verifies the downloaded archive checksum.
-          sh /tmp/bend-install.sh
+          bash scripts/install_bend_ci.sh
           echo "$HOME/.bend/bin" >> "$GITHUB_PATH"
       - name: Install Lean 4 for independent BendTT proof verification
         shell: bash

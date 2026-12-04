@@ -53,16 +53,13 @@ class ImageAndEventsReviewTest(unittest.TestCase):
         )
         self.assertTrue((ROOT / "src" / "31_image_quadrants.bend").is_file())
 
-    def test_chapter12_eight_sections_and_samples(self):
+    def test_chapter12_five_sections_and_samples(self):
         expected = [
             ("表示するだけでは画面は変わらない", ["07_gui_hello.bend"]),
             ("viewとtickを一行ずつ読む", []),
             ("マウスから得られるのは盤面の番号ではない", ["23_cell_hit_test.bend"]),
             ("Mouseイベントと座標変換をつなぐ", ["32_mouse_events.bend"]),
             ("マインスイーパーのクリック処理につなぐ", []),
-            ("4×4 GUIでは、一マスは64画素になる", []),
-            ("クリックからゲーム状態を更新する", []),
-            ("viewは盤面を消費せず、画像を組み立てる", []),
         ]
         self.assertEqual(
             [(title, SAMPLE.findall(body)) for title, body in self.chapter12],
@@ -125,7 +122,12 @@ class ImageAndEventsReviewTest(unittest.TestCase):
             with self.subTest(phrase=phrase):
                 self.assertIn(phrase, gui)
         chapter = dict(self.chapter12)
-        self.assertIn("64×64画素", chapter["4×4 GUIでは、一マスは64画素になる"])
+        self.assertIn("一マス64画素", chapter["マインスイーパーのクリック処理につなぐ"])
+        self.assertNotIn("Start.Stage", "\n".join(chapter.values()))
+        integration = "\n".join(body for _, body in chapter_sections(read("Intermediate_Textbook.tex"), 21))
+        self.assertIn("64×64画素", integration)
+        self.assertIn("Start.Stage", integration)
+        self.assertIn("Array.clone(Game.Square, cells)", integration)
         self.assertIn("8×8盤面", chapter["マインスイーパーのクリック処理につなぐ"])
 
     def test_existing_runtime_contract_and_gui_scope(self):

@@ -115,11 +115,12 @@ class ChapterFlowTest(unittest.TestCase):
 
     def test_gui_4x4_and_10x10_scope_is_explicit(self):
         chapter12, chapter21 = self.chapters[11][1], self.chapters[20][1]
+        for phrase in ("次章でゲームの状態と盤面を作り", "第14章で入力の境界", "第21章"):
+            self.assertIn(phrase, chapter12)
+        self.assertNotIn("Start.Stage", chapter12)
         for phrase in ("この4×4 GUIについてCIで確認したのは",
-                       "13件のヘッドレス入力検査", "第21章の10×10通知付きGUI",
-                       "Linux X11仮想デスクトップ", "電源断後の永続性"):
-            with self.subTest(chapter=12, phrase=phrase):
-                self.assertIn(phrase, chapter12)
+                       "13件のヘッドレス入力検査", "Linux X11仮想デスクトップ"):
+            self.assertIn(phrase, chapter21)
         self.assertNotIn("GUIの現在状態の保存・復元はまだ検収していません", chapter12)
         for phrase in ("現行配布の通知付きGUI", "原子的な名前置換は有限検証済み",
                        "同一UIDでの同時保存", "スクリーンリーダー"):

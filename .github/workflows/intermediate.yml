@@ -56,8 +56,7 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          curl -fsSL https://bend-lang.com/install.sh -o /tmp/install-bend.sh
-          sh /tmp/install-bend.sh
+          bash scripts/install_bend_ci.sh
           echo "$HOME/.bend/bin" >> "$GITHUB_PATH"
       - name: Install Lean 4 proof kernel prerequisite
         shell: bash
@@ -107,6 +106,8 @@ jobs:
         run: python3 intermediate/scripts/test_nxn_neighbors.py
       - name: Verify N x N Fresh-to-Active first click
         run: python3 intermediate/scripts/test_nxn_start.py
+      - name: Execute six chapter 14 hit-test boundaries in Bend
+        run: python3 intermediate/scripts/test_cell_hit_boundaries.py
       - name: Verify bounded binary File reads and EOF
         run: python3 intermediate/scripts/test_byte_file_chunks.py
       - name: Verify IO.now clock ordering and bounded sleeps
@@ -193,8 +194,7 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          curl -fsSL https://bend-lang.com/install.sh -o /tmp/install-bend.sh
-          sh /tmp/install-bend.sh
+          bash scripts/install_bend_ci.sh
           echo "$HOME/.bend/bin" >> "$GITHUB_PATH"
       - name: Check Bend compiler version
         run: bend version

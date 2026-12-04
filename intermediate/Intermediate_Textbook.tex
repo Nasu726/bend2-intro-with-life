@@ -1295,62 +1295,11 @@ bend examples/32_mouse_events.bend
 このように、実際のウィンドウを使わなくても、イベントから座標へ変換する部分の型検査と数値テストはできます。画面が必要なのはイベントを受信する部分であり、変換した後の計算までGUIへ結び付ける必要はありません。
 
 \section{マインスイーパーのクリック処理につなぐ}
-ここまでをゲームへつなぐと、次の流れになります。
+ここまでの8×8盤面の小例で、画面の入力を盤面の番号へ変換し、無効な入力を区別できるようになりました。ゲームへつなぐときも、\code{tick}で入力を受け、ゲームの規則に従って状態を更新し、\code{view}で新しい画像を作る、という順序は同じです。
 
-\begin{enumerate}[leftmargin=*]
-\item \code{App}の\code{tick}が\code{Mouse}を受け取ります。
-\item 押されたかどうかと、対象の座標が盤面内かを確かめます。
-\item 有効な添字なら、左クリックでは公開、右クリックでは旗の切替を行います。
-\item 更新後のゲーム状態を\code{Some{state}}で返します。
-\item \code{view}がその状態から新しい\code{Image}を組み立てます。
-\end{enumerate}
+実際のゲームは4×4です。練習の8×8盤面は一マス32画素ですが、256×256画素の4×4盤面では一マス64画素になります。次章でゲームの状態と盤面を作り、第14章で入力の境界を検査した後、第21章でこの流れを実際のゲームへ接続します。ここではゲームの内部の型を覚える必要はありません。
 
-ここまでの\code{23_cell_hit_test.bend}と\code{32_mouse_events.bend}は8×8盤面の\textbf{座標変換を学ぶための小例}です。実際のゲームは4×4なので、同じ計算式をそのままコピーしてはいけません。次に、既に実装されている4×4 GUIがどのように結び付けているか確認します。
-
-\section{4×4 GUIでは、一マスは64画素になる}
-\code{examples/minesweeper/gui.bend}では、256×256画素のウィンドウを4×4に区切ります。したがって、一マスは\textbf{64×64画素}です。8×8の練習例で使った32画素を、そのまま流用しないようにしましょう。
-
-\begin{lstlisting}[caption={実ゲームの座標変換（gui.bendより）}]
-def cell_at(+x: U32, +y: U32) -> Maybe<&2, U32>:
-  cell_if_valid(Bool.and(U32.is_lt(x, 256), U32.is_lt(y, 256)), x, y)
-\end{lstlisting}
-
-\code{cell_if_valid}はまず画素を列\code{x/64}と行\code{y/64}に分け、範囲内なら\code{Board.index}で番号へ変換します。例えば\code{(63,0)}は0番、\code{(64,0)}は1番、\code{(255,255)}は15番です。\code{(256,0)}は範囲外なので\code{None{}}です。どのマスも0から15の範囲に収まり、画面の右端・下端を越えたクリックを受け付けません。
-
-\section{クリックからゲーム状態を更新する}
-画素座標が有効でも、すべてのマウスボタンを左クリックとして扱ってはいけません。実装では\code{button == 0}を左クリック、\code{button == 1}を右クリックとし、その他のボタンでは状態を変更しません。押して離す一連の動作で二回更新しないように、\code{Mouse}の\code{down}が\code{True{}}のイベントだけを処理します。
-
-\begin{lstlisting}[caption={ゲームのイベント分岐（gui.bendより）}]
-def event(e: Event, stage: Start.Stage) -> Maybe<Start.Stage>:
-  match e:
-    case Close{}:
-      None{}
-    case Key{27, True{}}:
-      None{}
-    case Key{114, True{}}:
-      Some{Start.new(33)}
-    case Mouse{x, y, button, True{}}:
-      Some{pointer(stage, x, y, button)}
-    case _:
-      Some{stage}
-\end{lstlisting}
-
-\code{Close}とEscキー（27）は終了、Rキー（114）は初期状態へのリセットです。マウス操作は\code{pointer}へ渡し、そこで\code{Maybe}の\code{None{}}を無視します。左クリックは\code{Start.click}、右クリックは\code{Session.mark}へ進みますが、\code{Start.Fresh}の段階では右クリックを無視します。こうして\textbf{画面の入力}と\textbf{ゲームの規則}を分離できます。
-
-\section{viewは盤面を消費せず、画像を組み立てる}
-GUIの\code{view}は現在のゲーム状態を読み、16マスの表示状態から\code{Image}を作ります。ここで重要なのは、\code{Array}をそのまま画像化のために消費してしまうと、次のクリックを処理するための状態が残らないことです。
-
-実装の\code{active_view}では、\code{Array.clone(Game.Square, cells)}で二つの配列を受け取り、一方を次の状態に保持し、もう一方を\code{Array.to_list}で表示用のリストに変えます。これは第3章で学んだ\textbf{所有権を戻す・複製する}という考え方の実例です。画像化に使うのは公開された\code{Game.Square}の状態であり、隠れた地雷配置を直接描くわけではありません。
-
-\begin{lstlisting}[language={},caption={実ゲームを型検査し、デスクトップ環境で起動する}]
-bend examples/minesweeper/gui.bend --check-only
-bend examples/minesweeper/gui.bend -o minesweeper
-./minesweeper
-\end{lstlisting}
-
-最初のコマンドは型検査です。続く二行はネイティブ実行ファイルを作り、GUIを起動します。対応するコンパイラ・ウィンドウシステム・ライブラリが必要です。この4×4 GUIについてCIで確認したのは\textbf{型検査、Linuxネイティブビルド、13件のヘッドレス入力検査}です。この旧入口自体のウィンドウ操作と保存・復元は別の検証対象です。第21章の10×10通知付きGUIでは、Linux X11仮想デスクトップでマウス操作・保存・復元と原子的な名前置換を有限検証済みです。ただし物理GPU・他OSや電源断後の永続性は保証しません。
-
-\exercise{まず\code{07_gui_hello.bend}でキー操作と終了を観察し、\code{32_mouse_events.bend}の\code{down}を\code{False{}}に変えて結果を予想してみましょう。次に4×4の\code{gui.bend}で\code{(63,63)}、\code{(64,63)}、\code{(0,64)}、\code{(255,255)}、\code{(256,0)}、\code{(0,256)}の添字または\code{None{}}を求めてみましょう。最後に、右クリックを左クリック扱いにした場合と\code{Array.clone}を省いた場合の問題を説明してみましょう。}
+\exercise{まず\code{07_gui_hello.bend}でキー操作と終了を観察し、\code{32_mouse_events.bend}の\code{down}を\code{False{}}に変えた場合の結果を予想し、実行してみましょう。次に、押されていないマウスイベントや盤面外のイベントでは状態を変更しない理由を説明してみましょう。}
 
 
 \chapter{マインスイーパーの状態}
@@ -1434,31 +1383,48 @@ def new_state(mines: U32) -> State:
 \sectiongoal{画面上の位置から盤面の添字を求めるときに、境界条件を先に確かめる。}
 
 \section{画面の数字と盤面の数字は違う}
-第12章では\code{Mouse}イベントを受け取り、\code{pixel_to_cell}で盤面の位置へ変換しました。そこで扱ったのは8×8盤面で、一マスは32画素です。今度は、その変換が画面の端でも正しく働くか確かめましょう。
-
-画素座標は左上を(0,0)として数えます。32画素目は最初のマスの右端ではなく、二番目のマスの始まりです。列と行は次の式で求められます。
-\[
-  \text{列}=\left\lfloor\frac{x}{32}\right\rfloor,\qquad
-  \text{行}=\left\lfloor\frac{y}{32}\right\rfloor.
-\]
-8×8の実習コードでは\code{index(x,y)}へ列と行を渡します。第12章の\code{23_cell_hit_test.bend}を開き、画素座標から列と行を求め、\code{index}を呼ぶ順序を確認してください。
+第12章の\code{23_cell_hit_test.bend}では、8×8盤面の画素座標を番号へ変換しました。今度は、マスの境界や画面外で同じ関数が正しく働くか、予想を実行結果と比べてみましょう。画面を開かなくても、座標変換だけを調べることができます。
 
 \section{関数の戻り値と実行結果を確かめる}
-まず、配布ZIPの\code{examples/23_cell_hit_test.bend}にある関数を見てみましょう。範囲判定は、添字の計算より先に行います。
+元のサンプルを実行すると\code{10}が表示されます。これは\code{(64,32)}と\code{(256,32)}の二つの結果を数値にして足したものです。元の表示方法では範囲外を0とするため、0番マスの操作と誤認するおそれがあります。テストでは区別できる表示に変えましょう。
 
-\begin{lstlisting}[caption={画素座標を盤面の添字へ変換する}]
-def pixel_to_cell(+x: U32, +y: U32) -> Maybe<&2, U32>:
-  cell_if_valid(x, y, Bool.and(U32.is_lt(x, 256), U32.is_lt(y, 256)))
+\code{examples/23_cell_hit_test.bend}を作業用の\code{hit_check.bend}へコピーし、最後の\code{main}を次の三関数に置き換えます。元の関数\code{pixel_to_cell}は変更しません。
+
+\begin{lstlisting}[caption={六つの画素境界を個別に表示する}]
+def boundary_tag(result: Maybe<&2, U32>) -> U32:
+  match result:
+    case Some{cell}:
+      (cell + 1 : U32)
+    case None{}:
+      0
+
+def show_hit(x: U32, y: U32) -> IO(Unit):
+  IO.print(U32.show(boundary_tag(pixel_to_cell(x, y))))
+
+def main() -> IO(Unit):
+  do IO<Unit>:
+    Unit <- show_hit(0, 0)
+    Unit <- show_hit(31, 31)
+    Unit <- show_hit(32, 0)
+    Unit <- show_hit(255, 255)
+    Unit <- show_hit(256, 0)
+    show_hit(0, 256)
 \end{lstlisting}
 
-ZIPを展開したフォルダーで、実行してみましょう。
+\code{Some{cell}}は番号に1を足し、\code{None{}}は0で表示します。この符号はテストの表示用であり、ゲームの番号ではありません。
 
-\begin{lstlisting}[language={},caption={第14章の実行例}]
-bend examples/23_cell_hit_test.bend
-10
+\begin{lstlisting}[language={},caption={六境界の検査を実行する}]
+bend hit_check.bend --check-only
+bend hit_check.bend
+1
+1
+2
+64
+0
+0
 \end{lstlisting}
 
-この\code{10}は、\code{main}が(64,32)を10番へ、(256,32)を\code{None{}}へ変換し、表示用の\code{cell_or_zero}を通して10と0を足した結果です。\textbf{以下の六つの境界例をすべて実行した結果ではありません。} 次の表は、これから検査する期待値です。ゲームのクリック処理に\code{cell_or_zero}を流用すると、\code{None{}}を0番マスの操作と誤認するので注意しましょう。
+六行を次の表と比べます。例えば最初の1は\code{Some{0}}、最後の0は\code{None{}}です。各行を独立に確認すれば、合計がたまたま一致しただけでは合格しません。
 
 \section{端をまたぐ値はどうなるか}
 \begin{center}
@@ -1478,11 +1444,24 @@ bend examples/23_cell_hit_test.bend
 ここで\code{None{}}を0へ置き換えて操作してはいけません。盤面の外をクリックしたことが、左上のマスをクリックしたことになってしまうからです。\code{Maybe}を使う理由は、\textbf{有効な位置と無効な位置を別々に扱う}ためです。
 
 \section{実際の盤面へ渡す前に}
-第13章の参考ゲームエンジンは4×4ですが、この練習例は8×8です。両者の\code{index(x,y)}は同じ引数順でも盤面の幅が異なります。例えば32画素の4×4なら画面は128×128画素です。呼び出す補助関数と境界検査を、盤面の大きさに合わせてください。
+盤面の幅と一マスの大きさは、実習によって異なります。いずれも番号は行×盤面幅＋列ですが、範囲検査は次のように変わります。
+
+\begin{center}
+\begin{tabular}{llll}
+\toprule
+実習 & 盤面 & 一マス & 有効画素\\\midrule
+第12・14章 & 8×8 & 32 & 0〜255\\
+第21章の旧GUI & 4×4 & 64 & 0〜255\\
+第21章の10×10 GUI & 10×10 & 32 & 0〜319\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+10×10 GUIのウィンドウ全体は512×512画素ですが、盤面の外側には余白があります。画面が表示されている範囲と、クリックを盤面に渡してよい範囲を混同しないようにしましょう。
 
 座標変換の計算はウィンドウがなくてもテストできます。一方、ウィンドウが実際に開くことや、OSからマウスイベントが届くことは、\code{App}を実機で動かす検査が必要です。ゲームの内部処理と画面の動作を分けて確かめましょう。
 
-\exercise{第12章の\code{23_cell_hit_test.bend}に(31,31)、(32,0)、(255,255)を渡し、表と一致するか確認してください。次に「盤面外のクリックは何もしない」を満たすために、\code{None{}}の場合はどのように分岐させるべきか説明しましょう。}
+\exercise{六行の実行結果を表の期待値と照合してみましょう。次に\code{(0,32)}と\code{(255,256)}を追加し、結果を予想してから実行してみましょう。最後に、盤面外のクリックで状態を変更しないための分岐を考えてみましょう。}
 
 \part{仕様駆動開発と形式的証明}
 \partchaptertoc
@@ -1960,9 +1939,9 @@ bend examples/42_module_board.bend
 \end{pointbox}
 
 \section{モジュールをパッケージとして配るとき}
-開発中は相対パスで読み込むだけでも十分です。ほかの人へ再利用してもらう必要ができたら、BendHubのパッケージ管理を検討します。内容ハッシュや名前・バージョンで依存関係を参照できます。
+開発中は相対パスの\code{import}で十分です。まず前節のようにローカルで実行・検査し、他の人にも再利用してもらいたくなったらBendHubを検討します。内容ハッシュや名前・バージョンで依存関係を参照できます。
 
-\code{--publish}は外部へ公開する操作です。練習として不用意に実行してはいけません。公開が永続的になることもあるので、依存するファイル、ライセンス、バージョン、動かし方を確認してから公開します。
+公開前に、依存するファイル、バージョン、ライセンス、再現できる実行例と検査方法を揃えましょう。\code{--publish}は外部に成果物を送る操作です。公開内容が利用者の依存先になり得るため、本書では公開操作そのものは行いません。実際の公開時には公式GUIDEの現行版を確認してください。
 
 \section{生成したコードを動かすまでが検証}
 Cのソースを出力しただけで、対応する実行環境において同じ結果が得られたことにはなりません。JavaScriptのモジュールも同様です。例えば次のような確認項目を分けます。
@@ -1975,11 +1954,6 @@ Cのソースを出力しただけで、対応する実行環境において同�
 \end{enumerate}
 
 特にJavaScriptの外側からBendの配列を渡すと、値がコピーされず同じ配列を参照する場合があります。Bend側のアフィン性が、外部言語のコードにも自動的に強制されるわけではありません。配列を別の場所でも保持したい場合は、\textbf{誰がそのデータを更新するか}を先に決め、必要なら明示的に複製します。
-
-\section{パッケージを公開する前に確かめる}
-開発中は相対パスによる\code{import}でモジュールを分割し、まずローカルで実行・検査できます。再利用しやすくなった後に、パッケージとして公開するか考えましょう。BendHubへ公開すると、利用者の依存先として参照され得ます。そのため、公開前には依存ファイル、バージョン、ライセンス、再現可能な実行例と検査方法を揃えます。
-
-本書の演習では、公開操作そのものは行いません。\code{--publish}は外部に成果物を送る操作であり、ローカルのファイル出力と同じ気軽さで試すべきではないからです。公開手順は公式GUIDEの現行版を確認してください。
 
 \section{外部実装と形式的証明の境界}
 Bendの外部効果は、ホスト側のC・JavaScriptコードと対応しています。必要な効果を追加することは可能ですが、それらの効果の実行はBendの純粋な計算に対する証明の範囲外です。\code{@unsafe}の指定も、停止性などの保証を外す境界になります。外部コードを取り込んだプログラムを「証明済み」と呼ぶときは、\textbf{何を証明でき、何を外部環境へ委ねたのか}を明示します。
@@ -2195,7 +2169,7 @@ bend examples/minesweeper/gui.bend -o minesweeper
 ./minesweeper
 \end{lstlisting}
 
-ビルドに必要なOS側のライブラリが見つからないときは、\href{https://github.com/bendlang/bend/blob/main/guide/GUIDE.md}{Bend公式ガイド}で、そのOS向けの依存関係を確認してください。Linuxでは\code{libx11-dev}が必要です。画面のないCIでは\code{--check-only}による型検査と、GUIの純粋な座標・状態処理のテストを別に実施します。
+ビルドに必要なOS側のライブラリが見つからないときは、\href{https://github.com/bendlang/bend/blob/main/guide/GUIDE.md}{Bend公式ガイド}で、そのOS向けの依存関係を確認してください。Linuxでは\code{libx11-dev}が必要です。この4×4 GUIについてCIで確認したのは型検査、Linuxネイティブビルド、13件のヘッドレス入力検査です。この旧入口のウィンドウ操作・保存復元と、後で扱う10×10通知付きGUIのLinux X11仮想デスクトップでの有限検証は区別します。
 
 ウィンドウは256×256画素で、4×4盤面を描きます。各マスは64×64画素です。表示を次のように読んでください。
 
@@ -2249,10 +2223,10 @@ def event(e: Event, stage: Start.Stage) -> Maybe<Start.Stage>:
       Some{stage}
 \end{lstlisting}
 
-ここでは\code{button == 0}が左クリック、\code{button == 1}が右クリックに対応する環境を想定しています。ボタン番号と実際の操作の対応は、対象のデスクトップ環境で確認してください。左・右以外のマウスボタンをどう扱うかも、完成版の品質確認項目です。
+ここでは\code{button == 0}が左クリック、\code{button == 1}が右クリックに対応する環境を想定しています。ボタン番号と実際の操作の対応は、対象のデスクトップ環境で確認してください。押下時だけ更新し、左・右以外のボタンと初手前の右クリックでは状態を変更しません。押して離すときの二重更新も避けられます。
 
 \subsection{画像を作り直してもゲームの状態は失わない}
-\code{App}の\code{view}は、現在の状態から描画用\code{Image}を作ります。しかし盤面の\code{Array}は自由にコピーできる値ではありません。そこで\code{Array.clone}を使い、一方を次のゲーム状態に保持し、もう一方を表示用の\code{List}へ変換します。
+\code{App}の\code{view}は、現在の状態から描画用\code{Image}を作ります。第3章の配列の受け渡しをここで応用します。しかし盤面の\code{Array}は自由にコピーできる値ではありません。そこで\code{Array.clone}を使い、一方を次のゲーム状態に保持し、もう一方を表示用の\code{List}へ変換します。
 
 \begin{lstlisting}[caption={Arrayを保持しつつ描画データを得る}]
 active_view(mines, phase, Array.clone(Game.Square, cells))
