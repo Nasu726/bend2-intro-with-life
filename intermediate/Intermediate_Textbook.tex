@@ -590,11 +590,16 @@ bend examples/52_pair_exists.bend
 \code{Exists}では、最初の値\code{n}を選んだ後で、二番目の値が満たす型が決まります。この例は「\code{n + 1 = 3}となる自然数\code{n}が存在する」という主張です。\code{2n}を選べば\code{Nat.add(2n, 1n)}は\code{3n}になるため、\code{{==}}でその等式を示せます。\code{witness_number}は組から\code{2n}を取り出して\code{U32}へ変換します。したがって、先ほどの\code{3}に\code{2}を足して\code{5}です。
 
 \begin{pointbox}
-標準の\code{Pair(A, B)}も\code{Exists(A, P)}も、内部では\code{Sigma}を使って表現されます。\code{Pair}では二番目の型が最初の値に依存しません。\code{Exists}では\code{P(n)}のように依存します。ただし、\textbf{型検査に成功したこと}と\textbf{任意の自然数についての法則を証明したこと}は別です。この例が与えるのは\code{n=2}という一つの具体的な証拠です。すべての値に関する証明は第16章で学びます。
+標準の\code{Pair(A, B)}も\code{Exists(A, P)}も、内部では\code{Sigma}を使って表現されます。\code{Pair}では二番目の型が最初の値に依存しません。\code{Exists}では\code{P(n)}のように依存します。ただし、\textbf{型検査に成功したこと}と\textbf{任意の自然数についての法則を証明したこと}は別です。この例が与えるのは\code{n=2}という一つの具体的な証拠です。
+
+\[
+ P(n) = (n+1=3)
+\]
+と書けば、\code{Exists(Nat, P)}が求める組は\(n\)と\(P(n)\)の証拠です。例えば1を選ぶと、必要な証拠は\(1+1=3\)へ変わります。整数の組なら\code{(1,2)}も\code{(2,2)}も型の上では問題ありませんが、存在型では二つ目を自由に選べません。証拠を実行時の真偽値として返しているのではないことにも注意してください。すべての値に関する証明は第16章で学びます。
 \end{pointbox}
 
 \Needspace{45mm}
-\exercise{\code{coordinate()}を\code{Tuple{4, 5}}へ変更し、表示がどう変わるか予想してから実行しましょう。次に\code{next_is_three()}の\code{2n}だけを\code{1n}へ変えて型検査し、なぜ\code{{==}}では証拠を作れなくなるのか説明してみましょう。最後に、座標を返すだけなら\code{Exists}より\code{Pair}が自然な理由を考えてみましょう。}
+\exercise{\code{coordinate()}を\code{Tuple{4, 5}}へ変更し、表示がどう変わるか予想してから実行しましょう。次に\code{next_is_three()}の\code{2n}だけを\code{1n}へ変え、\code{--verdict}で証明検査してみましょう。必要な等式が変わるため、元の証拠では合格できません。最後に、座標を返すだけなら\code{Exists}より\code{Pair}が自然な理由を考えてみましょう。}
 
 \section{Kindと数量指定は何を制限しているのか}
 一見難しい型を暗記するより先に、\code{bend base Result}などで公開された型の引数を確認しましょう。たとえば\code{Result}の数量は失敗側と成功側でそれぞれ指定されます。型の名前だけから勝手に省略しないことが大切です。
@@ -604,11 +609,51 @@ bend base Either
 bend base List.foldl
 \end{lstlisting}
 
-ここまでの\code{Map.get}や\code{List.filter}では、\code{&1}・\code{&2}・\code{Type}・\code{Data}などを見ました。これらは装飾ではありません。ある値を複数回使ってよいか、使った後に戻す必要があるかに関係します。\code{Kind}はそうした型の分類を表し、\code{Quant}は数量を指定する仕組みです。
+ここまでの\code{Map.get}や\code{List.filter}では、\code{&1}・\code{&2}・\code{Type}・\code{Data}などを見ました。\code{Quant}は使用回数を表し、\code{Kind}は型が許容する使用回数の上限を表します。Bend 2.0.39では次の三つを区別します。
+
+\begin{center}
+\begin{tabularx}{\linewidth}{@{}lllX@{}}
+\toprule
+数量 & 変数の印 & 使用回数 & 意味\\\midrule
+\code{&0} & \code{-x} & 実行時0回 & 型・証明に使い、実行時には消去\\
+\code{&1} & \code{x} & 高々1回 & 使わなくてもよい\\
+\code{&2} & \code{+x} & 複数回可 & 値の型が\code{Data}であることが必要\\
+\bottomrule
+\end{tabularx}
+\end{center}
+
+\code{Type}は\code{Kind(&1)}、\code{Data}は\code{Kind(&2)}の略記です。\code{U32}は\code{Data}ですが、変数を普通に宣言すれば高々1回だけ使えます。例えば次のコードを\code{quantity_demo.bend}として保存しましょう。
+
+\begin{lstlisting}[caption={数値を二度利用する}]
+import Base
+
+def twice(+x: U32) -> U32:
+  (x + x : U32)
+
+def main() -> U32:
+  twice(7)
+\end{lstlisting}
+
+\begin{lstlisting}[language={},caption={数量指定を試す}]
+bend quantity_demo.bend --check-only
+bend quantity_demo.bend
+14
+\end{lstlisting}
+
+\code{+x}の\code{+}を外して同じ関数を型検査すると、一つの変数を二度使うため拒否されます。反対に、\code{Array}は\code{Type}なので、\code{+}を付けて配列そのものを二度使うことはできません。配列が二つ必要なら第3章の\code{Array.clone}を使います。
+
+\begin{lstlisting}[caption={許可された操作で配列を複製する}]
+import Base
+
+def copies(a: Array<U32>) -> Array<U32> & Array<U32>:
+  Array.clone(U32, a)
+\end{lstlisting}
+
+この定義だけを\code{array_copies.bend}に置き、\code{bend array_copies.bend --check-only}で検査できます。\code{copies}の引数を\code{+a}にし、関数本体を\code{(a, a)}へ変えると拒否されます。\code{Result<a,b,E,A>}のような型では、各要素の使用可能な数量を型引数で指定します。結果型自身の種類は\code{Kind(a <&> b)}で、二つの数量の小さい方になります。例えば一方が\code{Type}なら組全体を自由に複製できません。
 
 最初に覚えるべき手順は三つです。関数の引数の型を読むこと、返り値で所有権が戻るかを見ること、複製が必要なら許可された複製操作を選ぶことです。数量指定を変えるだけで任意の値を複製できるわけではありません。すべての種類の数量を暗記するより、\code{Set.has}と\code{File.read}のような実例で意味を確認すると混乱しません。
 
-\exercise{「座標を探したが見つからない」「保存が失敗したので理由を知らせたい」「辞書と読み出した値を返したい」それぞれに、\code{Maybe}、\code{Result}、組のどれが適切かを選び、理由を説明してみましょう。}
+\exercise{「座標を探したが見つからない」「保存が失敗したので理由を知らせたい」「辞書と読み出した値を返したい」それぞれに適切な型を選びましょう。次に\code{quantity_demo.bend}の\code{+}を外した場合と\code{array_copies.bend}の変更を実際に型検査し、なぜ数値と配列で複製の方法が異なるか説明してみましょう。}
 \part{入出力と並行処理}
 \partchaptertoc
 \chapter{IOを読む}
@@ -1566,9 +1611,34 @@ bend examples/33_nat_induction.bend --verdict
 \section{大きな証明では補題を使う}
 一つの式変形だけでは終わらないときは、別の小さな法則を先に示し、その結果を使うことができます。これを\term{補題}と呼びます。
 
-例えば紙の上で\(a=b\)と\(b=c\)が分かれば、\(a=c\)と結論できます。等式の向きを逆にする操作が\code{Equal.sym}、二つの等式をつなぐ操作が\code{Equal.trans}です。すぐに複雑な証明を書き始める必要はありません。まず「どの中間式が分かれば前へ進めるか」を書き出すと、補題の役割が見えてきます。
+例えば紙の上で\(a=b\)と\(b=c\)が分かれば、\(a=c\)と結論できます。等式の向きを逆にする操作が\code{Equal.sym}、二つの等式をつなぐ操作が\code{Equal.trans}です。ここではBaseの\code{Equal.trans}と同じ考え方を\code{Nat}に限定して書いてみましょう。
 
-\exercise{\code{33_nat_induction.bend}の\code{0n}の場合が何の計算だけで終わるか説明しましょう。次に\code{1n+p}の場合から\texttt{\%times\_zero(p)}の行を外し、\code{--verdict}の結果を調べてください。なぜ小さい値についての証明が必要なのでしょうか。}
+\begin{lstlisting}[caption={二つの等式の証拠をつなぐ}]
+import Base
+
+law chain_nat:
+  for -a: Nat
+  for -b: Nat
+  for -c: Nat
+  for ab: {a == b : Nat}
+  for bc: {b == c : Nat}
+  {a == c : Nat}
+
+def chain_nat(a, b, c, ab, bc):
+  %bc : {a == _ : Nat}
+  ab
+\end{lstlisting}
+
+\code{-a}、\code{-b}、\code{-c}は型と証明のための引数です。\code{ab}と\code{bc}はそれぞれ等式の証拠です。最初の目標は\(a=c\)ですが、\code{bc}を使って右辺を書き換えると、残る目標は\(a=b\)です。これはすでに\code{ab}として受け取っているため、その値を返せば証明が終わります。
+
+\begin{lstlisting}[language={},caption={補題の書き換えを検査する}]
+bend chain_nat.bend --verdict
+ALL PROOFS CHECK
+\end{lstlisting}
+
+このファイルには\code{main}がありません。具体的な数値の出力ではなく、任意の\(a,b,c\)について、二つの前提から結論が得られることを検査します。\texttt{\%bc}の行を外すと、一般には\(a=b\)の証拠を\(a=c\)の証拠として使えません。補題は既知の事実を使って目標を変えるための道具です。
+
+\exercise{\code{33_nat_induction.bend}の\code{0n}の場合が何の計算だけで終わるか説明しましょう。次に\code{1n+p}の場合から\texttt{\%times\_zero(p)}の行を外し、\code{--verdict}の結果を調べてください。なぜ小さい値についての証明が必要なのでしょうか。続いて補題の例を\code{chain_nat.bend}として保存し、\texttt{\%bc}の行を外す前後で証明検査の結果を比べてみましょう。}
 
 \chapter{盤面の不変条件}
 \sectiongoal{一マスの動作に関する法則から、盤面のどこを操作しても変えてはいけない情報へ進む。}

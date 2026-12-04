@@ -109,6 +109,9 @@ def verify() -> None:
         rejected(nat_unproved)
         print("PASS chapter 16: removing induction hypothesis rejects proof", flush=True)
 
+    from test_type_lessons import verify as verify_type_lessons
+    verify_type_lessons()
+
 
 if __name__ == "__main__":
     verify()

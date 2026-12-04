@@ -95,6 +95,10 @@ class ProofSectionReview(unittest.TestCase):
         self.assertIn("それだけでは全自然数についての証明にはなりません",
                       ch["自然数を一つずつ確かめることはできない"])
         self.assertIn('"33_nat_induction.bend": "0"', read("scripts/test_examples.py"))
+        lesson = ch["大きな証明では補題を使う"]
+        for phrase in ("law chain_nat:", "%bc : {a == _ : Nat}", "bend chain_nat.bend --verdict"):
+            self.assertIn(phrase, lesson)
+        self.assertIn("verify_type_lessons()", read("scripts/test_proof_exercises.py"))
 
     def test_proof_exercise_runner_checks_acceptance_and_rejection(self):
         runner = read("scripts/test_proof_exercises.py")

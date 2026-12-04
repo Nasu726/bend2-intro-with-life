@@ -109,6 +109,11 @@ class FirstSixChaptersReview(unittest.TestCase):
         self.assertIn("Tuple{2n, {==}}", source("52_pair_exists.bend"))
         self.assertIn("meaning(Inl{7})", source("25_either_case.bend"))
         self.assertEqual(1 + 2 + 2, 5)
+        for phrase in ("Kind(&1)", "Kind(&2)", "quantity_demo.bend",
+                       "array_copies.bend", "Array.clone(U32, a)", "--verdict"):
+            self.assertIn(phrase, text)
+        self.assertIn("Tuple{1n, {==}}",
+                      (ROOT / "scripts/test_type_lessons.py").read_text(encoding="utf-8"))
 
     def test_chapter6_io_and_pure_game_boundary(self):
         text = "\n".join(body for _, body in self.chapters[6])
