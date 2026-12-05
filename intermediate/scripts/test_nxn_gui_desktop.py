@@ -329,6 +329,8 @@ def verify_status_app(tmp, output):
                 ("valid_prefix_extra_end", f"BEND2-GUI-1|{SEED}|0|END|END"),
                 ("missing_end", f"BEND2-GUI-1|{SEED}|0"),
                 ("oversized", f"BEND2-GUI-1|{SEED}|0|END" + "X" * 4097),
+                ("noncanonical_seed", f"BEND2-GUI-1|0{SEED}|0|END"),
+                ("noncanonical_code", f"BEND2-GUI-1|{SEED}|00|END"),
             ]
             for label, bad_payload in malformed:
                 click(wid, 400, 400, 1)  # outside the game and marker
@@ -355,11 +357,58 @@ def verify_status_app(tmp, output):
             assert process.returncode == 0
             print("PASS staged atomic X11 S/L exact colors plus 1..4-square shapes, "
                   "fresh/revealed board preservation, directory failures, "
-                  "public-history restore and 4 malformed-file rejections", flush=True)
+                  "public-history restore and 6 malformed-file rejections", flush=True)
         finally:
             if process.poll() is None:
                 process.terminate()
                 process.wait(timeout=5)
+
+    verify_explicit_seed(binary, work, output)
+
+
+def verify_explicit_seed(binary, work, output):
+    # Reuse the already built learner executable. The seed is part of the
+    # public replay format, and L must restore it even across a new launch.
+    seed = 42
+    save = work / "minesweeper_nxn_save.txt"
+    save.unlink(missing_ok=True)
+    with (output / "explicit_seed_stdout.log").open("wb") as logfile:
+        for launch_seed in (seed, SEED):
+            process = subprocess.Popen((str(binary), str(launch_seed)),
+                                       cwd=work, stdout=logfile,
+                                       stderr=subprocess.STDOUT)
+            try:
+                wid = find_window(process)
+                blank = (0, 0, 0)
+                await_status_color(wid, blank)
+                fresh = shot(wid, output / f"seed_{launch_seed}_fresh.png")
+                if launch_seed == seed:
+                    click(wid, 16, 16, 1)
+                    opened = await_screen(wid, fresh, output / "seed_42_open.png", True)
+                    press(wid, "s")
+                    await_status_color(wid, (0, 255, 0))
+                    assert save.read_bytes() == b"BEND2-GUI-1|42|0|END"
+                else:
+                    press(wid, "l")
+                    await_status_color(wid, (0, 0, 255))
+                    restored = await_screen(wid, opened, output / "seed_42_restored.png", False)
+                    assert not distinct(restored, opened)
+                    press(wid, "r")
+                    await_status_color(wid, blank)
+                    await_screen(wid, fresh, output / "seed_42_reset.png", False)
+                    click(wid, 16, 16, 1)
+                    await_screen(wid, opened, output / "seed_42_reopened.png", False)
+                    press(wid, "s")
+                    await_status_color(wid, (0, 255, 0))
+                    assert save.read_bytes() == b"BEND2-GUI-1|42|0|END"
+                press(wid, "Escape")
+                process.wait(timeout=15)
+                assert process.returncode == 0
+            finally:
+                if process.poll() is None:
+                    process.terminate()
+                    process.wait(timeout=5)
+    print("PASS X11 explicit seed, cross-seed reload and reset/reopen", flush=True)
 
 
 def verify_atomic_status_app(tmp, output):
