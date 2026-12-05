@@ -1,0 +1,92 @@
+# Isolated targeted acceptance; exclude this workflow from the release commit.
+name: Stage final save and reader acceptance
+on:
+  push:
+    branches: [verify/final-save-contract-20261205]
+    paths:
+      - .github/workflows/final-save-contract-stage-20261205.yml
+permissions:
+  contents: write
+concurrency:
+  group: final-save-contract-stage-20261205
+  cancel-in-progress: false
+jobs:
+  stage:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 35
+    env:
+      BEND_NO_TELEMETRY: '1'
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: true
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Verify exact source and rebuild reader ZIP
+        shell: bash
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+          test "$(git hash-object intermediate/cover_art.tex)" = ba9b5c4cb296e3adfd119ace6b55abc419c6faf1
+          git diff --exit-code b04f3e130be9b2a92c1c8cb6ba4c454b80ee7b9a HEAD -- intermediate/Intermediate_Textbook.tex 'intermediate/Bend2を使いこなす_プレビュー.pdf'
+          python3 scripts/build_reader_bundle.py intermediate
+          python3 -m unittest discover -s tests -p test_reader_bundle.py -v
+          python3 -m unittest discover -s intermediate/tests -v
+          python3 intermediate/scripts/test_nxn_gui_store.py --static-only
+      - name: Install pinned compiler and X11 dependencies
+        shell: bash
+        run: |
+          set -euo pipefail
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq xvfb xdotool imagemagick libx11-dev clang poppler-utils
+          python3 -m pip install --disable-pip-version-check pillow
+          bash scripts/install_bend_ci.sh
+          echo "$HOME/.bend/bin" >> "$GITHUB_PATH"
+      - name: Real Bend save format and native argv
+        run: |
+          set -euo pipefail
+          bend version
+          python3 intermediate/scripts/test_nxn_gui_store.py
+          python3 intermediate/scripts/test_gui_seed.py
+          python3 intermediate/scripts/test_nxn_gui_atomic_store.py
+      - name: Real X11 explicit seed and save recovery
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p "$RUNNER_TEMP/gui-acceptance"
+          GUI_SMOKE_SCREENSHOTS="$RUNNER_TEMP/gui-acceptance" xvfb-run -a -s '-screen 0 1280x960x24' python3 intermediate/scripts/test_nxn_gui_desktop.py
+      - name: Execute reader bundle outside the repository
+        run: python3 intermediate/scripts/test_extracted_reader.py
+      - name: Verify and commit synchronized ZIP only
+        shell: bash
+        run: |
+          set -euo pipefail
+          python3 - <<'PY'
+          from pathlib import Path
+          import zipfile
+          pdf=Path('intermediate/Bend2を使いこなす_プレビュー.pdf').read_bytes()
+          with zipfile.ZipFile('reader-packages/bend2-intermediate-reader-preview.zip') as z:
+              names=z.namelist()
+              assert len(names)==102==len(set(names))
+              assert z.testzip() is None
+              assert z.read('bend2-intermediate-reader/textbook.pdf')==pdf
+              for name in ('nxn_gui_store.bend','nxn_gui_status_app.bend'):
+                  assert z.read('bend2-intermediate-reader/examples/minesweeper/'+name)==Path('intermediate/minesweeper',name).read_bytes()
+          print('PASS reader archive 102 entries, exact PDF and changed source bytes')
+          PY
+          test "$(git ls-remote origin refs/heads/verify/final-save-contract-20261205 | cut -f1)" = "$GITHUB_SHA"
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add -- reader-packages/bend2-intermediate-reader-preview.zip
+          test "$(git diff --cached --name-only)" = reader-packages/bend2-intermediate-reader-preview.zip
+          git commit -m 'build: synchronize verified final save code in reader ZIP'
+          python3 intermediate/scripts/check_bundle_consistency.py
+          git push origin HEAD:refs/heads/verify/final-save-contract-20261205
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: final-save-x11-evidence
+          path: ${{ runner.temp }}/gui-acceptance/
+          if-no-files-found: ignore
