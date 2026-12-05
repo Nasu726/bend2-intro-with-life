@@ -8,7 +8,7 @@
 
 - `37_u32_dimension.bend` の幅を16にすると `U32.is_lt(16,16)` は偽なので0です。
 - `String.split("board-size=4=extra", Chr{61})` は `"board-size"`、`"4"`、`"extra"` の3要素を返します。
-- `U32.read("abc")` は `None{}` となります。入力文字列の長さが3であることと、数値への変換が成功することは別です。
+- `15_string_parse.bend` の入力を `" abc "` に変えると、`String.trim` の後は `"abc"` です。`U32.read` は `None{}`、`parsed_number` の表示は0です。数値としての0が入力された場合と表示だけでは区別できません。
 
 ## 第4章：MapとSet
 
@@ -16,5 +16,7 @@
 - `16_map_set_api.bend` の `Set.del(s3,"0,0")` を外すと集合のキーが2件、Map.keysも2件で、結果は `4n` です。元の例では `3n` でした。
 
 ## 第23章：自力でAPIを調べる
+
+`17_list_pipeline.bend` の `small` を2未満にすると、残る値は0nと1nで合計1nです。その変更を維持して `List.range(5n)` にしても結果は1nです。元の3未満に戻して範囲だけ5nにすると3nです。
 
 調べた関数の型を確認し、最小の実行コードで正常な入力と境界例を検査しましょう。Bendの`--check-only`（型検査）と実行結果の一致、`--verdict`（形式的証明）は別々に記録します。
