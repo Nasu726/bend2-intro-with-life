@@ -1,5 +1,5 @@
 # One-shot isolated PDF/ZIP build; never included in the final canonical tree.
-# Re-run after adapting the five legacy prose assertions; retain all runtime checks.
+# Local pagination refinement and precise enumeration count; retain all source and artifact gates.
 name: Stage final textbook typography
 on:
   push:

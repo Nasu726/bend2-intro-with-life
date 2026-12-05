@@ -43,7 +43,8 @@ class Chapter22And23Review(unittest.TestCase):
         self.assertEqual(len(sections(23)), 5)
         sections22 = dict(sections(22))
         self.assertIn("公開情報と真の地雷配置を分離", sections22["候補配置を手で比べてみる"])
-        self.assertIn("候補の全列挙は盤面が大きくなると指数的", sections22["公開情報だけで確定手を数え上げる"])
+        self.assertIn("地雷2個に固定すれば二次の候補数", sections22["公開情報だけで確定手を数え上げる"])
+        self.assertIn("指数的に増えます", sections22["公開情報だけで確定手を数え上げる"])
         self.assertNotIn("候補生成と検証を繰り返す", sections22)
         self.assertNotIn("候補盤面を実際に解いてから採用する", sections22)
         self.assertIn("推測不要な盤面を生成する機能は通常版に含めません",
