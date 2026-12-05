@@ -81,6 +81,18 @@ jobs:
           text=subprocess.check_output(['pdftotext','-layout','-','-'],input=pdf)
           assert len(text)>5000
           assert '原子的保存候補の配布検収' not in text.decode('utf8')
+          import re
+          pages = text.decode('utf8').split('\f')
+          part_pages = []
+          for number, page in enumerate(pages, 1):
+              lines = [line.strip() for line in page.splitlines() if line.strip()]
+              for index, line in enumerate(lines):
+                  if re.fullmatch(r'PART\s+(I|II|III|IV|V|VI)', line):
+                      part_pages.append((number, line))
+                      assert index <= 2, (number, lines[:index])
+          assert [re.sub(r'\s+', ' ', label) for _, label in part_pages] == [
+              'PART I', 'PART II', 'PART III', 'PART IV', 'PART V', 'PART VI']
+          print('PASS six Part headings at page starts:', part_pages)
           print('PASS reader ZIP, PDF content, unchanged cover')
           PY
           mkdir -p "$RUNNER_TEMP/pages"

@@ -91,7 +91,8 @@ class ParallelAndTargetScopeTest(unittest.TestCase):
         self.assertIn("Audio.open(44100)", source)
         self.assertIn("Audio.close(audio)", source)
         self.assertIn("音は鳴りません", body)
-        self.assertIn("実際にスピーカーから音が鳴ったとは判断できません", body)
+        self.assertIn("実際の音声出力は未検証です", body)
+        self.assertIn("音声の再生ではありません", body)
 
 
 if __name__ == "__main__":
