@@ -1,5 +1,5 @@
 # One-shot isolated PDF/ZIP build; never included in the final canonical tree.
-# Re-run after adapting three legacy prose assertions; retain all source and artifact gates.
+# Author review: introduction to the common game and functional terminology.
 name: Stage final textbook typography
 on:
   push:
