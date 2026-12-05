@@ -113,13 +113,13 @@ class Chapter13And14ReviewTest(unittest.TestCase):
                 expected = f"\\code{{Some{{{result}}}}}" if result is not None else r"\code{None{}}"
                 self.assertIn(f"({x},{y}) & {expected}", table)
         lesson = chapter["関数の戻り値と実行結果を確かめる"]
-        self.assertIn("六行を次の表と比べます", lesson)
+        self.assertIn("合計ではなく各行を次の表と比べます", lesson)
         self.assertIn("boundary_tag", lesson)
         self.assertIn("bend hit_check.bend --check-only", lesson)
 
     def test_none_is_not_click_on_cell_zero(self):
         chapter = dict(sections(14))
-        self.assertIn("0番マスの操作と誤認",
+        self.assertIn("範囲外と0番マスを区別",
                       chapter["関数の戻り値と実行結果を確かめる"])
         self.assertEqual(pixel_cell(256, 0, 8, 32), None)
         self.assertEqual(pixel_cell(0, 0, 8, 32), 0)
