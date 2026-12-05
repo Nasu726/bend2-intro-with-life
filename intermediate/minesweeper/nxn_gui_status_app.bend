@@ -170,27 +170,13 @@ def tick(events: List<Event>, state: State) -> IO(Maybe<State>):
     events, IO.pure(Maybe<State>, Some{state}))
 
 # One optional decimal U32 seed; the default keeps the textbook reproducible.
-# A round-trip check rejects noncanonical text even if U32.read accepts it.
-def canonical_seed(valid: Bool, seed: U32) -> Maybe<&2, U32>:
-  match valid:
-    case True{}:
-      Some{seed}
-    case False{}:
-      None{}
-
-def checked_seed(text: String, value: Maybe<&2, U32>) -> Maybe<&2, U32>:
-  match value:
-    case None{}:
-      None{}
-    case Some{+seed}:
-      canonical_seed(String.eq(text, U32.show(seed)), seed)
-
+# Use the same canonical decimal reader as the save-file decoder.
 def user_seed(args: List<String>) -> Maybe<&2, U32>:
   match args:
     case Nil{}:
       Some{20261029}
     case +text <> Nil{}:
-      checked_seed(text, U32.read(text))
+      Store.read_decimal(text)
     case _:
       None{}
 
