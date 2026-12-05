@@ -129,7 +129,7 @@ https://github.com/Nasu726/bend2-intro-with-life/tree/main/src
 
 ## 1. 学習を始める
 
-このZIPを展開し、textbook.pdfを開いてください。Bendの導入は公式ガイドを参照します。
+このZIPを展開し、textbook.pdfを開いてください。まず冒頭の「本書で作るマインスイーパー」でルールを確認し、第1章から学び始めます。第21章で通常版ゲームにまとめます。Bendの導入は公式ガイドを参照します。
 https://github.com/bendlang/bend/blob/main/guide/GUIDE.md
 本書の検査基準はBend 2.0.39です。異なる版ではAPIが変わる場合があります。
 
@@ -169,7 +169,7 @@ bend examples/minesweeper/nxn_gui_status_app.bend -o minesweeper10status
 ./minesweeper10status
 ```
 
-左クリックで公開、右クリックで旗、Rでリセット、Sで保存、Lで復元、Escで終了します。
+左クリックで公開、右クリックで旗を付け外し、Rでリセット、Sで保存、Lで復元、Escで終了します。初手前の旗操作は盤面を変えません。
 盤面は左上320×320画素です。ウィンドウ全体は512×512画素です。
 別の盤面で遊ぶには ./minesweeper10status 42 のように十進U32のシードを指定します。
 引数なしは20261029、Rは同じシードで再開します。

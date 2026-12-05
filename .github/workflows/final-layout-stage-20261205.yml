@@ -1,5 +1,5 @@
 # One-shot isolated PDF/ZIP build; never included in the final canonical tree.
-# Author review: introduction to the common game and functional terminology.
+# Author review: cross-document terminology, game contract and pagination audit.
 name: Stage final textbook typography
 on:
   push:
@@ -92,6 +92,13 @@ jobs:
                       assert index <= 2, (number, lines[:index])
           assert [re.sub(r'\s+', ' ', label) for _, label in part_pages] == [
               'PART I', 'PART II', 'PART III', 'PART IV', 'PART V', 'PART VI']
+          intro = [i for i, page in enumerate(pages, 1)
+                   if '本書で作るマインスイーパー' in page and '内部の地雷配置' in page]
+          assert intro == [2], intro
+          # The running title/folio alone must not make a blank page count as content.
+          for i, page in enumerate(pages[1:part_pages[0][0]-1], 2):
+              assert len(re.sub(r'\s+', '', page)) > 100, ('blank front page', i)
+          print('PASS front introduction at page 2; no blank frontmatter page')
           print('PASS six Part headings at page starts:', part_pages)
           print('PASS reader ZIP, PDF content, unchanged cover')
           PY
