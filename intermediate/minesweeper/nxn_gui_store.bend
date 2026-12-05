@@ -16,6 +16,25 @@ def encode(entries: List<&2, U32>) -> String:
 def payload(+seed: U32, entries: List<&2, U32>) -> String:
   "BEND2-GUI-1|" ++ U32.show(seed) ++ "|" ++ encode(entries)
 
+# Shared with the GUI argv parser. Accept exactly the decimal spelling
+# produced by U32.show, including 0 and the largest U32.
+def canonical_decimal(valid: Bool, seed: U32) -> Maybe<&2, U32>:
+  match valid:
+    case True{}:
+      Some{seed}
+    case False{}:
+      None{}
+
+def checked_decimal(text: String, value: Maybe<&2, U32>) -> Maybe<&2, U32>:
+  match value:
+    case None{}:
+      None{}
+    case Some{+seed}:
+      canonical_decimal(String.eq(text, U32.show(seed)), seed)
+
+def read_decimal(+text: String) -> Maybe<&2, U32>:
+  checked_decimal(text, U32.read(text))
+
 type Parsed is Data:
   ExpectEnd{}
   Valid{entries: List<&2, U32>}
@@ -57,7 +76,7 @@ def merge_token(+token: String, suffix: Maybe<&2, Parsed>) ->
     case Some{ExpectEnd{}}:
       permit_end(String.eq(token, "END"))
     case Some{Valid{entries}}:
-      parsed_code(U32.read(token), entries)
+      parsed_code(read_decimal(token), entries)
 
 def parse_tokens(tokens: List<&2, String>) -> Maybe<&2, Parsed>:
   match tokens:
@@ -86,7 +105,7 @@ def split_seed(fields: List<&2, String>) -> History.Recovery:
     case Nil{}:
       History.Corrupt{}
     case seed_text <> tokens:
-      with_seed(U32.read(seed_text), tokens)
+      with_seed(read_decimal(seed_text), tokens)
 
 def with_header(valid: Bool, fields: List<&2, String>) -> History.Recovery:
   match valid:

@@ -39,6 +39,14 @@ PURE = [
     ("valid-prefix-bad-code", f"BEND2-GUI-1|{SEED}|0|200|END", 600),
     ("valid-prefix-extra-end", f"BEND2-GUI-1|{SEED}|0|END|END", 600),
     ("missing-terminal-after-prefix", f"BEND2-GUI-1|{SEED}|0|199", 600),
+    ("seed-leading-zero", f"BEND2-GUI-1|0{SEED}|END", 600),
+    ("code-leading-zero", f"BEND2-GUI-1|{SEED}|00|END", 600),
+    ("seed-overflow", "BEND2-GUI-1|4294967296|END", 600),
+    ("code-overflow", f"BEND2-GUI-1|{SEED}|4294967296|END", 600),
+    ("seed-zero", "BEND2-GUI-1|0|END", 300),
+    ("seed-max", "BEND2-GUI-1|4294967295|END", 300),
+    ("exactly-512-noops", f"BEND2-GUI-1|{SEED}|"+"1|"*512+"END", 300),
+    ("513-noops", f"BEND2-GUI-1|{SEED}|"+"1|"*513+"END", 600),
 ]
 
 def quote_bend(s):
@@ -98,7 +106,7 @@ def static():
     assert "IO.try(File, File.open" not in src and "IO.die(" not in src
     assert "finish_open_read(opened)" in src and "finish_open_write(model, text, opened)" in src
     assert "Words.has(" not in src and "mines:" not in src
-    assert len(PURE)==21 and len(set(x[0] for x in PURE))==21
+    assert len(PURE)==29 and len(set(x[0] for x in PURE))==29
     assert PURE[0][2]==1 and PURE[1][2]==300 and PURE[11][2]==600
     # Independent canonical parser verifies every allowed 0..199.
     def reference(text):
@@ -107,15 +115,21 @@ def static():
         parts=text.split("|")
         if len(parts)<3 or parts[0]!="BEND2-GUI-1" or parts[-1]!="END":
             return False
-        try:
-            seed=int(parts[1])
-        except ValueError:
-            return False
-        return (0<=seed<2**32 and len(parts[2:-1])<=512 and
-                all(s.isdecimal() and 0<=int(s)<200 for s in parts[2:-1]))
+        def canonical(s, maximum):
+            return (s.isascii() and s.isdecimal() and
+                    s == str(int(s)) and 0 <= int(s) <= maximum)
+        return (canonical(parts[1], 2**32-1) and len(parts[2:-1])<=512 and
+                all(canonical(s,199) for s in parts[2:-1]))
     for label,data,want,*probe in PURE:
         assert reference(data)==(want!=600),label
-    print("PASS 21 canonical and rejected GUI File payloads",flush=True)
+    assert "parsed_code(read_decimal(token), entries)" in src
+    assert "with_seed(read_decimal(seed_text), tokens)" in src
+    assert "checked_decimal(text, U32.read(text))" in src
+    gui = (GAME / "nxn_gui_status_app.bend").read_text(encoding="utf-8")
+    assert "Store.read_decimal(text)" in gui
+    # Longest canonical save: 26 bytes of envelope and 4 per action.
+    assert len("BEND2-GUI-1|4294967295|" + "199|"*512 + "END") == 2074
+    print(f"PASS {len(PURE)} canonical and rejected GUI File payloads",flush=True)
 
 def bend_run(source_path, expected, cwd):
     env=dict(os.environ,BEND_NO_TELEMETRY="1")
@@ -164,6 +178,8 @@ def main():
             ("range",f"BEND2-GUI-1|{SEED}|200|END"),
             ("missing-end",f"BEND2-GUI-1|{SEED}|0"),
             ("unknown-version",f"BEND2-GUI-2|{SEED}|0|END"),
+            ("noncanonical-seed",f"BEND2-GUI-1|0{SEED}|END"),
+            ("noncanonical-code",f"BEND2-GUI-1|{SEED}|00|END"),
             ("truncated",FORMAT+"X"*4097),
         ]:
             target.write_text(payload,encoding="ascii")
@@ -173,7 +189,7 @@ def main():
         target.mkdir()
         bend_run(reader,600,work)
         assert target.is_dir()
-        print("PASS 21 Bend format cases, File I/O, missing save, denied write, 4 corrupt reloads, directory read",flush=True)
+        print(f"PASS {len(PURE)} Bend format cases, File I/O, missing save, denied write, 6 corrupt reloads, directory read",flush=True)
 
 if __name__=="__main__":
     main()
