@@ -108,7 +108,7 @@ class ImageAndEventsReviewTest(unittest.TestCase):
         self.assertIn("Mouse{64, 32, 0, True{}}", mouse)
         self.assertIn("Mouse{256, 0, 0, True{}}", mouse)
         chapter = dict(self.chapter12)
-        self.assertIn("結果は\\code{10}",
+        self.assertIn("出力は二行で",
                       chapter["Mouseイベントと座標変換をつなぐ"])
         self.assertIn("0番のマス",
                       chapter["Mouseイベントと座標変換をつなぐ"])
@@ -137,8 +137,8 @@ class ImageAndEventsReviewTest(unittest.TestCase):
         runner = read("scripts/test_examples.py")
         for phrase in (
             '"31_image_quadrants.bend": "16711680"',
-            '"23_cell_hit_test.bend": "10"',
-            '"32_mouse_events.bend": "10"',
+            '"23_cell_hit_test.bend": "Some 10\\nNone"',
+            '"32_mouse_events.bend": "Some 10\\nNone"',
             'run("bend", str(game / "gui.bend"), "--check-only")',
             'gui_result != "13"',
         ):

@@ -36,6 +36,7 @@ class FileClockSectionReviewTest(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
         tex = (ROOT / "Intermediate_Textbook.tex").read_text(encoding="utf-8")
+        cls.appendix = tex.split(r"\chapter*{付録A：検証環境と保証範囲}", 1)[1]
         cls.chapter7 = chapter_body(tex, 7)
         cls.chapter8 = chapter_body(tex, 8)
         cls.file_sections = sections(cls.chapter7)
@@ -70,10 +71,12 @@ class FileClockSectionReviewTest(unittest.TestCase):
             self.assertIn(phrase, binary)
         chunks = body["短いバイト列を分割して終端を確かめる"]
         for phrase in ("4回目の空リスト", "0〜5バイトの通常ファイル",
-                       "有限の実行検査", "パイプやソケット"):
+                       "パイプやソケット"):
             self.assertIn(phrase, chunks)
         self.assertIn("2\n2\n0\n0", chunks)
-        self.assertIn("56条件", chunks)
+        self.assertIn("56条件", self.appendix)
+        self.assertNotIn("56条件", chunks)
+        self.assertIn("付録A", chunks)
         self.assertIn("12バイトと13バイトを区別できません", chunks)
         self.assertIn("IO(Unit)", body["成功と失敗を型で追う"])
 
@@ -104,9 +107,10 @@ class FileClockSectionReviewTest(unittest.TestCase):
         for phrase in ("IO.now()", "IO.sleep(20)", "は表示例です", "実測値の一致", "待機時間の上限は保証しません"):
             self.assertIn(phrase, elapsed)
         intervals = body["待機時間の境界を実際に測る"]
-        for phrase in ("合計6行", "3回実行", "有限の受入検査",
-                       "他OSの時計精度", "厳密な待機時間の上下限を保証しません", "固定の6個の数値"):
+        for phrase in ("合計6行", "固定の6個の数値", "付録A"):
             self.assertIn(phrase, intervals)
+        for phrase in ("3回実行", "有限の受入検査", "他OSの時計精度", "厳密な待機時間の上下限を保証しません"):
+            self.assertIn(phrase, self.appendix)
         self.assertIn("固定して比較するテストには不向き", body["乱数の取得と失敗の伝播"])
         process = body["外部プログラムを起動する"]
         for phrase in ("/usr/bin/true", "Windows", "0以外の終了コード"):

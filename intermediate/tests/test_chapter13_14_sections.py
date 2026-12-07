@@ -82,8 +82,8 @@ class Chapter13And14ReviewTest(unittest.TestCase):
                          "adjacent(mines, 0, 0)", "adjacent(mines, 2, 2)"):
             self.assertIn(fragment, code)
         chapter = dict(sections(13))["左上のマスに隣は何個ある？"]
-        self.assertIn(r"結果は\code{2}", chapter)
-        self.assertIn("二つの位置からそれぞれ数えた結果を足した値", chapter)
+        self.assertIn("結果は1、1の二行", chapter)
+        self.assertIn("二つの数字を合計せずに個別に比較", chapter)
 
     def test_board_index_array_depth_and_checked_access(self):
         board = read("minesweeper/board.bend")
@@ -114,7 +114,7 @@ class Chapter13And14ReviewTest(unittest.TestCase):
                 self.assertIn(f"({x},{y}) & {expected}", table)
         lesson = chapter["関数の戻り値と実行結果を確かめる"]
         self.assertIn("六行を次の表と比べます", lesson)
-        self.assertIn("boundary_tag", lesson)
+        self.assertIn("cell_text(pixel_to_cell(x, y))", lesson)
         self.assertIn("bend hit_check.bend --check-only", lesson)
 
     def test_none_is_not_click_on_cell_zero(self):
@@ -130,11 +130,11 @@ class Chapter13And14ReviewTest(unittest.TestCase):
     def test_existing_bend_runtime_and_new_six_case_execution(self):
         runner = read("scripts/test_examples.py")
         for fragment in ('"09_minesweeper_status.bend": "1"',
-                         '"10_board_neighbors.bend": "2"',
-                         '"23_cell_hit_test.bend": "10"',
+                         '"10_board_neighbors.bend": "1\\n1"',
+                         '"23_cell_hit_test.bend": "Some 10\\nNone"',
                          'gui_result != "13"'):
             self.assertIn(fragment, runner)
-        self.assertIn("boundary_tag", read("scripts/test_cell_hit_boundaries.py"))
+        self.assertIn("cell_text(pixel_to_cell(x, y))", read("scripts/test_cell_hit_boundaries.py"))
         gui_smoke = read("minesweeper/gui_smoke.bend")
         self.assertIn("The GUI window is not opened", gui_smoke)
         self.assertIn("Gui.cell_at(255, 255)", gui_smoke)

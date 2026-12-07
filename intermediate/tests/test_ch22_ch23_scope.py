@@ -57,7 +57,9 @@ class Chapter22And23Review(unittest.TestCase):
         for s in ("infer(0, 3)", "infer(3, 3)", "infer(1, 3)",
                   "infer(4, 2)", "law zero_remaining_is_safe_for_three"):
             self.assertIn(s, code)
-        self.assertIn(r"出力は\textbf{10}", body)
+        self.assertIn("四種類の名前が一行ずつ表示", body)
+        for name in ("AllSafe", "AllMines", "Unknown", "Inconsistent"):
+            self.assertIn(f'"{name}"', code)
         self.assertIn("盤面全体を証明したものではありません", body)
 
     def test_manual_transfer_is_not_automatic_fixed_point(self):
@@ -67,8 +69,11 @@ class Chapter22And23Review(unittest.TestCase):
         for s in ("type Clue is Data:", "def one_round(", "def iterate("):
             self.assertIn(s, fixed)
         body = dict(sections(22))["公開数字をリストで渡し、固定点まで繰り返す"]
-        for s in ("19,683", "8,631", "1,672", "19条件", "Limit"):
-            self.assertIn(s, body)
+        self.assertIn("Limit", body)
+        appendix = read("Intermediate_Textbook.tex").split(r"\chapter*{付録A：検証環境と保証範囲}", 1)[1]
+        for s in ("19,683", "8,631", "1,672", "19条件"):
+            self.assertIn(s, appendix)
+            self.assertNotIn(s, body)
 
     def test_python_certificate_checker_does_not_import_producer(self):
         producer = read("scripts/emit_single_clue_witness.py")
@@ -84,8 +89,11 @@ class Chapter22And23Review(unittest.TestCase):
         self.assertIn("Subset.infer(", code)
         self.assertIn("[0, 2, 3, 5, 6, 7, 8]", code)
         body = dict(sections(22))["二数字の差集合で、固定点の先へ進む"]
-        for s in ("203", "560", "48", "未知近傍集合を手で渡す"):
+        for s in ("203", "未知近傍集合を手で渡す"):
             self.assertIn(s, body)
+        appendix = read("Intermediate_Textbook.tex").split(r"\chapter*{付録A：検証環境と保証範囲}", 1)[1]
+        for s in ("560公開状態", "48状態"):
+            self.assertIn(s, appendix)
 
     def test_independent_four_by_four_model_count(self):
         models = [set(pair) for pair in combinations(range(16), 1)
