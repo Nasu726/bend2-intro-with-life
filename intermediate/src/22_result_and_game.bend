@@ -1,7 +1,7 @@
 import Base
 
-# Reject flagging an already revealed square.
-# This is a pure game-rule failure, not an IO error.
+# 公開済みのマスへの旗操作を拒否する。
+# これは純粋なゲーム規則の失敗であり、IOエラーではない。
 type Cell is Data:
   Hidden{}
   Flag{}
@@ -16,12 +16,21 @@ def flag(s: Cell) -> Result<&2, &2, String, Cell>:
     case Open{}:
       Fail{"an open square cannot be flagged"}
 
-def success(r: Result<&2, &2, String, Cell>) -> U32:
+def cell_name(cell: Cell) -> String:
+  match cell:
+    case Hidden{}:
+      "Hidden"
+    case Flag{}:
+      "Flag"
+    case Open{}:
+      "Open"
+
+def result_text(r: Result<&2, &2, String, Cell>) -> String:
   match r:
     case Done{cell}:
-      1
+      "Done: " ++ cell_name(cell)
     case Fail{reason}:
-      0
+      "Fail: " ++ reason
 
 law hidden_can_be_flagged:
   {flag(Hidden{}) == Done{Flag{}} : Result<&2, &2, String, Cell>}
@@ -29,7 +38,7 @@ law hidden_can_be_flagged:
 def hidden_can_be_flagged():
   {==}
 
-def main() -> U32:
-  a = success(flag(Hidden{}))
-  b = success(flag(Open{}))
-  (a + b : U32)
+def main() -> IO(Unit):
+  do IO<Unit>:
+    Unit <- IO.print(result_text(flag(Hidden{})))
+    IO.print(result_text(flag(Open{})))

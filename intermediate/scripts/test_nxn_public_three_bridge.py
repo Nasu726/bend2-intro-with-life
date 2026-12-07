@@ -23,39 +23,39 @@ DEPENDENCIES = (
 
 
 def oracle(n, clues, revealed, universe, total, use_total):
-    """Return the kernel's display score, or 0 for invalid/inconsistent input."""
+    """Return (models, safe_bits, mine_bits), or None for invalid/inconsistent input."""
     if not 2 <= n <= 100 or len(universe) != 6:
-        return 0
+        return None
     if (tuple(sorted(set(revealed))) != revealed
             or tuple(sorted(set(universe))) != universe
             or any(not 0 <= c < n * n for c in (*revealed, *universe, *(i for i, _ in clues)))
             or set(revealed) & set(universe)):
-        return 0
+        return None
     if use_total and n * n - len(revealed) != 6:
-        return 0
+        return None
     masks = []
     for cell, remaining in clues:
         if cell not in revealed:
-            return 0
+            return None
         x, y = cell % n, cell // n
         adjacent = {i for i in range(n * n) if i not in revealed
                     and i != cell and abs(i % n - x) <= 1
                     and abs(i // n - y) <= 1}
         if not adjacent.issubset(universe):
-            return 0
+            return None
         masks.append(sum(1 << j for j, i in enumerate(universe) if i in adjacent))
     models = [bits for bits in range(64)
               if all((bits & mask).bit_count() == remaining
                      for mask, (_, remaining) in zip(masks, clues))
               and (not use_total or bits.bit_count() == total)]
     if not models:
-        return 0
+        return None
     union = 0
     common = 63
     for bits in models:
         union |= bits
         common &= bits
-    return len(models) * 100 + (63 ^ union) * 10 + common
+    return len(models), 63 ^ union, common
 
 
 def board_oracle(n, clues, revealed, universe, total, use_total):
@@ -67,12 +67,12 @@ def board_oracle(n, clues, revealed, universe, total, use_total):
             or set(revealed) & set(universe)
             or any(c not in revealed for c, _ in clues)
             or (use_total and n*n - len(revealed) != 6)):
-        return 0
+        return None
     for cell, _ in clues:
         x, y = cell % n, cell // n
         if any(i not in universe for i in range(n*n) if i not in revealed
                and abs(i % n - x) <= 1 and abs(i // n - y) <= 1):
-            return 0
+            return None
     candidates = []
     for count in range(7):
         for mine_tuple in itertools.combinations(universe, count):
@@ -84,12 +84,12 @@ def board_oracle(n, clues, revealed, universe, total, use_total):
                    for c, remaining in clues):
                 candidates.append(mines)
     if not candidates:
-        return 0
+        return None
     certain_safe = set(universe) - set.union(*candidates)
     certain_mines = set.intersection(*candidates)
     safe_bits = sum(1 << i for i, cell in enumerate(universe) if cell in certain_safe)
     mine_bits = sum(1 << i for i, cell in enumerate(universe) if cell in certain_mines)
-    return len(candidates) * 100 + safe_bits * 10 + mine_bits
+    return len(candidates), safe_bits, mine_bits
 
 
 def examples():
@@ -107,11 +107,11 @@ def examples():
         (4, ((1, 0), (2, 1), (4, 1)), (0, 1, 2, 4), (3, 5, 6, 7, 8, 9), 0, False),
         (4, ((0, 0), (1, 0), (4, 1)), (0, 1, 2, 4), (3, 5, 6, 7, 8, 9), 2, True),
     ]
-    assert oracle(*base[0]) == 341
-    assert oracle(*base[1]) == 400
-    assert oracle(*base[2]) == 730
-    assert all(oracle(*case) == 0 for case in base[3:8])
-    assert oracle(*base[11]) == 0
+    assert oracle(*base[0]) == (2, 14, 1)
+    assert oracle(*base[1]) == (3, 10, 0)
+    assert oracle(*base[2]) == (1, 63, 0)
+    assert all(oracle(*case) is None for case in base[3:8])
+    assert oracle(*base[11]) is None
     return base
 
 
@@ -119,15 +119,37 @@ def lit(items):
     return "[" + ", ".join(map(str, items)) + "]"
 
 
+COMPARE = [
+    "def bit(value: Bool) -> U32:",
+    "  match value:",
+    "    case True{}:", "      1",
+    "    case False{}:", "      0", "",
+    "def compare(+tag: U32, +expected_models: U32, +expected_safe: U32,",
+    "            +expected_mines: U32, decision: Three.Decision) -> U32:",
+    "  match decision:",
+    "    case Three.Inconsistent{}:",
+    "      bit(U32.is_eq(tag, 0))",
+    "    case Three.Forced{safe, mines, models}:",
+    "      bit(Bool.and(U32.is_eq(tag, 1),",
+    "        Bool.and(U32.is_eq(expected_models, models),",
+    "          Bool.and(U32.is_eq(expected_safe, safe), U32.is_eq(expected_mines, mines)))))",
+    "",
+]
+
+
+def expected_arguments(result):
+    return "0, 0, 0, 0" if result is None else "1, " + ", ".join(map(str, result))
+
+
 def program(batch):
     lines = ["import Base", "import ./nxn_public_three_bridge.bend as Bridge",
-             "import ./nxn_public_three_small.bend as Three", ""]
+             "import ./nxn_public_three_small.bend as Three", "", *COMPARE]
     for i, (n, clues, revealed, universe, total, use_total) in enumerate(batch):
         c0, c1, c2 = (cell for cell, _ in clues)
         r0, r1, r2 = (value for _, value in clues)
         flag = "True{}" if use_total else "False{}"
         lines.extend([f"def case_{i}() -> U32:",
-                      f"  Three.score(Bridge.from_public({n}, {c0}, {c1}, {c2}, "
+                      f"  compare({expected_arguments(oracle(*batch[i]))}, Bridge.from_public({n}, {c0}, {c1}, {c2}, "
                       f"{r0}, {r1}, {r2}, {lit(revealed)}, {lit(universe)}, "
                       f"{total}, {flag}))", ""])
     lines.extend(["def main() -> U32:",
@@ -151,6 +173,9 @@ def run_bend(path, expected):
 
 def main():
     checks = examples()
+    # Two distinct outcomes previously produced the same decimal encoding.
+    assert 2 * 100 + 14 * 10 + 1 == 3 * 100 + 4 * 10 + 1
+    assert expected_arguments((2, 14, 1)) != expected_arguments((3, 4, 1))
     assert all(oracle(*case) == board_oracle(*case) for case in checks)
     geometry = checks[0]
     for counts in itertools.product(range(4), repeat=3):
@@ -172,7 +197,7 @@ def main():
             file = folder / f"public_bridge_{start}.bend"
             file.write_text(program(batch), encoding="utf-8")
             print(f"CHECK three-clue bridge {start+1}-{start+len(batch)}", flush=True)
-            run_bend(file, sum(oracle(*case) for case in batch))
+            run_bend(file, len(batch))
     # The certified-mine adapter subtracts only independently proved mines.
     # It produces kernel arguments; the Bend game/solver is not yet connected.
     certified = from_public_clues(
@@ -184,8 +209,9 @@ def main():
     flag = "True{}" if use_total else "False{}"
     certified_program = (
         "import Base\nimport ./nxn_public_three_small.bend as Three\n\n"
-        "def main() -> U32:\n"
-        f"  Three.score(Three.infer({a}, {b}, {c}, {ra}, {rb}, {rc}, "
+        + "\n".join(COMPARE) + "\n"
+        + "def main() -> U32:\n"
+        + f"  compare(1, 6, 8, 0, Three.infer({a}, {b}, {c}, {ra}, {rb}, {rc}, "
         f"{total}, {flag}))\n")
     with tempfile.TemporaryDirectory() as tmp:
         folder = Path(tmp)
@@ -193,7 +219,7 @@ def main():
                         folder / "nxn_public_three_small.bend")
         file = folder / "certified_residual.bend"
         file.write_text(certified_program, encoding="utf-8")
-        run_bend(file, 680)
+        run_bend(file, 1)
 
     print(f"PASS {len(checks)} Bend/Python public three-clue bridge cases plus certified residual")
 

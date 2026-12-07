@@ -24,7 +24,7 @@ EXPECTED = {
     "18_array_mutations.bend": "17",
     "20_process_run.bend": "0",
     "21_io_fork.bend": "7",
-    "22_result_and_game.bend": "1",
+    "22_result_and_game.bend": "Done: Flag\nFail: an open square cannot be flagged",
     "23_cell_hit_test.bend": "Some 10\nNone",
     "24_bool_proofs.bend": "1",
     "25_either_case.bend": "7",
@@ -44,7 +44,7 @@ EXPECTED = {
     "44_message_boundary.bend": "2n",
     "51_atomic_counter.bend": "8",
     "56_atomic_two_cells.bend": "12",
-    "52_pair_exists.bend": "5",
+    "52_pair_exists.bend": "Coordinate sum: 3\nWitness: 2",
     "49_map_update_delete.bend": "9",
     "50_set_from_list.bend": "2n",
 }
