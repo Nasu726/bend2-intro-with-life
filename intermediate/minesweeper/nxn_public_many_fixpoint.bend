@@ -83,9 +83,8 @@ def infer_many(+n: U32, +clues: List<&2, Clue>, fuel: Nat,
   checked(Bool.and(Geo.valid_size(n), valid_clues(n, clues, safe, Nil{})),
           fuel, n, clues, mines, safe)
 
-# 3x3 public digits 1/2/4/5: four revealed cells establish safety of 7/8.
-# The result is a number for the book: 100*certified_mines+certified_safe = 6.
-def main() -> U32:
-  Fix.score(infer_many(3, [Clue{1, 1}, Clue{2, 0},
-                           Clue{4, 1}, Clue{5, 0}],
-                       10n, Nil{}, [1, 2, 4, 5]))
+# 公開済みの1・2・4・5番から7・8番の安全性を確定する。
+def main() -> IO(Unit):
+  Fix.show(infer_many(3, [Clue{1, 1}, Clue{2, 0},
+                         Clue{4, 1}, Clue{5, 0}],
+                     10n, Nil{}, [1, 2, 4, 5]))

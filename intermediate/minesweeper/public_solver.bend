@@ -90,6 +90,28 @@ def value_or_zero(m: Maybe<&2, U32>) -> U32:
     case None{}:
       0
 
-# For clue 0 at top-left, 1,4,5 are necessarily safe.
-def main() -> U32:
-  value_or_zero(provably_safe(Public{[Number{0, 0}]}))
+# ビット集合を昇順のマス番号に戻す。内部の推論結果は変更しない。
+def include_text(yes: Bool, index: U32, rest: String) -> String:
+  match yes:
+    case True{}:
+      " " ++ U32.show(index) ++ rest
+    case False{}:
+      rest
+
+def mask_text(fuel: Nat, +bits: U32, +index: U32) -> String:
+  match fuel:
+    case 0n:
+      ""
+    case 1n+k:
+      include_text(U32.is_eq(U32.mod(bits, 2), 1), index,
+                   mask_text(k, U32.div(bits, 2), (index + 1 : U32)))
+
+def show(result: Maybe<&2, U32>) -> IO(Unit):
+  match result:
+    case Some{bits}:
+      IO.print("Safe:" ++ mask_text(16n, bits, 0))
+    case None{}:
+      IO.print("Inconsistent")
+
+def main() -> IO(Unit):
+  show(provably_safe(Public{[Number{0, 0}]}))

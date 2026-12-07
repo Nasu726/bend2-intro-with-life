@@ -126,8 +126,19 @@ def score(result: Propagation) -> U32:
     case Closure{mines, safe, changed}:
       ((100 * size(mines) + size(safe) : U32))
 
-# Public: 0 -> 0 mines, 2 -> 1 mine, 6 -> 1 mine.
-# The first clue certifies safe 1/3/4, then clues 2/6 certify mines 5/7.
-# Safe includes the three revealed clue cells, so score = 2*100+6=206.
-def main() -> U32:
-  score(infer_three(3, 0, 0, 2, 1, 6, 1, Nil{}, [0, 2, 6]))
+# 固定点・矛盾・燃料不足を区別し、確定数を別々に表示する。
+def show(result: Propagation) -> IO(Unit):
+  match result:
+    case Inconsistent{}:
+      IO.print("Inconsistent")
+    case Limit{}:
+      IO.print("Limit")
+    case Closure{mines, safe, changed}:
+      do IO<Unit>:
+        Unit <- IO.print("Closure")
+        Unit <- IO.print("Mines: " ++ U32.show(size(mines)))
+        IO.print("Safe: " ++ U32.show(size(safe)))
+
+# 公開数字は0番が0、2番と6番が1。公開済みも安全集合に含む。
+def main() -> IO(Unit):
+  show(infer_three(3, 0, 0, 2, 1, 6, 1, Nil{}, [0, 2, 6]))

@@ -62,8 +62,33 @@ def from_public(+n: U32, +c0: U32, +c1: U32, +c2: U32,
   with_total_guard(total_ok, first, second, third,
                    r0, r1, r2, total, use_total)
 
-# Public clues (0,2,7) all show 1 in a 3x3 board with two mines.
-# Six remaining cells: (1,3,4,5,6,8). Models=2, safe=14, mines=1.
-def main() -> U32:
-  Three.score(from_public(3, 0, 2, 7, 1, 1, 1,
-                         [0, 2, 7], [1, 3, 4, 5, 6, 8], 2, True{}))
+# ビットの位置を元のマス番号に戻して表示する。
+def include_text(yes: Bool, cell: U32, rest: String) -> String:
+  match yes:
+    case True{}:
+      " " ++ U32.show(cell) ++ rest
+    case False{}:
+      rest
+
+def mask_text(+bits: U32, cells: List<&2, U32>) -> String:
+  match cells:
+    case Nil{}:
+      ""
+    case cell <> rest:
+      include_text(U32.is_eq(U32.mod(bits, 2), 1), cell,
+                   mask_text(U32.div(bits, 2), rest))
+
+def show(result: Three.Decision, +universe: List<&2, U32>) -> IO(Unit):
+  match result:
+    case Three.Inconsistent{}:
+      IO.print("Inconsistent")
+    case Three.Forced{safe, mines, models}:
+      do IO<Unit>:
+        Unit <- IO.print("Models: " ++ U32.show(models))
+        Unit <- IO.print("Safe:" ++ mask_text(safe, universe))
+        IO.print("Mines:" ++ mask_text(mines, universe))
+
+def main() -> IO(Unit):
+  +universe = [1, 3, 4, 5, 6, 8]
+  show(from_public(3, 0, 2, 7, 1, 1, 1,
+                   [0, 2, 7], universe, 2, True{}), universe)
