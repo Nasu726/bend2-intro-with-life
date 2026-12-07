@@ -1,6 +1,6 @@
 import Base
 
-# For elapsed time, not calendar dates.
+# 年月日ではなく経過時間を測る。
 def elapsed(first: Nat, last: Nat) -> Nat:
   Nat.sub(last, first)
 

@@ -1,6 +1,6 @@
 import Base
 
-# A binary file contains four bytes, not four printable characters.
+# バイナリファイルは4バイトであり、表示可能な4文字とは限らない。
 def after_write(result: File & Result<&1, &1, U32 & String, Unit>) -> IO(Unit):
   (file, status) = result
   match status:

@@ -1,6 +1,6 @@
 import Base
 
-# The random-number effect may fail, hence the Result inside IO.
+# 乱数の取得は失敗し得るため、IOの中にResultがある。
 def main() -> IO(Unit):
   do IO<Unit>:
     random_value: U32 <- IO.try(U32, IO.random_u32())

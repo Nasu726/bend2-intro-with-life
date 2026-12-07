@@ -1,6 +1,6 @@
 import Base
 
-# Adapted from the official GUIDE. Requires a graphical desktop to run.
+# 公式GUIDEを基にした例。実行にはグラフィカルな環境が必要。
 def tick(events: List<Event>, color: U32) -> IO(Maybe<U32>):
   match events:
     case Nil{}:

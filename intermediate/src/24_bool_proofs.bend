@@ -1,6 +1,6 @@
 import Base
 
-# Unlike a proof for one input, this law covers EVERY Boolean value.
+# 一つの入力だけの証明とは異なり、全てのBool値を対象にする。
 law not_twice:
   for b: Bool
   {Bool.not(Bool.not(b)) == b : Bool}

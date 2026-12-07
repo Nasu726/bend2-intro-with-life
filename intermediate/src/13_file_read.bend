@@ -1,7 +1,7 @@
 import Base
 
-# Reads the file written by 12_file_write.bend.
-# Every branch closes the affine File handle.
+# 12_file_write.bendが作ったファイルを読み込む。
+# どの分岐でもアフィン性を持つFileハンドルを閉じる。
 
 def close_after_read(r: File & Result<&1, &1, U32 & String, String>) -> IO(String):
   (file, status) = r

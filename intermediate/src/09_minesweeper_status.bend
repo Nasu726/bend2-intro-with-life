@@ -1,6 +1,6 @@
 import Base
 
-# The local rules are pure. A later chapter attaches them to a full board.
+# 局所規則は純粋関数。後の章で盤面全体へ接続する。
 type Square is Data:
   Hidden{}
   Flag{}

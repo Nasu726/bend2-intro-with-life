@@ -1,7 +1,7 @@
 import Base
 
-# For every natural number x, multiplying by zero gives zero.
-# This is an induction, not just a check for a chosen input.
+# 任意の自然数xに対し、xと0の積は0になる。
+# 特定の入力の検査ではなく、帰納法による証明。
 law times_zero:
   for x: Nat
   {Nat.mul(x, 0n) == 0n : Nat}

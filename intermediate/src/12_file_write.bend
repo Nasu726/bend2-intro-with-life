@@ -1,7 +1,7 @@
 import Base
 
-# File operations return the handle so it can be used or closed exactly once.
-# Run in a writable directory. This writes "sample_board.txt".
+# File操作ではハンドルが返る。次に使うか、最後に一度だけ閉じる。
+# 書き込み可能なディレクトリで実行する。sample_board.txtを作成する。
 
 def close_after_write(r: File & Result<&1, &1, U32 & String, Unit>) -> IO(Unit):
   (file, status) = r

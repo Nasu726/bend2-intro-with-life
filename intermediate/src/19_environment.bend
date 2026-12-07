@@ -1,6 +1,6 @@
 import Base
 
-# The environment may not contain the requested name.
+# 指定した名前の環境変数が存在しない場合もある。
 def env_length(value: Result<&1, &1, U32 & String, String>) -> Nat:
   match value:
     case Done{s}:

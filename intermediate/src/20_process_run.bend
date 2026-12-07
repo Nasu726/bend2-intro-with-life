@@ -1,6 +1,6 @@
 import Base
 
-# Launch a harmless OS program and examine its exit code.
+# OSのプログラムを起動し、終了コードを調べる。
 def exit_status(value: U32 & (String & String)) -> U32:
   (code, outputs) = value
   code

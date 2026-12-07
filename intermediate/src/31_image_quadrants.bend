@@ -1,7 +1,7 @@
 import Base
 
-# A pure Image is a tree of colored square regions.
-# We inspect the top-left path without opening a GUI.
+# 純粋なImageは色付きの正方形領域からなる木構造。
+# GUIを開かず、左上の領域へたどる経路を調べる。
 def top_left_color(img: Image) -> U32:
   match img:
     case Pix{color}:
