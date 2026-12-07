@@ -43,14 +43,14 @@ VARIANTS = (
      "~U32.is_le", "~U32.is_ge", "7"),
     ("wins_twelve", "49_map_update_delete.bend",
      'm3 = Map.set(&2, U32, m2, "wins", 8)',
-     'm3 = Map.set(&2, U32, m2, "wins", 12)', "13"),
+     'm3 = Map.set(&2, U32, m2, "wins", 12)', "wins: 12\ngames exists: False\nMap size: 1"),
     ("delete_missing_key", "49_map_update_delete.bend",
      'Map.del(&2, U32, m3, "games")',
-     'Map.del(&2, U32, m3, "not-found")', "11"),
+     'Map.del(&2, U32, m3, "not-found")', "wins: 8\ngames exists: True\nMap size: 2"),
     ("registered_zero", "36_map_missing.bend",
-     '  count_first(Map.has(&2, U32, m1, "wins"))',
+     '  show_first(Map.has(&2, U32, m1, "wins"))',
      '  m2 = Map.set(&2, U32, m1, "losses", 0)\n'
-     '  count_first(Map.has(&2, U32, m2, "wins"))', "2"),
+     '  show_first(Map.has(&2, U32, m2, "wins"))', "wins: True\nlosses: True"),
     ("delete_existing_set_key", "50_set_from_list.bend",
      'Set.del(s0, "3,3")', 'Set.del(s0, "1,1")', "1n"),
     ("append_distinct_set_key", "50_set_from_list.bend",
@@ -58,7 +58,7 @@ VARIANTS = (
      '["0,0", "1,1", "0,0", "2,2"]', "3n"),
     ("keep_set_key", "16_map_set_api.bend",
      'Set.del(s3, "0,0")',
-     'Set.del(s3, "not-found")', "4n"),
+     'Set.del(s3, "not-found")', "Set size: 2\nMap keys: 2"),
 )
 
 
@@ -133,7 +133,7 @@ def main():
                             encoding="utf-8")
             run_bend(["--check-only"], path, name)
             output = run_bend([], path, name)
-            if not output or output[-1] != expected:
+            if output != expected.splitlines():
                 raise AssertionError(
                     f"{name}: expected {expected!r}, got {output!r}"
                 )

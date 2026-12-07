@@ -427,12 +427,15 @@ bend examples/39_array_to_list.bend
 \section{cloneとforkを混同しない}
 \sample{30_array_clone.bend}{配列を二つの独立した値に複製する}
 
-\code{Array.clone}は独立した複製を作ります。一方の0番目を17に変えても、もう一方の0番目は5のままです。合計は\code{22}となります。
+\code{Array.clone}は独立した複製を作ります。一方の0番目を17に変えても、もう一方の0番目は5のままです。二つの値を別々に表示すれば、どちらの配列が変化したか直接確認できます。
 
 \begin{lstlisting}[language={},caption={独立した配列の値を確認する}]
 bend examples/30_array_clone.bend
-22
+Modified: 17
+Original: 5
 \end{lstlisting}
+
+ここで用いる\code{IO.print}は値を画面に表示する関数です。\code{do IO<Unit>}による順次実行は第6章で学びます。
 
 \code{Array.fork}はこれとは異なり、同じ配列を共有するハンドルを作る操作です。共有した配列への書き込みには競合や原子的操作の問題が伴います。第21章でその違いを扱います。
 
@@ -508,14 +511,16 @@ result = Map.get(U32, 0, m1, "wins")
 
 このプログラムは、\code{"wins"}というキーに0を保存します。\code{"losses"}は保存しません。その後、両方のキーについて\code{Map.has}で存在を確かめます。
 
-直前のコードの16〜18行目、\code{count_first}を見てください。
+直前のコードの18〜20行目、\code{show_first}を見てください。
 
-Bend 2では、\code{Map.has}の計算結果をその場で分解できない場面があります。この例では結果を補助関数\code{count_first}の\textbf{引数}へ渡してから、集合と真偽値を取り出します。続く\code{count_second}も同様です。返された組を補助関数の引数として受け渡すための二つの小さな関数です。数量指定の詳しい意味は第5章で学びます。
+Bend 2では、\code{Map.has}の計算結果をその場で分解できない場面があります。この例では結果を補助関数\code{show_first}の\textbf{引数}へ渡してから、集合と真偽値を取り出します。続く\code{show_second}も同様です。返された組を補助関数の引数として受け渡すための二つの小さな関数です。数量指定の詳しい意味は第5章で学びます。
 
-結果は\code{1}です。\code{"wins"}は存在するので真で1、\code{"losses"}は存在しないので偽で0です。\code{Map.get}を既定値0で呼んだ場合、登録済みの0と未登録のキーの両方で0が返ります。だからこそ、\textbf{値を読み出すことと、キーの存在を確かめることは違う}のです。
+\code{"wins"}は存在するので真、\code{"losses"}は存在しないので偽です。二つの判定を別々に表示します。\code{Map.get}を既定値0で呼んだ場合、登録済みの0と未登録のキーの両方で0が返ります。だからこそ、\textbf{値を読み出すことと、キーの存在を確かめることは違う}のです。
 
 \begin{lstlisting}[language={},caption={未登録キーの例を実行する}]
 bend examples/36_map_missing.bend
+wins: True
+losses: False
 \end{lstlisting}
 
 これを保存データに応用するとき、登録されていなければ0回と扱ってよい設定なのか、未登録をエラーにすべき項目なのかを先に決めます。後者なら\code{Map.has}などで区別する必要があります。
@@ -527,13 +532,16 @@ bend examples/36_map_missing.bend
 
 \begin{lstlisting}[language={},caption={更新後のキーと値を確認する}]
 bend examples/49_map_update_delete.bend
+wins: 8
+games exists: False
+Map size: 1
 \end{lstlisting}
 
 最初に\code{"wins" = 7}、\code{"games" = 10}を保存します。その後、\code{Map.set}で\code{"wins"}を8に上書きし、\code{Map.del}で\code{"games"}を削除します。残るのは\textbf{\code{"wins" = 8}という一組}です。
 
-直前のコードの20〜21行目で上書きと削除を行います。
+直前のコードの27〜28行目で上書きと削除を行います。
 
-最後に\code{Map.get}で勝利数8を、\code{Map.has}で削除済みキーの存在判定\code{False{}}を、\code{Map.size}で要素数\code{1n}を調べます。\code{after_get}と\code{after_has}は\textbf{返されたMapを次の検査へ渡す}ための小さな関数です。数値へ変換した結果を足しているので、表示は\code{9}（$8+0+1$）になります。
+最後に\code{Map.get}で勝利数8を、\code{Map.has}で削除済みキーの存在判定\code{False{}}を、\code{Map.size}で要素数\code{1n}を調べます。\code{after_get}と\code{after_has}は\textbf{返されたMapを次の検査へ渡す}ための小さな関数です。それぞれ値・存在判定・要素数なので、出力も別々にします。
 
 \begin{pointbox}
 \code{Map.set}は同じキーの値を\textbf{置き換える}操作であり、キーを重複して増やしません。\code{Map.del}はキーを取り除きます。存在しないキーを削除しても要素数は増減しません。\code{Map.size}はMapを消費して個数を返すため、その後で同じMapを使い続けることはできません。
@@ -545,7 +553,12 @@ bend examples/49_map_update_delete.bend
 \sample{16_map_set_api.bend}{Setの重複とMapのキー一覧}
 実行するには \code{bend examples/16_map_set_api.bend} を使います。
 
-同じ\code{"0,0"}を二度\code{Set.add}しても、重複したキーは一つとして扱います。その後\code{"0,0"}を削除し、残る集合は\code{"1,1"}の一要素です。別の\code{Map}には二つのキーがあり、\code{Map.keys}で一覧を取り出します。両方の個数を足すので結果は\code{3n}です。
+同じ\code{"0,0"}を二度\code{Set.add}しても、重複したキーは一つとして扱います。その後\code{"0,0"}を削除し、残る集合は\code{"1,1"}の一要素です。別の\code{Map}には二つのキーがあり、\code{Map.keys}で一覧を取り出します。集合の要素数と辞書のキー数は異なる情報なので、別々に表示します。
+
+\begin{lstlisting}[language={},caption={集合と辞書の個数を確認する}]
+Set size: 1
+Map keys: 2
+\end{lstlisting}
 
 \code{Map.keys}の順序が追加した順番と同じだと仮定してはいけません。順番も必要な画面なら、並べ替えの操作や別の順序管理を使います。
 

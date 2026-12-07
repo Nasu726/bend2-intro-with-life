@@ -74,7 +74,7 @@ class FirstSixChaptersReview(unittest.TestCase):
 
     def test_chapter3_list_and_array_examples(self):
         text = "\n".join(body for _, body in self.chapters[3])
-        for phrase in ("3n", "9", "List.filter", "List.sort", "17", "10", "22",
+        for phrase in ("3n", "9", "List.filter", "List.sort", "17", "10", "Modified: 17", "Original: 5",
                        "要素数ではなく深さ", "Array.fork"):
             self.assertIn(phrase, text)
         self.assertIn("List.map(~U32", source("40_list_map.bend"))
@@ -84,19 +84,20 @@ class FirstSixChaptersReview(unittest.TestCase):
         self.assertEqual(sum(x + 1 for x in [1, 2, 3]), 9)
         self.assertEqual(sum(x for x in range(4) if x < 3), 3)
         self.assertEqual(sum([7, 1, 1, 1]), 10)
-        self.assertEqual(17 + 5, 22)
+        self.assertIn("Modified: ", source("30_array_clone.bend"))
+        self.assertIn("Original: ", source("30_array_clone.bend"))
 
     def test_chapter4_map_set_results_and_ownership(self):
         text = "\n".join(body for _, body in self.chapters[4])
         for phrase in ("Map.has", "Map.get", "Map.del", "Map.size", "Set.from_list",
-                       "Set.to_list", "順序", "False", "9", "2n"):
+                       "Set.to_list", "順序", "wins: True", "losses: False", "wins: 8", "games exists: False", "Map size: 1", "Set size: 1", "Map keys: 2", "2n"):
             self.assertIn(phrase, text)
         code = source("49_map_update_delete.bend")
         self.assertIn('Map.set(&2, U32, m2, "wins", 8)', code)
         self.assertIn('Map.del(&2, U32, m3, "games")', code)
-        self.assertEqual(8 + 0 + 1, 9)
-        self.assertEqual(12 + 0 + 1, 13)
-        self.assertEqual(8 + 1 + 2, 11)
+        self.assertIn('IO.print("wins: "', code)
+        self.assertIn('IO.print("games exists: "', code)
+        self.assertIn('IO.print("Map size: "', code)
         self.assertEqual(len(set(["0,0", "1,1", "0,0"])), 2)
 
     def test_chapter5_result_pair_exists_and_either(self):
