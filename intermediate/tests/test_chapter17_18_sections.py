@@ -113,10 +113,12 @@ class BoardInvariantAndTrustReview(unittest.TestCase):
 
     def test_gui_evidence_and_unverified_environments_are_separate(self):
         body = dict(sections(18))["実機でしか分からないこと"]
+        self.assertIn("付録A", body)
+        appendix = read("Intermediate_Textbook.tex").split(r"\chapter*{付録A：検証環境と保証範囲}", 1)[1]
         for phrase in ("10×10", "Linux X11", "有限", "32×32", "赤",
                        "原子的", "名前置換", "電源断", "同時実行",
                        "物理GPU", "他OS", "スクリーンリーダー"):
-            self.assertIn(phrase, body)
+            self.assertIn(phrase, appendix)
 
     def test_exercises_and_audit_limits_are_explicit(self):
         ch17 = "\n".join(b for _, b in sections(17))

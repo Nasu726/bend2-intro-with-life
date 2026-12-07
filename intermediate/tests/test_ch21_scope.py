@@ -95,7 +95,8 @@ class Chapter21ScopeTest(unittest.TestCase):
         self.assertIn("8689825", body)
         self.assertIn("320", body)
         self.assertIn("512", body)
-        self.assertIn("X11仮想デスクトップ", body)
+        self.assertIn("付録A", body)
+        self.assertIn("X11仮想デスクトップ", source("Intermediate_Textbook.tex").split(r"\chapter*{付録A：検証環境と保証範囲}", 1)[1])
         self.assertIn("def view(", source("minesweeper/nxn_gui_render.bend"))
 
     def test_history_and_input_limits(self):

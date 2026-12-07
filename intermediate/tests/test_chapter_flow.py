@@ -23,7 +23,9 @@ def chapter_blocks(source: str) -> list[tuple[str, str]]:
 class ChapterFlowTest(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
-        cls.chapters = chapter_blocks(TEX.read_text(encoding="utf-8"))
+        source = TEX.read_text(encoding="utf-8")
+        body, cls.appendix = source.split(r"\chapter*{付録A：検証環境と保証範囲}", 1)
+        cls.chapters = chapter_blocks(body)
 
     def test_exactly_23_chapters(self):
         self.assertEqual(len(self.chapters), 23)
@@ -47,17 +49,18 @@ class ChapterFlowTest(unittest.TestCase):
         self.assertIn("54_binary_chunks.bend", chapter7)
         self.assertIn("55_clock_intervals.bend", chapter8)
         self.assertIn("4回目の空リスト", chapter7)
-        self.assertIn("3回実行", chapter8)
+        self.assertIn("3回実行", self.appendix)
+        self.assertIn("付録A", chapter8)
         for number, chapter in ((7, chapter7), (8, chapter8)):
             with self.subTest(chapter=number):
-                self.assertIn("有限", chapter)
+                self.assertIn("付録A", chapter)
                 self.assertIn(r"\exercise{", chapter)
 
     def test_chapter21_gui_save_explains_verified_boundary(self):
         chapter = self.chapters[20][1]
         for phrase in ("nxn_gui_app_store.bend", "nxn_gui_history.bend",
                        "nxn_gui_store.bend", "BEND2-GUI-1|20261029|0|199|END",
-                       "原子的な保存ではありません", "X11仮想デスクトップ"):
+                       "原子的な保存ではありません", "付録A"):
             with self.subTest(phrase=phrase):
                 self.assertIn(phrase, chapter)
         self.assertIn(r"\exercise{", chapter)
@@ -67,7 +70,8 @@ class ChapterFlowTest(unittest.TestCase):
         for phrase in ("Linux X11仮想デスクトップ", "S/Lキー", "物理GPU",
                        "他OS", "原子的な更新", "有限"):
             with self.subTest(phrase=phrase):
-                self.assertIn(phrase, chapter)
+                self.assertIn(phrase, self.appendix)
+        self.assertIn("付録A", chapter)
         self.assertNotIn("実際のマウス操作は未検証です", chapter)
         self.assertNotIn("完成したGUIの検証はまだ済んでいません", chapter)
         self.assertNotIn("追加されましたが、0の連鎖公開についても", chapter)
@@ -77,7 +81,7 @@ class ChapterFlowTest(unittest.TestCase):
                        "スクリーンリーダーへの通知", "原子的な名前置換はLinux限定で",
                        "有限検証済みの保存失敗通知（赤い四角3個）"):
             with self.subTest(phrase=phrase):
-                self.assertIn(phrase, chapter)
+                self.assertIn(phrase, chapter + self.appendix)
         self.assertNotIn("保存失敗の画面通知、ファイルの原子的な更新は未検証・未実装", chapter)
         self.assertNotIn("読者PDF・ZIPへの反映と配布版のX11検収は残っています", chapter)
         self.assertNotIn("物理GPU・他OS・保存失敗表示などの未確認項目", chapter)
@@ -118,14 +122,15 @@ class ChapterFlowTest(unittest.TestCase):
         for phrase in ("次章でゲームの状態と盤面を作り", "第14章で入力の境界", "第21章"):
             self.assertIn(phrase, chapter12)
         self.assertNotIn("Start.Stage", chapter12)
+        self.assertIn("付録A", chapter21)
         for phrase in ("この4×4 GUIについてCIで確認したのは",
                        "13件のヘッドレス入力検査", "Linux X11仮想デスクトップ"):
-            self.assertIn(phrase, chapter21)
+            self.assertIn(phrase, self.appendix)
         self.assertNotIn("GUIの現在状態の保存・復元はまだ検収していません", chapter12)
         for phrase in ("現行配布の通知付きGUI", "原子的な名前置換は有限検証済み",
                        "同一UIDでの同時保存", "スクリーンリーダー"):
             with self.subTest(chapter=21, phrase=phrase):
-                self.assertIn(phrase, chapter21)
+                self.assertIn(phrase, chapter21 + self.appendix)
         self.assertNotIn("原子的保存候補の配布検収", chapter21)
         self.assertNotIn("通知付きGUIの新候補", chapter21)
 

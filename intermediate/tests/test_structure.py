@@ -119,9 +119,9 @@ class BookStructure(unittest.TestCase):
             self.assertIn(name, INTERMEDIATE_GAME_FILES)
             self.assertIn(result, chapter)
         self.assertIn("type Clue is Data:", chapter)
-        self.assertIn("8,631", chapter)
-        self.assertIn("1,672", chapter)
-        self.assertIn("48状態", chapter)
+        self.assertIn("8,631", BOOK.read_text(encoding="utf-8").split(r"\chapter*{付録A：検証環境と保証範囲}", 1)[1])
+        self.assertIn("1,672", BOOK.read_text(encoding="utf-8").split(r"\chapter*{付録A：検証環境と保証範囲}", 1)[1])
+        self.assertIn("48状態", BOOK.read_text(encoding="utf-8").split(r"\chapter*{付録A：検証環境と保証範囲}", 1)[1])
         self.assertNotIn("まだBendが自動で数字を繰り返し調べるプログラムではありません。", chapter)
 
     def test_pair_exists_lesson_has_real_source(self):
