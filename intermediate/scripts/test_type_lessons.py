@@ -42,13 +42,13 @@ def verify():
         exists = (ROOT / "src/52_pair_exists.bend").read_text(encoding="utf-8")
         original = write("exists_good.bend", exists)
         accepted(original)
-        assert bend(original).stdout.strip() == "5"
+        assert bend(original).stdout.strip().splitlines() == ["Coordinate sum: 3", "Witness: 2"]
         changed = write("exists_coordinate.bend", replace_once(exists, "Tuple{1, 2}", "Tuple{4, 5}"))
         accepted(changed)
-        assert bend(changed).stdout.strip() == "11"
+        assert bend(changed).stdout.strip().splitlines() == ["Coordinate sum: 9", "Witness: 2"]
         bad = write("exists_bad.bend", replace_once(exists, "Tuple{2n, {==}}", "Tuple{1n, {==}}"))
         rejected(bad)
-        print("PASS chapter 5: independent Pair change=11; wrong dependent witness rejected", flush=True)
+        print("PASS chapter 5: independent Pair change=9, witness unchanged=2; wrong dependent witness rejected", flush=True)
 
         chain = listing(tex, "二つの等式の証拠をつなぐ")
         accepted(write("chain_nat.bend", chain))

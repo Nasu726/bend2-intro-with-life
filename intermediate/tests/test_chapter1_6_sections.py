@@ -102,13 +102,16 @@ class FirstSixChaptersReview(unittest.TestCase):
     def test_chapter5_result_pair_exists_and_either(self):
         text = "\n".join(body for _, body in self.chapters[5])
         for phrase in ("Some{0}", "None{}", "Result", "Pair", "Exists", "Either",
-                       "型検査に成功したこと", "5", "Inl", "Inr"):
+                       "型検査に成功したこと", "Coordinate sum: 3", "Witness: 2", "Done: Flag", "Fail: an open square cannot be flagged", "Inl", "Inr"):
             self.assertIn(phrase, text)
         self.assertIn('Fail{"an open square cannot be flagged"}',
                       source("22_result_and_game.bend"))
         self.assertIn("Tuple{2n, {==}}", source("52_pair_exists.bend"))
         self.assertIn("meaning(Inl{7})", source("25_either_case.bend"))
-        self.assertEqual(1 + 2 + 2, 5)
+        self.assertEqual(1 + 2, 3)
+        self.assertEqual(2 + 1, 3)
+        self.assertIn('IO.print(result_text(flag(Hidden{})))', source('22_result_and_game.bend'))
+        self.assertIn('IO.print(result_text(flag(Open{})))', source('22_result_and_game.bend'))
         for phrase in ("Kind(&1)", "Kind(&2)", "quantity_demo.bend",
                        "array_copies.bend", "Array.clone(U32, a)", "--verdict"):
             self.assertIn(phrase, text)
