@@ -2884,8 +2884,8 @@ x y = count_leaves(k) count_leaves(k)
 
 \begin{lstlisting}[language={},caption={CPUスレッド数を変えて同じ結果を確かめる}]
 bend examples/06_parallel.bend -o leaves
-./leaves --threads 1
-./leaves --threads 8
+./leaves +RTS --threads 1
+./leaves +RTS --threads 8
 \end{lstlisting}
 
 どちらも同じ計算なので、結果は256です。さらに同じソースをJavaScriptに生成しても、同じ結果になるか確かめましょう。
@@ -2905,7 +2905,33 @@ Bend 2の公式GUIDEには、関数名の後ろに\code{!}を付けるGPU側の�
 
 GPUが得意なのは、多数の要素へ同じような数値計算を施す処理です。枝ごとの仕事量が異なる探索などでは、分岐の揃わなさが性能上の不利になります。「GPUで実行できること」と「GPUの方が速いこと」を分けて検証してください。また、CPUとGPUでの実行差を比較する際には、入力と結果が等しいことを最初に確かめましょう。
 
-このサンプルのCPUでの結果256はCIで確認していますが、\textbf{特定のGPUでの速度向上までは測定していません}。性能について報告するなら、実行ターゲット、入力の規模、計測条件を記録する必要があります。
+実際にGPU指定を試すには、\code{06_parallel.bend}を\code{gpu_demo.bend}へコピーし、最後の呼び出しだけを次のように変更します。
+
+\begin{lstlisting}[caption={深さ16のGPU指定呼び出し}]
+def main() -> U32:
+  count_leaves!(16n)
+\end{lstlisting}
+
+葉の数は\(2^{16}=65536\)です。小さな例から始め、CPU版と同じ答えになるかを確かめます。
+
+\begin{lstlisting}[language={},caption={型検査と逐次JavaScriptでの確認}]
+bend gpu_demo.bend --check-only
+bend gpu_demo.bend -o gpu_demo.js
+node gpu_demo.js
+65536
+\end{lstlisting}
+
+この確認はGPUを必要としません。対応するGPU環境では、ネイティブ版を生成してCPUとGPUの実行時間を比較できます。
+
+\begin{lstlisting}[language={},caption={対応環境での性能比較}]
+bend gpu_demo.bend -o gpu_demo
+time ./gpu_demo +RTS --gpu off
+time ./gpu_demo
+\end{lstlisting}
+
+生成されたGPU用のファイルは実行ファイルのそばに置きます。GPUを使用できない環境では、二つの実行がともにCPUで行われる可能性があります。Bendの固定版で利用可能なオプションは公式ガイドとヘルプで確認してください。
+
+この例は均等な仕事の分割を観察する入口です。より大きい深さで比較する際は、結果が\code{U32}に収まる範囲で、実行時間とメモリに注意して段階的に増やします。特定のGPUでの速度向上までは測定していません。
 
 \section{IO.forkは別の仕事を待ちながら進める}
 第19章の\code{21_io_fork.bend}では、\code{IO.fork}で仕事を開始し、\code{IO.join}で結果を待ちました。表示は7です。CPU計算の分割とは異なり、通信などの待機中に別のIOを進めるために使います。
@@ -3061,15 +3087,33 @@ bend examples/43_target_hello.bend -o hello.c
 
 まず\code{board_index.bend}には\code{index(x,y)}という関数があります。\code{x}は列、\code{y}は行です。例えば\code{index(3,2)}は11です。呼び出し側では場所を座標で考え、内部の格納位置は関数へ任せます。
 
-もう一つのファイルが呼び出し側です。
-
 直前に掲載した\code{42_module_board.bend}の2行目で相対パスを指定し、6行目で\code{Board.index(3, 2)}を呼び出します。
 
 \begin{lstlisting}[language={},caption={二つのファイルを一緒に使う}]
 bend examples/42_module_board.bend
 \end{lstlisting}
 
-実行結果は\code{11}です。名前の前に\code{Board.}を付けることで、どのモジュールの関数なのかが分かります。複雑なパッケージを作らなくても、二つのファイルだけでこの仕組みを試せます。
+実行結果は\code{11}です。名前の前に\code{Board.}を付けると、どのモジュールの関数かが分かります。
+
+同じ添字計算をJavaScriptから利用することもできます。まず次のコマンドでモジュールを生成します。
+
+\begin{lstlisting}[language={},caption={Bendの関数をESモジュールにする}]
+bend examples/board_index.bend -o board.mjs
+\end{lstlisting}
+
+次の二行を、生成されたファイルと同じディレクトリの\code{caller.mjs}に保存します。
+
+\begin{lstlisting}[language={},caption={JavaScriptからBendの関数を呼び出す}]
+import Board from "./board.mjs";
+console.log(Board.index(3, 2));
+\end{lstlisting}
+
+\begin{lstlisting}[language={},caption={Node.jsで呼び出す}]
+node caller.mjs
+11
+\end{lstlisting}
+
+これは非IO関数を外部から利用する例です。逆方向にCやJavaScriptの外部効果をBendから呼ぶ場合とは、データの受け渡しと検証の境界が異なります。
 
 \begin{pointbox}
 この例では\code{index}を呼ぶ前に座標を検査していません。実際の4×4盤面では\code{x}と\code{y}がともに0〜3であることを先に検査してください。モジュールへ分けることと、入力の妥当性を保証することは別です。
@@ -3093,21 +3137,40 @@ Cのソースを出力しただけで、対応する実行環境において同�
 特にJavaScriptの外側からBendの配列を渡すと、値がコピーされず同じ配列を参照する場合があります。Bend側のアフィン性が、外部言語のコードにも自動的に強制されるわけではありません。配列を別の場所でも保持したい場合は、\textbf{誰がそのデータを更新するか}を先に決め、必要なら明示的に複製します。
 
 \section{外部実装と形式的証明の境界}
-Bendの外部効果は、ホスト側のC・JavaScriptコードと対応しています。必要な効果を追加することは可能ですが、それらの効果の実行はBendの純粋な計算に対する証明の範囲外です。\code{@unsafe}の指定も、停止性などの保証を外す境界になります。外部コードを取り込んだプログラムを「証明済み」と呼ぶときは、\textbf{何を証明でき、何を外部環境へ委ねたのか}を明示します。
+Bendの外部効果は、ホスト側のC・JavaScriptコードと対応しています。たとえば、ホスト環境へ数値を渡して応答を得る効果の宣言は次の形です。
+
+\begin{lstlisting}[caption={外部効果の宣言形式（実装ファイルが必要）}]
+def host_value(x: U32) -> IO(U32):
+  import "./host_value.c"
+  import "./host_value.js"
+\end{lstlisting}
+
+ここで指定した二つのファイルには、対象ランタイムの規約に従うホスト実装が必要です。この宣言だけでは実行できません。独自効果を実装するときは固定版の\code{bend guide effects}で引数と返り値の表現を確認し、各ターゲットで独立に実行検査します。先ほどのESモジュールからの純粋関数呼び出しと混同しないようにしましょう。
+
+必要な効果を追加することは可能ですが、それらの効果の実行はBendの純粋な計算に対する証明の範囲外です。\code{@unsafe}の指定も、停止性などの保証を外す境界になります。外部コードを取り込んだプログラムを「証明済み」と呼ぶときは、\textbf{何を証明でき、何を外部環境へ委ねたのか}を明示します。
 
 \section{Audioは開いてから書く}
 外部デバイスに依存するAPIの例として、ここでは音声を取り上げます。第7章で学んだリソース管理を応用します。音を出すための機能も、ファイルと同じように\textbf{使い始めと使い終わり}があります。\code{Audio.open}はサンプルレート（1秒当たりのサンプル数）を指定してデバイスを開き、\code{Result}を返します。使い終えたら\code{Audio.close}で閉じます。
 
 \sample{26_audio_open.bend}{Audioデバイスのオープン・書き込み・クローズ}
-この例では44100 Hzの音声デバイスを開き、空のサンプル列を書き込み、閉じます。\code{Audio.write}は継続して使う\code{Audio}と書き込んだサンプル数を返します。\textbf{空の列なので音は鳴りません}。最初はリソースの順番と型を確認するための例です。音声デバイスがない環境では\code{Audio.open}が失敗し得ます。Fileと異なり、この例の\code{Audio.write}は\code{Result}ではなく\code{Audio \& U32}を返します。APIごとの返り値を確認しましょう。
+この例では44100 Hzの音声デバイスを開き、短い矩形波を書き込み、閉じます。\code{tone}は100サンプルを一周期とし、前半50個を0.05、後半50個を負の0.05にします。1秒に44100サンプルを出力するので、周波数は441 Hz、10000サンプルの長さは約0.227秒です。振幅を小さくしていますが、再生前に機器の音量を下げましょう。
 
-\begin{lstlisting}[language={},caption={音声デバイスがなくてもできる型検査}]
+\code{Audio.write}は継続して使う\code{Audio}と書き込んだサンプル数を返します。まず型検査を行います。
+
+\begin{lstlisting}[language={},caption={音声デバイスを使わずに型検査する}]
 bend examples/26_audio_open.bend --check-only
 \end{lstlisting}
 
-このコマンドは音声の再生ではありません。
+対応する音声デバイスのある環境で試す場合は、必要な音声ライブラリを用意します。Linuxでは公式ガイドの\code{libasound2-dev}を確認してください。
 
-実際に音を鳴らすには、\code{List<&2,F32>}のサンプル列を用意して渡します。音量、波形、出力デバイスの対応状況も確認する必要があります。音声APIが型検査に通っても、実際にスピーカーから音が鳴ったとは判断できません。
+\begin{lstlisting}[language={},caption={対応する音声環境で短い音を再生する}]
+bend examples/26_audio_open.bend -o tone
+./tone
+\end{lstlisting}
+
+表示の\code{Written:}に続く数は、実際にAPIから返された書き込み数です。全サンプルを書き込めたなら10000になりますが、デバイスや書き込みの状況によって変わり得ます。\code{Audio.open}が失敗すれば、\code{IO.try}で処理を中断します。書き込み数を得ることと音を聞けたことは別です。
+
+自動検査ではデバイスを開かずに波形の長さを調べ、音声処理を含むコードを型検査する方針です。実際にスピーカーから音が鳴ったとは判断できません。
 
 \begin{pointbox}
 \textbf{確認できる範囲を区別しましょう。} 音声、ネットワーク、GUIなどの機能では、型検査に成功した後でも外部デバイス・OS・実行ターゲットによって動作が変わります。環境のない自動テストでは、画面表示や音声出力の成功を保証しません。

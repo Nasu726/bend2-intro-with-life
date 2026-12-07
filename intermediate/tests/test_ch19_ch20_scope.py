@@ -27,6 +27,8 @@ class ParallelAndTargetScopeTest(unittest.TestCase):
         self.assertIn("node leaves.js", body)
         self.assertIn("実際に8コアを使用したこと", body)
         self.assertIn("特定のGPUでの速度向上までは測定していません", body)
+        self.assertIn("count_leaves!(16n)", body)
+        self.assertIn("65536", body)
 
     def test_io_fork_is_not_cpu_parallelism(self):
         body = chapter(19)
@@ -67,6 +69,8 @@ class ParallelAndTargetScopeTest(unittest.TestCase):
         self.assertIn("Bendの直接実行、ネイティブC、生成JavaScriptをそれぞれ実行", body)
         self.assertIn(r"すべて\code{42}になることを確認", body)
         self.assertIn("外部FFI", body)
+        self.assertIn('import Board from "./board.mjs"', body)
+        self.assertIn("Board.index(3, 2)", runner)
 
     def test_module_index_needs_caller_bounds(self):
         body = chapter(20)
@@ -85,10 +89,12 @@ class ParallelAndTargetScopeTest(unittest.TestCase):
     def test_audio_is_typechecked_not_playback_verified(self):
         body = chapter(20)
         source = text("src/26_audio_open.bend")
-        self.assertIn("CI checks syntax/types only", source)
+        self.assertIn("CIは型検査のみ", source)
         self.assertIn("Audio.open(44100)", source)
         self.assertIn("Audio.close(audio)", source)
-        self.assertIn("音は鳴りません", body)
+        self.assertIn("tone(10000n, 0)", source)
+        self.assertIn("441 Hz", body)
+        self.assertIn("Written:", body)
         self.assertIn("実際にスピーカーから音が鳴ったとは判断できません", body)
 
 
