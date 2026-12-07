@@ -24,6 +24,18 @@ class ReaderCommandContract(unittest.TestCase):
                 source = ROOT / relative if relative.startswith("minesweeper/") else ROOT / "src" / relative
                 self.assertTrue(source.is_file(), source)
 
+    def test_every_sample_has_a_command_in_its_section(self):
+        tex = (ROOT / "Intermediate_Textbook.tex").read_text(encoding="utf-8")
+        sections = re.split(r"(?=^\\(?:chapter|section|part)\{)", tex, flags=re.M)
+        seen = []
+        for section in sections:
+            for name in re.findall(r"\\sample\{([^}]+)\}", section):
+                seen.append(name)
+                with self.subTest(sample=name):
+                    self.assertIn("bend examples/" + name, section)
+        self.assertEqual(len(seen), 56)
+        self.assertEqual(set(seen), set(INTERMEDIATE_EXAMPLES))
+
     def test_readme_entry_points_resolve_to_bundle(self):
         guide = readme("intermediate")
         shipped = {'examples/' + name for name in INTERMEDIATE_EXAMPLES}
