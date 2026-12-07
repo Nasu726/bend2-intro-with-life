@@ -76,7 +76,7 @@ bend examples/minesweeper/cli_save.bend load
 
 | 実習ファイル（examples/minesweeper/ 内） | 観察する内容 |
 | --- | --- |
-| nxn_playthrough.bend（第17章） | 固定盤面を指定した二手で勝利する。110は検査用の値 |
+| nxn_playthrough.bend（第17章） | Phase: Won / Square: Open 0 |
 | public_solver.bend | Safe: 1 4 5 |
 | public_two_corners.bend | Safe: 1 4 5 10 11 14 |
 | nxn_public_three_step.bend | Safe: 1 3 4 / Mines: 5 / Mines: 7 |

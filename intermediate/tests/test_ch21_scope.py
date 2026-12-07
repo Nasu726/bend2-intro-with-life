@@ -75,7 +75,10 @@ class Chapter21ScopeTest(unittest.TestCase):
         play = source("minesweeper/nxn_playthrough.bend")
         self.assertIn("Game.click(game, 0)", play)
         self.assertIn("Game.click(game, 99)", play)
-        self.assertIn("110", chapter(21))
+        self.assertIn("Phase: Won", chapter(21))
+        self.assertIn("Square: Open 0", chapter(21))
+        self.assertIn("show_game(game, 99)", play)
+        self.assertNotIn("Game.snapshot(game, 99)", play)
 
     def test_independent_wall_flood(self):
         # A wall of ten mines on row five divides 90 safe cells into

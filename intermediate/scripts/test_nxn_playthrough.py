@@ -30,7 +30,7 @@ def check_oracle():
 def check_bend_boundaries():
     """Exercise the actual Bend engine at intermediate and terminal states.
 
-    The original demonstration checks only the final 110. These cases also
+    The original snapshot oracle checks the terminal state and square together. These cases also
     compare flags, mine loss, first-click relocation and frozen terminal input.
     Each expected value comes from the independent Python set/BFS model.
     """
@@ -116,9 +116,30 @@ def main():
                                 env=dict(os.environ, BEND_NO_TELEMETRY="1"))
         if result.returncode:
             raise AssertionError(f"{args}: {result.stdout}\\n{result.stderr}")
-        if len(args) == 2 and result.stdout.strip().splitlines()[-1] != "110":
-            raise AssertionError(f"10x10 playthrough must win with 110: {result.stdout}")
-    print("PASS N=10 mine-wall playthrough: 50+40 safe cells, victory 110")
+        if len(args) == 2 and result.stdout.strip().splitlines() != ["Phase: Won", "Square: Open 0"]:
+            raise AssertionError(f"10x10 playthrough output mismatch: {result.stdout}")
+    # The demonstration has a separate public display path. Check that one
+    # click and a mine hit produce distinct phase and square observations.
+    variants = (
+        ("game = Game.click(game, 99)", "", ["Phase: Playing", "Square: Hidden"]),
+        ("game = Game.click(game, 99)", "game = Game.click(game, 50)", ["Phase: Lost", "Square: Hidden"]),
+    )
+    original = DEMO.read_text(encoding="utf-8")
+    with tempfile.TemporaryDirectory() as tmp:
+        directory = Path(tmp)
+        for name in FILES:
+            (directory / name).write_bytes((GAME / name).read_bytes())
+        for old, new, output in variants:
+            assert original.count(old) == 1
+            program = directory / "playthrough_display.bend"
+            program.write_text(original.replace(old, new), encoding="utf-8")
+            for args in (("bend", str(program), "--check-only"), ("bend", str(program))):
+                result = subprocess.run(args, cwd=directory, capture_output=True,
+                                        text=True, timeout=360,
+                                        env=dict(os.environ, BEND_NO_TELEMETRY="1"))
+                if result.returncode or (len(args) == 2 and result.stdout.strip().splitlines() != output):
+                    raise AssertionError(f"{args}: expected {output}: {result.stdout}\\n{result.stderr}")
+    print("PASS N=10 mine-wall playthrough: victory and separate phase/square outputs")
 
 
 if __name__ == "__main__":

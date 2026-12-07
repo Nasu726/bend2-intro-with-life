@@ -199,7 +199,7 @@ c番号=左クリック、f番号=旗、r=リセット。対話式CLIではあ�
 | 7 | `bend examples/45_binary_file.bend` | 4バイトのファイルを作る |
 | 7 | `bend examples/54_binary_chunks.bend` | 先のファイルを読み、2・2・0・0を表示 |
 | 8 | `bend examples/55_clock_intervals.bend` | 6行の自然数。値は実行ごとに変わる |
-| 17 | `bend examples/minesweeper/nxn_playthrough.bend` | 110。指定した二手で勝利 |
+| 17 | `bend examples/minesweeper/nxn_playthrough.bend` | Phase: Won / Square: Open 0。指定した二手で勝利 |
 | 18 | `bend examples/minesweeper/public_solver.bend` | Safe: 1 4 5 |
 | 18 | `bend examples/minesweeper/public_two_corners.bend` | Safe: 1 4 5 10 11 14 |
 | 18 | `bend examples/minesweeper/nxn_public_three_step.bend` | Safe: 1 3 4 / Mines: 5 / Mines: 7 |

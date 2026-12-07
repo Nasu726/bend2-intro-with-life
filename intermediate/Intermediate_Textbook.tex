@@ -1936,28 +1936,23 @@ BEND2-SAVE-1|c0|f1|END
 0の連鎖公開と終局判定を一度に確かめられます。
 
 \begin{lstlisting}[caption={10×10の二手を同じエンジンで再生する}]
-import Base
-import ./nxn_mine_words.bend as Words
-import ./nxn_full_game.bend as Game
-
-# mine_wall は配布サンプル内で定義します。
-def main() -> U32:
+# 配布コードのmainだけを抜粋
+def main() -> IO(Unit):
   game = Game.new(mine_wall(Words.new(10)))
   game = Game.click(game, 0)
   game = Game.click(game, 99)
-  Game.snapshot(game, 99)
+  show_game(game, 99)
 \end{lstlisting}
 
 \begin{lstlisting}[language={},caption={10×10の実行と結果}]
 bend examples/minesweeper/nxn_playthrough.bend
-110
+Phase: Won
+Square: Open 0
 \end{lstlisting}
 
 最初のクリックで上側50マス、次のクリックで下側40マスが公開され、
 安全な90マスがすべて開いたため\code{Won}になります。
-\code{snapshot}の結果は状態と指定マスの表示をまとめた検査用の値で、
-先頭の\code{1xx}が勝利、\code{0xx}が進行中、\code{2xx}が敗北です。
-\textbf{110はクリック回数でも公開マス数でもありません}。
+表示関数\code{show_game}は、ゲームの進行状態と、番号99のマスの公開状態を別々の行で表示します。\code{Phase: Won}は勝利、\code{Square: Open 0}は番号99が公開済みで隣接地雷数が0という意味です。状態の構成子を\code{match}で分け、配列から指定したマスを読み出しています。
 
 \code{nxn_full_game.bend}は初手処理、単一マスのクリック、0の連鎖、
 終局状態を分けて接続します。隣接判定は盤面の外へ回り込まず、
