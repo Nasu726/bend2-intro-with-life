@@ -32,7 +32,7 @@ jobs:
         run: |
           set -euo pipefail
           python3 scripts/build_reader_bundle.py intro
-          if test -f intermediate/マインスイーパーで学ぶ_Bend2中級_初稿.pdf; then
+          if test -f 'intermediate/Bend2を使いこなす_プレビュー.pdf'; then
             python3 scripts/build_reader_bundle.py intermediate
           fi
       - name: Verify exact package allowlists
@@ -43,6 +43,9 @@ jobs:
           set -euo pipefail
           git diff --exit-code -- reader-packages/
           test -s reader-packages/bend2-intro-reader.zip
+          if test -f 'intermediate/Bend2を使いこなす_プレビュー.pdf'; then
+            test -s reader-packages/bend2-intermediate-reader-preview.zip
+          fi
       - name: Upload permanent-download candidates as Actions artifacts
         uses: actions/upload-artifact@v4
         with:
