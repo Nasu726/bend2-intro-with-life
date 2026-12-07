@@ -142,7 +142,7 @@ jobs:
           latexmk_use_xelatex: true
           texlive_version: '2025'
           os: debian
-          extra_system_packages: fonts-noto-cjk fonts-noto-core
+          extra_system_packages: fonts-noto-cjk fonts-noto-core fonts-dejavu-core
       - name: Check TeX layout and font warnings
         shell: bash
         run: |

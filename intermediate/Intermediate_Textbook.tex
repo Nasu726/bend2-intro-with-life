@@ -7,7 +7,7 @@
 \usepackage{xeCJK}
 \setmainfont{Noto Serif}
 \setsansfont{Noto Sans}
-\setmonofont{Noto Sans Mono CJK JP}[Scale=0.84]
+\setmonofont{DejaVu Sans Mono}[Scale=0.84]
 \setCJKmainfont{Noto Serif CJK JP}
 \setCJKsansfont{Noto Sans CJK JP}
 \setCJKmonofont{Noto Sans Mono CJK JP}
@@ -129,7 +129,7 @@
 \end{pointbox}
 
 \section*{教材の使い方}
-配布 ZIP にはPDF、実習用の \file{examples/}、README、LICENSEが含まれます。ZIPを展開し、そのフォルダーで\code{bend examples/01_set.bend}のように実行します。通常のBend実習にはリポジトリのクローンは必要ありません。
+配布 ZIP にはPDF、実習用の \file{examples/}、README、LICENSEが含まれます。ZIPを展開し、そのディレクトリで\code{bend examples/01_set.bend}のように実行します。通常のBend実習にはリポジトリのクローンは必要ありません。
 
 本書の実行例はBend 2.0.39を基準に検査しています。異なるバージョンで実行する場合は、型や標準APIが変わっていないかを確かめましょう。ZIPのREADMEには、学習を始めるコマンドと第21章の通常版GUIの起動手順があります。\code{--verdict}による証明検査にはLean 4が必要です。GUIの実習にはデスクトップ環境、LinuxでのネイティブGUIビルドにはX11の開発用ライブラリも必要です。
 
@@ -755,7 +755,7 @@ bend examples/08_args.bend -o count_args
 bend examples/12_file_write.bend
 \end{lstlisting}
 
-この例を実行すると、作業フォルダーに\code{sample_board.txt}が作られます。まず\code{File.open}で書き込み用に開き、\code{File.write}で二行の文字列を書きます。最後に\code{File.close}で閉じます。
+この例を実行すると、作業ディレクトリに\code{sample_board.txt}が作られます。まず\code{File.open}で書き込み用に開き、\code{File.write}で二行の文字列を書きます。最後に\code{File.close}で閉じます。
 
 ここで\term{ファイルハンドル（file handle）}に注目しましょう。ハンドルは「いま開いているファイルを操作するための値」です。Bend 2では、書き込みへ渡したハンドルを、その後も同じ変数から勝手に使い続けることはできません。\code{File.write}は\textbf{継続して使うハンドルと書き込み結果}を組で返します。成功時も失敗時も、返されたハンドルを受け取り、最後に閉じます。
 
@@ -852,7 +852,7 @@ python3 -c "from pathlib import Path; print(Path('sample_bytes.bin').read_bytes(
 ファイルが大きいとき、一度の読み取りで全部を取り出せるとは限りません。\code{File.read_bytes(file, 2)}は一度に\textbf{最大2バイト}を要求します。実際に何バイト返ったかと、終端で何が返るかを分けて調べてみましょう。
 
 \sample{54_binary_chunks.bend}{2バイトずつ4回読み込む}
-まず\code{45_binary_file.bend}で4バイトのファイルを作り、同じフォルダーから分割読み込みの例を実行します。
+まず\code{45_binary_file.bend}で4バイトのファイルを作り、同じディレクトリから分割読み込みの例を実行します。
 \begin{lstlisting}[language={},caption={バイトの分割読み込み}]
 bend examples/45_binary_file.bend
 bend examples/54_binary_chunks.bend
@@ -1885,7 +1885,7 @@ bend examples/34_mine_mask_law.bend --verdict
 例えば第16章の\code{33_nat_induction.bend}で\code{main}を実行して0が返ることと、任意の\code{Nat}で掛け算の法則が成り立つことは違います。\code{--verdict}の結果が必要なのは、後者の確認です。
 
 \section{実行結果と法則の証明を比べる}
-配布ZIPの\code{examples/24_bool_proofs.bend}をもう一度使います。
+配布 ZIPの\code{examples/24_bool_proofs.bend}をもう一度使います。
 
 第16章で確認した\code{law not_twice:}は\code{for b: Bool}を使った全称命題です。同じファイルで、二種類の検査を比べます。
 
@@ -2356,7 +2356,7 @@ def choose_queue(zero: Bool, index: U32,
 \section{操作をまとめて再生するCLI実習}
 これまでに作ったゲームの規則は、ウィンドウがなくても試せます。画面を用意する前に、\textbf{操作を文字列で表して、一手ずつ純粋関数へ渡す}方法を確かめましょう。
 
-配布ZIPには\file{examples/minesweeper/}というフォルダーを用意しました。ここには、4×4の盤面・勝敗・初手安全・0の連鎖公開を扱うBendのファイルと、実習用の\code{cli_replay.bend}が入っています。これらは別々のモジュールなので、\textbf{フォルダー内の相対的な配置を変えずに}実行します。
+配布 ZIPには\file{examples/minesweeper/}というディレクトリを用意しました。ここには、4×4の盤面・勝敗・初手安全・0の連鎖公開を扱うBendのファイルと、実習用の\code{cli_replay.bend}が入っています。これらは別々のモジュールなので、\textbf{ディレクトリ内の相対的な配置を変えずに}実行します。
 
 最初に、まだ始めていない盤面を表示してみましょう。
 
@@ -2423,7 +2423,7 @@ def replay(commands: List<String>, stage: Start.Stage) -> Start.Stage:
 この節の4×4 GUIは、入力と描画を理解するための比較用実習です。10×10の完成版を先に動かしたい場合は、本章の通知付きGUIの節へ進んでください。
 ここまでに、文字列で一手を表すCLIと、イベントを受け取る\code{App}を学びました。この二つは別のゲームを作る方法ではありません。\textbf{同じゲームの規則を、異なる入力方法から呼び出す}という関係です。
 
-配布ZIPの\file{examples/minesweeper/}には、先ほどのCLIのほかに\code{gui.bend}を収録しました。こちらは実際のウィンドウへ4×4盤面を描き、マウスで操作するアプリです。CLIと同じ\code{Start.click}・\code{Session.mark}を利用します。ゲームの地雷判定をGUI側へ重複実装していない点に注目してください。
+配布 ZIPの\file{examples/minesweeper/}には、先ほどのCLIのほかに\code{gui.bend}を収録しました。こちらは実際のウィンドウへ4×4盤面を描き、マウスで操作するアプリです。CLIと同じ\code{Start.click}・\code{Session.mark}を利用します。ゲームの地雷判定をGUI側へ重複実装していない点に注目してください。
 
 \subsection{まず起動してみる}
 GUIは画面を開ける環境が必要です。LinuxではBend 2のGUI実行にX11の開発用ライブラリが必要な場合があります。導入済みのデスクトップ環境から、次の順で試してみましょう。
@@ -2682,7 +2682,7 @@ GUIを起動できる環境では、最初の左クリックの前後で右ク�
 \code{nxn_gui_store.bend}は\code{File.open}・\code{File.write}・
 \code{File.read}・\code{File.close}を使って一行の文字列を保存します。
 \code{nxn_gui_app_store.bend}は、この二つを\code{App.run}へ接続します。
-三つのファイルは既存の描画・入力モジュールと同じフォルダーに置きます。
+三つのファイルは既存の描画・入力モジュールと同じディレクトリに置きます。
 
 \begin{lstlisting}[caption={公開操作を保持して描画する}]
 def view(model: History.Model) -> History.Model & Image:
@@ -3235,7 +3235,7 @@ bend examples/minesweeper/nxn_public_three_bridge.bend
 \term{証明書}を作ります。リポジトリ側のPython参照実装では、
 公開数字だけから証明書を生成し、別プロセスの検査器へ渡せます。
 
-この証明書の実習は、読者ZIPだけでは実行できません。参考コードのリポジトリを取得して、そのルートで次の五項目を\code{public.json}に保存します。
+この証明書の実習は、配布 ZIPだけでは実行できません。参考コードのリポジトリを取得して、そのルートで次の五項目を\code{public.json}に保存します。
 \code{certified_mines}と\code{certified_safe}は、
 最初から\textbf{別の根拠で確定済み}のマスです。
 この例ではどちらも空です。
@@ -3287,7 +3287,7 @@ Python参照コード・検査器・演習解答はリポジトリで公開し�
 例えば「保存先のファイルが開けるか確かめたい」場合、\code{bend base File.open}を調べます。戻り値に\code{IO}と\code{Result}があるので、外部の操作であり、失敗もあり得ることが分かります。さらに開いた\code{File}を後で閉じる必要があります。型を読むだけでも、使い方の大切な部分が見えてきます。
 
 \section{知らない関数を最小例で試す}
-例えば「0、1、2、3のうち、3未満の数だけを足したい」とき、再帰を自作する前に\code{List.range}、\code{List.filter}、\code{List.foldl}を調べます。型を確認したら、配布ZIPの\code{examples/17_list_pipeline.bend}を実行してみましょう。
+例えば「0、1、2、3のうち、3未満の数だけを足したい」とき、再帰を自作する前に\code{List.range}、\code{List.filter}、\code{List.foldl}を調べます。型を確認したら、配布 ZIPの\code{examples/17_list_pipeline.bend}を実行してみましょう。
 
 \begin{lstlisting}[language={},caption={関数の型を調べてから実行}]
 bend base List.filter

@@ -33,12 +33,12 @@ class ReaderCommandContract(unittest.TestCase):
         self.assertLess(guide.index("bend examples/01_set.bend"),
                         guide.index("bend examples/minesweeper/nxn_gui_status_app.bend"))
         self.assertIn("Bend 2.0.39", guide)
-        self.assertIn("運ゲー無し盤面生成は本書の完成対象ではありません", guide)
+        self.assertIn("推測不要な盤面を生成する機能は本書の完成対象ではありません", guide)
 
     def test_repository_only_commands_are_explicit(self):
         tex = (ROOT / "Intermediate_Textbook.tex").read_text(encoding="utf-8")
         body = tex.split(r"\section{推論の証明書を、別の処理で検査する}", 1)[1].split(r"\section{", 1)[0]
-        self.assertIn("読者ZIPだけでは実行できません", body)
+        self.assertIn("配布 ZIPだけでは実行できません", body)
         for path in re.findall(r"python3 (intermediate/scripts/[\w/.+-]+\.py)", body):
             self.assertTrue((REPO / path).is_file(), path)
         intro = tex.split(r"\section*{教材の使い方}", 1)[1].split(r"\section*{学ぶ内容の見取り図}", 1)[0]

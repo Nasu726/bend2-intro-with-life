@@ -133,7 +133,7 @@ https://github.com/Nasu726/bend2-intro-with-life/tree/main/src
 https://github.com/bendlang/bend/blob/main/guide/GUIDE.md
 本書の検査基準はBend 2.0.39です。異なる版ではAPIが変わる場合があります。
 
-ターミナルで、textbook.pdfとexamples/があるフォルダーへ移動します。
+ターミナルで、textbook.pdfとexamples/があるディレクトリへ移動します。
 まず次の順に実行します。
 
 ```sh
@@ -175,7 +175,7 @@ bend examples/minesweeper/nxn_gui_status_app.bend -o minesweeper10status
 引数なしは20261029、Rは同じシードで再開します。
 S成功は緑1個、L成功は青2個、S失敗は赤3個、L失敗は橙4個の四角で表示します。
 保存先は起動したディレクトリのminesweeper_nxn_save.txtです。
-512操作（無作用の有効入力を含む）、4096文字の保存上限があります。
+512操作（状態を変えない有効入力を含む）、4096文字の保存上限があります。
 
 このGUIはLinux X11仮想画面の有限操作・保存復元を検証しています。
 Sは同じディレクトリの排他的な一時ファイルからGNU mv -fTで名前を置換します。
@@ -211,7 +211,7 @@ c番号=左クリック、f番号=旗、r=リセット。対話式CLIではあ�
 | 22 | `bend examples/minesweeper/nxn_public_three_bridge.bend` | 341。候補数2、安全ビット14、地雷ビット1 |
 
 推論器の出力は教材用の符号です。公開数字だけを入力し、盤面生成や完全ソルバーは扱いません。
-運ゲー無し盤面生成は本書の完成対象ではありません。
+推測不要な盤面を生成する機能は本書の完成対象ではありません。
 
 ### 第21章の比較用GUI
 
