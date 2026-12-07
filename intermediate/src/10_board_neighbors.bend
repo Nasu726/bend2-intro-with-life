@@ -1,7 +1,7 @@
 import Base
 
-# A 4x4 Minesweeper board; mine positions are String keys "x,y".
-# Out-of-bounds neighbor coordinates must NOT wrap around the board.
+# 4×4盤面。地雷の座標は文字列 "x,y" で保持します。
+# 盤面の外側から反対側へはつながりません。
 
 def member_bit(r: Set() & Bool) -> U32:
   (s, found) = r
@@ -36,8 +36,8 @@ def adjacent(+mines: Set(), +x: U32, +y: U32) -> U32:
   h = guarded(mines, right, down, U32.is_lt(right, 4), U32.is_lt(down, 4))
   (a + b + c + d + e + f + g + h : U32)
 
-def main() -> U32:
+def main() -> IO(Unit):
   +mines = Set.add(Set.new(), "1,1")
-  a = adjacent(mines, 0, 0)
-  b = adjacent(mines, 2, 2)
-  (a + b : U32)
+  do IO<Unit>:
+    Unit <- IO.print(U32.show(adjacent(mines, 0, 0)))
+    IO.print(U32.show(adjacent(mines, 2, 2)))

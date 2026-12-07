@@ -1,11 +1,11 @@
 import Base
 
-# 8x8 example: x=column and y=row (0..7 after pixel bounds check).
+# 8×8の例。画素の範囲を確認した後、xを列、yを行として扱います。
 def index(x: U32, y: U32) -> U32:
   (y * 8 + x : U32)
 
-# Translate a mouse position to the index of an 8x8 grid of 32-pixel squares.
-# Invalid positions return None rather than selecting an unrelated square.
+# 1マス32画素の8×8盤面で、画素座標をマスの番号へ変換します。
+# 範囲外は別のマスを選ばず None を返します。
 
 def cell_if_valid(x: U32, y: U32, valid: Bool) -> Maybe<&2, U32>:
   match valid:
@@ -17,14 +17,14 @@ def cell_if_valid(x: U32, y: U32, valid: Bool) -> Maybe<&2, U32>:
 def pixel_to_cell(+x: U32, +y: U32) -> Maybe<&2, U32>:
   cell_if_valid(x, y, Bool.and(U32.is_lt(x, 256), U32.is_lt(y, 256)))
 
-def cell_or_zero(result: Maybe<&2, U32>) -> U32:
+def cell_text(result: Maybe<&2, U32>) -> String:
   match result:
     case Some{cell}:
-      cell
+      "Some " ++ U32.show(cell)
     case None{}:
-      0
+      "None"
 
-def main() -> U32:
-  a = cell_or_zero(pixel_to_cell(64, 32))
-  b = cell_or_zero(pixel_to_cell(256, 32))
-  (a + b : U32)
+def main() -> IO(Unit):
+  do IO<Unit>:
+    Unit <- IO.print(cell_text(pixel_to_cell(64, 32)))
+    IO.print(cell_text(pixel_to_cell(256, 32)))

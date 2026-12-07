@@ -16,8 +16,8 @@ EXPECTED = {
     "05_marking.bend": "0n",
     "06_parallel.bend": "256",
     "09_minesweeper_status.bend": "1",
-    "10_board_neighbors.bend": "2",
-    "14_local_inference.bend": "10",
+    "10_board_neighbors.bend": "1\n1",
+    "14_local_inference.bend": "AllSafe\nAllMines\nUnknown\nInconsistent",
     "15_string_parse.bend": "42",
     "16_map_set_api.bend": "3n",
     "17_list_pipeline.bend": "3n",
@@ -25,13 +25,13 @@ EXPECTED = {
     "20_process_run.bend": "0",
     "21_io_fork.bend": "7",
     "22_result_and_game.bend": "1",
-    "23_cell_hit_test.bend": "10",
+    "23_cell_hit_test.bend": "Some 10\nNone",
     "24_bool_proofs.bend": "1",
     "25_either_case.bend": "7",
     "28_chan_roundtrip.bend": "9",
     "30_array_clone.bend": "22",
     "31_image_quadrants.bend": "16711680",
-    "32_mouse_events.bend": "10",
+    "32_mouse_events.bend": "Some 10\nNone",
     "33_nat_induction.bend": "0",
     "34_mine_mask_law.bend": "1",
     "35_string_fields.bend": "2n",
@@ -417,7 +417,9 @@ def main():
     if errors:
         raise AssertionError("\n\n".join(errors))
     for file, result in EXPECTED.items():
-        value = run("bend", str(SAMPLES / file)).splitlines()[-1]
+        output = run("bend", str(SAMPLES / file))
+        # Compare every line of multi-result lessons, not an aggregate.
+        value = output if "\n" in result else output.splitlines()[-1]
         if value != result:
             raise AssertionError(f"{file} expected {result}; got {value}")
         print(f"PASS value {file} = {value}", flush=True)
