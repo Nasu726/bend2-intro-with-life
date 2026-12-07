@@ -1,7 +1,7 @@
 import Base
 
-# Send and receive ONE byte on localhost, then close every acquired handle.
-# It is intentionally not a complete message-framing protocol.
+# localhostで1バイトを送受信し、取得したハンドルを全て閉じる。
+# 完全なメッセージ境界処理の実装ではない。
 def received(listener: Listener, client: Socket,
              pair: Socket & Result<&1, &1, U32 & String, Maybe<&1, String>>)
              -> IO(Unit):
@@ -73,7 +73,7 @@ def run(bound: Listener & U32) -> IO(Unit):
       TCP.connect("127.0.0.1", port)
     connected(listener, result)
 
-# Retry several loopback ports rather than rely on one being free.
+# 一つの空きポートを前提にせず、複数の候補を試す。
 def choose(port: U32,
            outcome: Result<&1, &1, U32 & String, Listener>,
            next: IO(Listener & U32)) -> IO(Listener & U32):

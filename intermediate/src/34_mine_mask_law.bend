@@ -1,7 +1,7 @@
 import Base
 
-# First, test the rule on a board with one bit for each mine and flag.
-# The least significant bit is the top-left square on our 4x4 board.
+# まず地雷・旗をそれぞれ1ビットで表した盤面で規則を検査する。
+# 4×4盤面の左上のマスを最下位ビットに対応させる。
 type MiniBoard is Data:
   MiniBoard{mines: U32, flags: U32}
 
@@ -15,7 +15,7 @@ def flags_of(b: MiniBoard) -> U32:
     case MiniBoard{mines, flags}:
       flags
 
-# Change only the first flag bit. The mines field passes through unchanged.
+# 先頭の旗ビットだけを変更し、地雷の情報はそのまま渡す。
 def toggle_first(b: MiniBoard) -> MiniBoard:
   match b:
     case MiniBoard{mines, flags}:
@@ -29,7 +29,7 @@ law toggle_keeps_mines:
 def toggle_keeps_mines(mines, flags):
   {==}
 
-# Mine invariance alone would allow a no-op! Also demand a real flag change.
+# 地雷が不変なだけでは何もしない実装も通る。実際の旗の変化も要求する。
 law toggle_changes_flag:
   for mines: U32
   for flags: U32

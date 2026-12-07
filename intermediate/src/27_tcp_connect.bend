@@ -1,6 +1,6 @@
 import Base
 
-# Demonstrates connection success/failure, not a working echo server.
+# 接続の成功と失敗を調べる。エコーサーバーの実装ではない。
 def handle(r: Result<&1, &1, U32 & String, Socket>) -> IO(Unit):
   match r:
     case Done{socket}:

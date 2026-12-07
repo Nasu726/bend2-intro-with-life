@@ -1,7 +1,7 @@
 import Base
 
-# A one-slot channel: send, receive and close.
-# The channel handle is shared by these operations using +chan.
+# 容量1のチャネルを作り、送信・受信して閉じる。
+# +chanで同じチャネルハンドルを各操作に渡す。
 
 def received_value(result: Maybe<&1, U32>) -> U32:
   match result:

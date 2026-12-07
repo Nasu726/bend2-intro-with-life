@@ -1,6 +1,6 @@
 import Base
 
-# The first argument is the column x, then the row y (both 0..3).
-# Caller checks bounds; this is only a coordinate-to-index conversion.
+# 引数は列x、行yの順で、いずれも0〜3。
+# 座標の検査は呼び出し側が行う。ここでは添字へ変換するだけ。
 def index(x: U32, y: U32) -> U32:
   (y * 4 + x : U32)

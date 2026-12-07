@@ -1,6 +1,6 @@
 import Base
 
-# Independent branches form a balanced fork/join computation.
+# 独立した二つの枝で均等な分割・合流計算を行う。
 def count_leaves(+level: Nat) -> U32:
   match level:
     case 0n:

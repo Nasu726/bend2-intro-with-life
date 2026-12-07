@@ -1,6 +1,6 @@
 import Base
 
-# A UDP datagram has a boundary. All traffic stays on localhost.
+# UDPデータグラムには境界がある。通信先はlocalhostに限定する。
 def received(pair: Socket & Result<&1, &1, U32 & String, String & U32 & String>)
              -> IO(Unit):
   (socket, result) = pair

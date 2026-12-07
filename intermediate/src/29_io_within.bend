@@ -1,7 +1,7 @@
 import Base
 
-# A completed result is Some; an expired wait is None.
-# The delayed work may continue after the timeout.
+# 完了した結果はSome、時間切れはNone。
+# 時間切れの後も開始した処理が続く場合がある。
 def explain(result: Maybe<&1, U32>) -> IO(Unit):
   match result:
     case Some{value}:

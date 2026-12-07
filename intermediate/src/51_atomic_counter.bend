@@ -1,7 +1,7 @@
 import Base
 
-# Array.atomic.add returns the updated array AND the previous value.
-# This example is sequential: it does not test parallel contention.
+# Array.atomic.addは更新後の配列と更新前の値を返す。
+# 順次実行の例であり、並列競合を検査するものではない。
 def read_after(r: Array<U32> & U32) -> IO(Unit):
   (unused, after) = r
   IO.print(U32.show(after))

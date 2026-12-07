@@ -1,7 +1,7 @@
 import Base
 
-# A zero-millisecond poll on an empty channel does not mean end-of-stream.
-# Once a value is buffered, the next poll can return it immediately.
+# 空チャネルへの0ミリ秒の問い合わせはストリームの終了を意味しない。
+# 値がバッファにあれば次の問い合わせで直ちに受け取れる。
 def poll_number(p: Poll<&1, &1, Maybe<&1, U32>, Unit>) -> U32:
   match p:
     case Wait{rest}:
