@@ -56,14 +56,14 @@ def main():
                "[Mouse{0, 0, 0, True{}}, Mouse{0, 0, 0, True{}}]"), ["7", "9", "Close"])
         mouse = source("32_mouse_events.bend")
         verify("mouse_release", replace_once(mouse, "Mouse{64, 32, 0, True{}}",
-               "Mouse{64, 32, 0, False{}}"), ["0"])
+               "Mouse{64, 32, 0, False{}}"), ["None", "None"])
         print("PASS chapter 12: synthetic event branches and mouse release (no window)", flush=True)
 
         flag = source("09_minesweeper_status.bend")
         verify("flag_twice", replace_once(flag, "is_flag(flip_flag(Hidden{}))",
                "is_flag(flip_flag(flip_flag(Hidden{})))"), ["0"])
         neighbors = source("10_board_neighbors.bend")
-        main_anchor = "def main() -> U32:"
+        main_anchor = "def main() -> IO(Unit):"
         assert neighbors.count(main_anchor) == 1
         program = neighbors.split(main_anchor)[0] + listing("三つの位置の隣接地雷数を個別に表示する")
         coords = [(0, 1), (1, 1), (3, 3)]
@@ -79,8 +79,8 @@ def main():
                             "    Unit <- show_hit(0, 32)\n"
                             "    show_hit(255, 256)\n")
         verify("hit_extended", hit.split(main_anchor)[0] + body,
-               ["1", "1", "2", "64", "0", "0", "9", "0"])
-        print("PASS chapter 14: additional row boundary and outside 9/0", flush=True)
+               ["Some 0", "Some 0", "Some 1", "Some 63", "None", "None", "Some 8", "None"])
+        print("PASS chapter 14: additional row boundary and outside Some 8/None", flush=True)
 
 if __name__ == "__main__":
     main()

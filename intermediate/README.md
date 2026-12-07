@@ -25,137 +25,83 @@ ZIPを展開すると、教科書PDF、実習用コード、使い始めるた�
 
 ## コードを動かす
 
-[Bend 2の公式ガイド](https://github.com/bendlang/bend/blob/main/guide/GUIDE.md)に従ってBendをインストールし、ZIPを展開したフォルダーで実行してください。
+[Bend 2の公式ガイド](https://github.com/bendlang/bend/blob/main/guide/GUIDE.md)に従ってBendをインストールし、ZIPを展開したディレクトリで実行します。本書はBend 2.0.39を基準とします。
 
 ```sh
 bend examples/01_set.bend
 bend examples/02_map.bend
-bend examples/53_chan_poll.bend
-bend examples/04_flag_laws.bend --verdict
-bend examples/minesweeper/cli_replay.bend c0 f1 c1
-bend examples/minesweeper/gui.bend -o minesweeper
-./minesweeper
-bend examples/minesweeper/public_solver.bend
-bend examples/minesweeper/nxn_playthrough.bend
-bend examples/minesweeper/nxn_public_three_bridge.bend
-bend examples/minesweeper/nxn_public_three_step.bend
-bend examples/minesweeper/cli_save.bend save c0 f1
-bend examples/minesweeper/cli_save.bend load
+bend examples/03_list.bend
 ```
 
-三つの公開数字の一数字推論は `nxn_public_three_step.bend` で確認できます。出力は `Safe: 1 3 4`、`Mines: 5`、`Mines: 7` の三行です。既知安全集合を手で次の呼び出しへ渡す実習です。別途、公開数字をリストで受け取るBend自身の単独数字固定点反復と、二数字の差集合推論を追加しました。いずれも一般N×Nの完全連立推論器ではありません。証明書生成・独立検査のPython参照CLIはリポジトリにのみ置き、ZIPへは収録しません。
+第1〜17章を順に読むとゲーム完成まで進めます。第18〜22章は独立した発展実習です。証明の検査（`bend examples/04_flag_laws.bend --verdict`）にはLean 4が必要です。演習は元のファイルをコピーしてから変更してください。
 
-現在のCIでは主に**Bend 2.0.39**で型検査・実行照合しています。`--verdict`による証明の確認にはLean 4も必要です。GUIの例はデスクトップ環境で動かしてください。LinuxでのネイティブGUIビルドには `libx11-dev` が必要です。
+## 第17章：完成版の10×10 GUIで遊ぶ
 
-第17章では、同梱の `examples/minesweeper/cli_replay.bend` と関連6モジュールで4×4ゲームの操作を再生できます。`c0` は番号0のクリック、`f1` は番号1の旗、`r` はリセットです。これは**引数を一括指定する実習**であり、まだ対話式CLIではありません。固定の地雷配置で初手安全・勝敗・0連鎖を学びます。
-
-現在は**執筆途中のプレビュー版**です。マインスイーパーGUIの実装、Bend型検査、ネイティブコンパイル、座標・状態・未知のマウスボタンの13件の純粋テストは用意しました。10×10 GUIのLinux X11仮想デスクトップでの操作・保存・再起動後の復元は有限検証済みです。物理GPUや他OS、スクリーンリーダーへの読み上げ、保存の電源断耐性・同一UID競合は未検証または未保証です。GUIの保存・読込成否は色と四角の個数で有限検証済みです。固定4×4 CLIの操作履歴保存・復元も動作検証済みです。通常版を完成対象とし、推測不要な盤面の生成は必須機能に含めません。限定生成器と検証結果はリポジトリの参考研究として残します。演習の参考実装や追加の技術資料は、必要に応じて[リポジトリ内の参考コード](solutions/)から参照できます。
-
-## 第17章：10×10の初手生成GUI（学習用）
-
-同梱の`examples/minesweeper/nxn_gui_app.bend`は、初手が選ばれるまで地雷を作らない10×10ゲームを、公開状態だけから描画するGUI入口です。関連する`nxn_lazy_game.bend`、`nxn_gui_adapter.bend`、`nxn_gui_events.bend`、`nxn_gui_render.bend`もZIPに同梱しています。
-
-```sh
-bend examples/minesweeper/nxn_gui_render.bend
-# 8689825（初手前の左上マスの色）
-bend examples/minesweeper/nxn_gui_app.bend --check-only
-# 実機デスクトップ環境でのみ起動を試す:
-bend examples/minesweeper/nxn_gui_app.bend -o minesweeper10
-./minesweeper10
-```
-
-Bend headless実行でImage描画31条件と可視状態・旗表示6条件が成功し、`App.run`の型検査も成功しました。**Linux X11仮想デスクトップではネイティブウィンドウ・マウス操作・スクリーンショットを検査済み**です。物理GPUや他OSでの動作は未検証です。10×10盤面は左上320×320画素に収まり、512×512画素の残りは余白です。固定4×4 GUIは別の教材であり、一般N×Nの推測不要な盤面生成は未完成です。保存・復元は下記の別入口で学びます。
-
-
-## 第17章：保存対応10×10 GUI
-
-読者ZIPには、公開操作の履歴を保持する `nxn_gui_history.bend`、Fileで保存・読込を行う `nxn_gui_store.bend`、S/Lキーを接続する `nxn_gui_app_store.bend` も同梱しています。元の `nxn_gui_app.bend` は保存なしの基本版として残します。
-
-```sh
-bend examples/minesweeper/nxn_gui_app_store.bend --check-only
-bend examples/minesweeper/nxn_gui_app_store.bend -o minesweeper10save
-./minesweeper10save
-```
-
-左クリックで公開、右クリックで旗、Rでリセット、Sで保存、Lで復元、Escで終了します。保存ファイルは実行時のカレントディレクトリに作られる `minesweeper_nxn_save.txt` です。例えば左上を開いて右下に旗を立てると `BEND2-GUI-1|20261029|0|199|END` となります。地雷の真値は保存しません。初手前に有効な右クリックをしていた場合はその状態を変えない入力も記録されます。
-
-Bend 2.0.39のFile入出力とX11仮想デスクトップで、S→R→L、破損ファイルの拒否、初回のL、書き込み不能時のS、再起動後のLを検査済みです。保存できない場合もゲームを継続します。**通知付きGUIのSキーはLinux限定の一時ファイルからの原子的な名前置換へ接続済みで、現行PDF・ZIPへの反映と配布版のX11有限検収を完了しています**。ただし旧`nxn_gui_app_store.bend`は比較用の直接上書き版です。512操作、4096文字の上限があります。これは物理GPU・他OS・任意の盤面の保証ではありません。
-
-### 10×10 GUI：保存・読込の成否を表示する版
-
-前節の `nxn_gui_app_store.bend` に加えて、`nxn_gui_status_app.bend`、`nxn_gui_feedback_store.bend`、Linux限定の `nxn_gui_atomic_store.bend` を現行の読者ZIPに収録しています。Linux X11仮想デスクトップでS/L成功・失敗の表示とゲーム継続を確認した教材です。
+Linuxのデスクトップ環境で、必要な開発用ライブラリ（libx11-devなど）を用意し、次を実行します。
 
 ```sh
 bend examples/minesweeper/nxn_gui_status_app.bend -o minesweeper10status
 ./minesweeper10status
 ```
 
-引数なしなら教材と同じシード20261029で始まります。別の盤面は `./minesweeper10status 42` のようにシードを指定して遊べます。十進U32を一つだけ指定し、不正な入力は終了コード2で拒否します。Rは同じシードでの再開です。512操作を超えた履歴は保存できず、盤面に作用しない有効入力も履歴に含みます。
+| 操作 | 内容 |
+| --- | --- |
+| 左クリック | マスを公開 |
+| 右クリック | 旗を付け外し |
+| R | 同じシードで再開 |
+| S / L | 保存 / 復元 |
+| Esc | 終了 |
 
-盤面右側の32×32画素の四角は、S成功が緑1個、L成功が青2個、S失敗が赤3個、L失敗が橙4個です。左上→右上→左下→右下の順に個数が増え、色を区別できない場合にも形で成否を読み取れます。Linux X11仮想デスクトップで色と個数を有限検証しましたが、スクリーンリーダーによる読み上げ、電源断後の永続性、同一UIDの競合、物理GPU・他OSでの動作保証はありません。保存先の名前置換はLinux同一ファイルシステムに限定されます。保存先に同名ディレクトリがある場合のSと、保存ファイルが存在しないときのLも試してみましょう。
+初手を選ぶまで地雷を配置しません。10×10盤面は左上320×320画素、ウィンドウ全体は512×512画素です。別の盤面は `./minesweeper10status 42` のように十進U32のシードを指定します。引数なしでは20261029を使用します。
 
-## 10×10のBend実習とリポジトリ内の追加検証
+保存先は起動ディレクトリの `minesweeper_nxn_save.txt` です。左上を開いて右下に旗を置く例では `BEND2-GUI-1|20261029|0|199|END` を保存します。512操作、4096文字の上限があり、状態を変えない有効入力も履歴に含みます。右側の32画素四方の通知は保存成功が緑1個、復元成功が青2個、保存失敗が赤3個、復元失敗が橙4個です。
 
-PDFと読者ZIPには4×4・地雷2個の限定版に加え、**固定10×10の二手勝利**と**三公開数字・六未知マスの連立推論**を収録しました。両方ともBendで実行でき、必要な相対importモジュールもZIPに同梱しています。一般N×Nのゲーム・推論器が完成したという意味ではありません。リポジトリにはさらにN=2〜100の座標・地雷格納・初手安全・0連鎖・勝敗を扱うBendの部品と、Python参照モデル・独立検査があります。
+保存先の原子的な名前置換はLinux限定です（`nxn_gui_atomic_store.bend`）。電源断耐性・同時保存・他OS・物理GPU・スクリーンリーダーへの通知は保証しません。検証の詳細は本文の付録Aを参照してください。
 
-まずZIP展開後のフォルダーで `bend examples/minesweeper/nxn_playthrough.bend` を実行し、結果110を確かめてみましょう。続いて `bend examples/minesweeper/nxn_public_three_bridge.bend` を実行すると、候補数2、安全マス3・4・5番、地雷1番を別々に表示します。公開情報からの六マス局所推論に、盤面全体の地雷数を無条件に適用してはいけません。
+### 仕組みを学ぶための比較実習
 
-リポジトリ内のPython参考検査は、ルートで次を実行してみましょう。
-
-```sh
-python3 intermediate/solutions/nxn_public_replay_bridge.py
-python3 intermediate/scripts/verify_nxn_frontier_certificate.py
-```
-
-```text
-highest: Replay(status='won', clicks=(0, 99), opened_count=90)
-certificate: True
-lowest: Replay(status='limit', clicks=(0, 60, 61, 62, 63, 64, 65, 66), opened_count=57)
-Audit(status='valid', checked_clicks=2, opened_count=90, reason='')
-Audit(status='limit', checked_clicks=1, opened_count=50, reason='frontier budget')
-```
-
-Bendの例は地雷を50〜59番に固定し、0番→99番の二手を**指定して再生**するゲームです。自動で安全な二手目を推論するわけではありません。一方、Pythonの参照実装はゲームの真の地雷配置を推論器へ渡さず、公開数字から確定安全な手を選びます。最大番号99を選ぶと勝利しますが、最小番号から選ぶと探索上限18に達して `limit` になります。これは矛盾でも敗北でもありません。
-
-最後の二行は、ゲームと推論器のPython参照実装を再利用しない**別方式の有限監査**です。境界10マスの全1024割当と、残る40マスの地雷数を調べます。初手が地雷ではない固定配置が前提で、`limit` は検証不能であり勝利の保証ではありません。
-
-Bendによる一般N×N連立推論・推測不要な盤面生成、全称証明は未完成です。10×10 GUIはLinux X11仮想デスクトップの有限操作のみ検証済みで、他OS・物理GPU・スクリーンリーダーは未検証です。参照Pythonコードや演習解答はリポジトリに置き、読者ZIPには入れません。
-
-[**完成までの執筆・実装予定**](COMPLETION_PLAN.md) に工程・ゲート・暫定スケジュールをまとめました。
-
-## 公開数字をリストで渡すBend固定点と二数字の差集合（読者ZIPに収録）
-
-第18章の`nxn_public_three_step.bend`は、既知安全集合を**手で渡す**三数字の例です。これとは別に、`nxn_public_three_fixpoint.bend`は**三公開数字に限定**して自動反復し、`nxn_public_many_fixpoint.bend`は公開数字を`List<&2,Clue>`で**任意個数**受け取ります。さらに`nxn_public_pair_gap.bend`では、単独数字の反復では進めない局面を二数字の差集合で解きます。3本とも**読者ZIPに収録**し、必要な相対importも同梱しました。
+4×4のCLI実習は指定した操作列を順に再生します。対話式CLIではありません。
 
 ```sh
-bend examples/minesweeper/nxn_public_three_fixpoint.bend --check-only
-bend examples/minesweeper/nxn_public_three_fixpoint.bend
-# Closure / Mine count: 2 / Safe count: 6
-bend examples/minesweeper/nxn_public_many_fixpoint.bend
-# Closure / Mine count: 0 / Safe count: 6
-bend examples/minesweeper/nxn_public_pair_gap.bend
-# Closure / Mine count: 0 / Safe count: 2 / New safe: 6 7 8
+bend examples/minesweeper/cli_replay.bend c0 f1 c1
+bend examples/minesweeper/cli_save.bend save c0 f1
+bend examples/minesweeper/cli_save.bend load
 ```
 
-三数字版は `Closure`、`Mine count: 2`、`Safe count: 6` を表示します。安全集合には公開済み0・2・6番と確定した1・3・4番が含まれます。可変個数版は地雷0個、安全6個（公開済み1・2・4・5番と追加安全7・8番）です。差集合版は単独規則の確定安全2個に加え、新たに安全な6・7・8番を表示します。
+`c0`は番号0の公開、`f1`は番号1の旗操作、`r`はリセットです。GUIの比較用入口は `gui.bend`（4×4）、`nxn_gui_app.bend`（保存なし）、`nxn_gui_app_store.bend`（直接上書き）です。通常の実習で別々に起動する必要はありません。
 
-三数字版のPython参照モデルとの11件照合、可変個数版の19条件照合、差集合の48条件照合はCIで検証済みです。3×3の全8,631公開状態について単独規則の健全性を確認したのは**Python参照モデル**であり、Bendの全状態を実行したわけではありません。初期確定情報は別途正しいことが確認されたものだけを使い、旗は証拠にしません。反復は燃料不足を`Limit`として区別します。差集合のBend実習では未知近傍を手で指定しており、一般N×Nの自動連立推論・推測不要な盤面生成は未完成です。
+## 第18章：公開情報から確実な手を求める
 
-## 第7・8章の実行確認（File・時刻）
+次の例は読者ZIPに収録しています。各出力行は推論の結果を個別に表します。
 
-第7章のバイナリ例は、文字列ではなく4バイトを保存して読み戻します。第8章の時計例は、待機前後の時刻から経過ミリ秒を求めます。どちらもZIP展開後の作業フォルダーで試せます。
+| 実習ファイル（examples/minesweeper/ 内） | 観察する内容 |
+| --- | --- |
+| nxn_playthrough.bend（第17章） | 固定盤面を指定した二手で勝利する。110は検査用の値 |
+| public_solver.bend | Safe: 1 4 5 |
+| public_two_corners.bend | Safe: 1 4 5 10 11 14 |
+| nxn_public_three_step.bend | Safe: 1 3 4 / Mines: 5 / Mines: 7 |
+| nxn_public_three_fixpoint.bend | 三公開数字に限定した固定点反復 |
+| nxn_public_many_fixpoint.bend | 可変個数の公開数字を使う固定点反復 |
+| nxn_public_pair_gap.bend | 差集合規則による追加安全6・7・8番 |
+| nxn_public_three_bridge.bend | Models: 2 / Safe: 3 4 5 / Mines: 1 |
+
+たとえば `bend examples/minesweeper/nxn_public_three_fixpoint.bend` は `Closure`、`Mine count: 2`、`Safe count: 6` の三行を表示します。安全集合には公開済みのマスも含まれます。旗は証拠ではありません。初期の確定情報は別途正しいと確認したものを使います。
+
+一般の連立推論器・推測不要な盤面の生成機能は未完成であり、通常版GUIには接続していません。Python参照実装・証明書の独立検査・演習の参考解答は[リポジトリ内の参考コード](solutions/)にあります。
+
+## ほかの実習
 
 ```sh
 bend examples/45_binary_file.bend
 python3 -c "from pathlib import Path; print(Path('sample_bytes.bin').read_bytes().hex(' '))"
-bend examples/46_elapsed_clock.bend
 bend examples/54_binary_chunks.bend
+bend examples/46_elapsed_clock.bend
 bend examples/55_clock_intervals.bend
 ```
 
-最初の出力は`4`、次は`00 0a 0d ff`、時計の例は経過時間を表す整数です。`54_binary_chunks.bend`は先に作った4バイトのファイルを2バイトずつ4回読み、`2`・`2`・`0`・`0`を表示します。`55_clock_intervals.bend`は0/20/100msの待機前後の時計値を6行表示します。時計の値は環境によって変わり、常に`20`になるとは限りません。ファイルの個数だけでは内容の正しさを保証できないため、4バイトの値と順序を別に確かめます。書き込み先に同名のディレクトリがある場合など、`File.open`が失敗するときは読み込みへ進まず終了します。
+4バイトは `00 0a 0d ff`、分割読み取りの個数は2・2・0・0です。時計の値は環境によって変わり、毎回20になるとは限りません。
 
-現行プレビューの読者ZIPには、通常サンプル56本（import用補助モジュール1本を含む）とゲーム実習43本（10×10、可変個数固定点、二数字差集合、保存対応GUIと成否通知版の相対import依存を含む）、PDF・README・LICENSEを収録しています。合計102エントリで、PDF全ページの描画・ZIP内PDFのバイト一致・解答非収録を検証対象としています。演習解答、内部の証明・テスト、編集用資料は同梱しません。
+通常サンプル56本（import用補助モジュール1本を含む）、ゲーム実習43本、PDF・README・LICENSEの合計102エントリを配布対象としています。解答・内部テスト・編集資料は配布しません。詳細は各章と[完成計画](COMPLETION_PLAN.md)を参照してください。
 
 ## 制作の進捗と方針
 

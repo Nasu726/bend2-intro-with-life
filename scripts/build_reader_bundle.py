@@ -199,18 +199,18 @@ c番号=左クリック、f番号=旗、r=リセット。対話式CLIではあ�
 | 7 | `bend examples/45_binary_file.bend` | 4バイトのファイルを作る |
 | 7 | `bend examples/54_binary_chunks.bend` | 先のファイルを読み、2・2・0・0を表示 |
 | 8 | `bend examples/55_clock_intervals.bend` | 6行の自然数。値は実行ごとに変わる |
-| 21 | `bend examples/56_atomic_two_cells.bend` | 5・5・8・12。逐次実行の検査 |
-| 22 | `bend examples/42_module_board.bend` | 11。相対importの例 |
 | 17 | `bend examples/minesweeper/nxn_playthrough.bend` | 110。指定した二手で勝利 |
 | 18 | `bend examples/minesweeper/public_solver.bend` | Safe: 1 4 5 |
 | 18 | `bend examples/minesweeper/public_two_corners.bend` | Safe: 1 4 5 10 11 14 |
 | 18 | `bend examples/minesweeper/nxn_public_three_step.bend` | Safe: 1 3 4 / Mines: 5 / Mines: 7 |
 | 18 | `bend examples/minesweeper/nxn_public_three_fixpoint.bend` | Closure / Mine count: 2 / Safe count: 6 |
 | 18 | `bend examples/minesweeper/nxn_public_many_fixpoint.bend` | Closure / Mine count: 0 / Safe count: 6 |
-| 18 | `bend examples/minesweeper/nxn_public_pair_gap.bend` | Safe count: 2 / New safe: 6 7 8 |
+| 18 | `bend examples/minesweeper/nxn_public_pair_gap.bend` | Closure / Mine count: 0 / Safe count: 2 / New safe: 6 7 8 |
 | 18 | `bend examples/minesweeper/nxn_public_three_bridge.bend` | Models: 2 / Safe: 3 4 5 / Mines: 1 |
+| 21 | `bend examples/56_atomic_two_cells.bend` | 5・5・8・12。逐次実行の検査 |
+| 22 | `bend examples/42_module_board.bend` | 11。相対importの例 |
 
-推論器の出力は教材用の符号です。公開数字だけを入力し、盤面生成や完全ソルバーは扱いません。
+推論器は確定した集合や候補数を個別に表示します。公開数字だけを入力し、盤面生成や完全ソルバーは扱いません。
 推測不要な盤面を生成する機能は本書の完成対象ではありません。
 
 ### 第17章の比較用GUI
