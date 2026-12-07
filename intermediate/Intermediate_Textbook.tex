@@ -306,10 +306,7 @@ bend examples/37_u32_dimension.bend
 
 \code{String.trim(" 42 ")}は前後の空白を除いた\code{"42"}を作ります。続く\code{U32.read}は変換を試み、成功なら\code{Some{42}}、失敗なら\code{None{}}を返します。\code{main}の返り値は\code{42}です。
 
-\begin{lstlisting}[caption={失敗する可能性のある数値変換}]
-cleaned = String.trim(" 42 ")
-parsed = U32.read(cleaned)
-\end{lstlisting}
+掲載コードの12〜13行目では、空白を除去した文字列を\code{U32.read}へ渡し、その結果を\code{parsed_number}へ渡しています。4〜9行目で変換の成否を場合分けします。
 
 \code{U32.read("abc")}は数値に変換できないので\code{None{}}を返します。このサンプルは失敗を0に変換するため、入力が数値の0だった場合と区別できません。第5章で\code{Maybe}の使い方を学びます。
 
@@ -455,11 +452,7 @@ Bend 2には文字列キーの\code{Set}があります。例えば座標を\cod
 
 この例は\code{Set.new}で空集合を作り、\code{Set.add}で\code{"2,3"}を追加してから\code{Set.has}で調べます。所属判定が真なので、結果は\code{1}です。
 
-\begin{lstlisting}[caption={所属判定は集合とBoolを返す}]
-s0 = Set.new()
-s1 = Set.add(s0, "2,3")
-result = Set.has(s1, "2,3")
-\end{lstlisting}
+掲載コードの13〜15行目で集合を作成・更新し、\code{Set.has}の返り値を\code{membership}に渡します。4〜10行目の補助関数で組を分解し、真偽値を数値に変換します。
 
 第1章で確認したとおり、\code{Set.has}は\code{Set() \& Bool}を返します。「調べた後の集合」と「含まれるか」を受け取り、次の操作へ進めます。なぜ単純に\code{Bool}だけではないのか、返り値の型をもう一度確認しましょう。
 
@@ -498,11 +491,7 @@ bend examples/50_set_from_list.bend
 
 この例は\code{Map.new}で辞書を作り、\code{Map.set}で\code{"wins"}に7を保存し、\code{Map.get}で取り出します。結果は\code{7}です。ここでも\code{Map.get}は辞書と値の組を返します。
 
-\begin{lstlisting}[caption={Map.getには既定値を渡す}]
-m0 = Map.new(&2, U32)
-m1 = Map.set(&2, U32, m0, "wins", 7)
-result = Map.get(U32, 0, m1, "wins")
-\end{lstlisting}
+掲載コードの9〜11行目で辞書を作成・更新し、\code{Map.get(U32, 0, m1, "wins")}の返り値を\code{take_value}に渡します。4〜6行目で辞書と値の組を分解します。
 
 \code{Map.get}へ渡した0は\term{既定値（default value）}です。キーがないときは0を取り出せます。しかし、それだけでは「保存されていた0」と「キーがなかったので返した0」を区別できません。この違いを次の例で確かめます。
 
@@ -928,12 +917,7 @@ bend examples/46_elapsed_clock.bend
 
 \code{IO.now()}の返り値は\code{IO(Nat)}、\code{IO.sleep(20)}は\code{IO(Unit)}です。どちらも外部環境に関わるので\code{do IO<Unit>}の中で呼び、数値を取り出した後は純粋な関数で差を計算します。
 
-\begin{lstlisting}[caption={時刻の取得はIO、差の計算は純粋関数}]
-start: Nat <- IO.now()
-Unit <- IO.sleep(20)
-finish: Nat <- IO.now()
-IO.print(Nat.show(Nat.sub(finish, start)))
-\end{lstlisting}
+掲載コードの9〜12行目は時刻の取得・待機・表示を順に実行します。経過時間の計算は4〜5行目の純粋関数\code{elapsed}に任せています。
 
 現行のネイティブ・JavaScript実装では\code{IO.now}はミリ秒単位で経過時間を測るための時計値を返します。\textbf{年月日や日本時間の時刻ではありません}。\code{Nat.sub(130n, 100n)}の結果は常に\code{30n}ですが、時計から取得する値は実行ごとに異なります。
 
@@ -2653,11 +2637,7 @@ bend examples/28_chan_roundtrip.bend
 bend examples/29_io_within.bend
 \end{lstlisting}
 
-\begin{lstlisting}[caption={結果を受け取ってから二つの状態を区別する}]
-result: Maybe<&1, U32> <-
-  IO.within(U32, 1000, IO.pure(U32, 7))
-explain(result)
-\end{lstlisting}
+掲載コードの14〜15行目で\code{IO.within}の結果を取得し、5〜10行目の\code{explain}に渡します。
 
 ここで\code{IO.within}の返り値は\code{IO(Maybe<&1,U32>)}です。外部の処理を待つ\code{IO}の中に、\textbf{間に合ったかどうか}を表す\code{Maybe}が入っています。待機を終えた後で\code{Some{value}}なら値を使い、\code{None{}}なら値が届かなかった場合へ進みます。
 
@@ -2781,10 +2761,7 @@ bend examples/47_tcp_loopback.bend
 
 期待する表示は、文字\code{B}の一行です。コードは\code{127.0.0.1}で待ち受ける\code{Listener}を作り、そのポートへ\code{TCP.connect}で接続します。\code{TCP.accept}で受け取った\code{Socket}と、接続側の\code{Socket}は別々のハンドルです。
 
-\begin{lstlisting}[caption={送信側と受信側は異なるSocketを使う}]
-TCP.send(client, "B")
-TCP.recv(server, 1)
-\end{lstlisting}
+掲載コードの48行目で接続側の\code{TCP.send(client, "B")}を呼び、31行目で受信側の\code{TCP.recv(server, 1)}を呼びます。関数の掲載順と実際の呼び出し順は異なります。
 
 送りたいデータをまず\textbf{一文字、一バイト}に限定したのは、TCPの受信単位とアプリのメッセージ境界を混同しないためです。\code{TCP.recv(server, 1)}は最大1バイトだけを受け取り、返り値はソケットと\code{Result}の組です。\code{Done{Some{message}}}ならデータを取得でき、相手の送信が終わった後のEOFは\code{Done{None{}}}、通信エラーは\code{Fail}です。文字列を受け取っても、複数バイトの完全な文章だとは限りません。
 
@@ -2807,10 +2784,7 @@ bend examples/48_udp_loopback.bend
 
 表示は\code{BEND-UDP}です。受信側の\code{UDP.bind}で得た\code{Socket}へ、\code{UDP.send_to}で自分自身宛てにデータグラムを送信します。
 
-\begin{lstlisting}[caption={UDPは送信先を指定し、受信元も受け取る}]
-UDP.send_to(socket, "127.0.0.1", port, "BEND-UDP")
-UDP.recv_from(socket, 64)
-\end{lstlisting}
+掲載コードの35行目の\code{UDP.send_to}で送信先を指定し、24行目の\code{UDP.recv_from(socket, 64)}で受信します。8行目では受信元のアドレス・ポート・文字列を取り出します。
 
 \code{UDP.recv_from}が成功すると、受信した文字列だけでなく、送信元のアドレスとポートを組で受け取ります。この例では文字列を表示するだけですが、誰から届いたのか確認する処理も追加できます。UDPは一回の受信で一つのデータグラムを扱うのに対し、TCPは受信するたびに任意の長さの断片を得る違いがあります。
 
@@ -2868,11 +2842,7 @@ bend examples/44_message_boundary.bend
 
 \section{計算を独立した二つの枝へ分ける}
 \sample{06_parallel.bend}{均等な二分木での並列呼び出し}
-このサンプルの中心は次の一行です。
-
-\begin{lstlisting}[caption={独立した二つの再帰呼び出し}]
-x y = count_leaves(k) count_leaves(k)
-\end{lstlisting}
+掲載コードの9行目では、二つの独立した再帰呼び出しを一行に並べています。\code{x y = ... ...}は、二つの結果をそれぞれの変数へ束縛する並列呼び出しです。
 
 \code{count_leaves(0n)}は1を返し、深さを一つ増やすと左右の結果を足します。したがって深さ\(n\)の葉の数を\(f(n)\)と書けば、
 \[
@@ -2976,11 +2946,7 @@ bend examples/51_atomic_counter.bend
 
 \code{before}は\code{Array.atomic.add}が返した\textbf{加算前の値5}、\code{after}は続く\code{Array.get}で読んだ\textbf{加算後の値8}です。\code{Array.get}自身も配列と要素を組で返すため、配列を次の操作に引き継ぐ必要があります。
 
-\begin{lstlisting}[caption={組を受け取る場所を関数の引数に分ける}]
-def read_after(r: Array<U32> & U32) -> IO(Unit):
-  (unused, after) = r
-  IO.print(U32.show(after))
-\end{lstlisting}
+掲載コードの5〜7行目の\code{read_after}は組を引数として受け取り、配列と値に分解します。
 
 Bendでは、計算した式をその場で直接組のパターンに分解できるとは限りません。そこで\code{Array.get(U32, array, 0)}が返す組を\code{read_after}の\textbf{引数}へ渡し、その関数の中で分解します。\code{show_values}側では先に更新前の値を表示し、次に\code{read_after(Array.get(...))}を呼ぶため、表示の順序も明確です。
 
@@ -3009,15 +2975,9 @@ bend examples/56_atomic_two_cells.bend
 12
 \end{lstlisting}
 
-先頭の5は0番の更新前、次の5は1番の更新前の値です。後ろの8と12は、それぞれ\code{Array.get}で読み直した0番と1番の最終値です。検証済みのBendコードでは、二回目の加算を次のように呼び出します。
+先頭の5は0番の更新前、次の5は1番の更新前の値です。後ろの8と12は、それぞれ\code{Array.get}で読み直した0番と1番の最終値です。二回目の加算は、掲載コードの21〜25行目の補助関数で行います。
 
-\begin{lstlisting}[caption={更新した配列を次の操作へ渡す}]
-def show_first_old(r: Array<U32> & U32) -> IO(Unit):
-  (array, before) = r
-  do IO<Unit>:
-    Unit <- IO.print(U32.show(before))
-    show_second_old(Array.atomic.add(array, 1, 7))
-\end{lstlisting}
+25行目の\code{Array.atomic.add(array, 1, 7)}には一回目の加算で返った配列を渡しています。
 
 \code{show_second_old}は二回目の旧値を表示し、\code{Array.get}で0番を読み、返された配列でさらに1番を読みます。このように\textbf{更新後の配列ハンドルを順に受け渡す}と、同じ配列を二重に使わずに結果を確かめられます。
 

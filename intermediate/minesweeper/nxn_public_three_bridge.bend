@@ -70,13 +70,13 @@ def include_text(yes: Bool, cell: U32, rest: String) -> String:
     case False{}:
       rest
 
-def mask_text(+bits: U32, cells: List<&2, U32>) -> String:
+def mask_text(cells: List<&2, U32>, +bits: U32) -> String:
   match cells:
     case Nil{}:
       ""
     case cell <> rest:
       include_text(U32.is_eq(U32.mod(bits, 2), 1), cell,
-                   mask_text(U32.div(bits, 2), rest))
+                   mask_text(rest, U32.div(bits, 2)))
 
 def show(result: Three.Decision, +universe: List<&2, U32>) -> IO(Unit):
   match result:
@@ -85,8 +85,8 @@ def show(result: Three.Decision, +universe: List<&2, U32>) -> IO(Unit):
     case Three.Forced{safe, mines, models}:
       do IO<Unit>:
         Unit <- IO.print("Models: " ++ U32.show(models))
-        Unit <- IO.print("Safe:" ++ mask_text(safe, universe))
-        IO.print("Mines:" ++ mask_text(mines, universe))
+        Unit <- IO.print("Safe:" ++ mask_text(universe, safe))
+        IO.print("Mines:" ++ mask_text(universe, mines))
 
 def main() -> IO(Unit):
   +universe = ([1, 3, 4, 5, 6, 8] : List<&2, U32>)
