@@ -152,15 +152,15 @@ bend examples/03_list.bend
 ## 2. 実習に必要な環境
 
 - 通常のBend実習：Bendが必要です。
-- 証明（15〜18章）：Lean 4を導入し、bend examples/04_flag_laws.bend --verdict を実行します。33_nat_induction.bendも同様です。
-- GUI（11・12・21章）：デスクトップ環境と、Linuxのネイティブビルドではlibx11-devなどが必要です。
-- JavaScript生成（19・20章）：生成コードの実行にはNode.jsが必要です。
-- Pythonによる独立検査（22章）：リポジトリ限定の発展実習です。ZIPだけでは実行できません。
+- 証明（13〜16章）：Lean 4を導入し、bend examples/04_flag_laws.bend --verdict を実行します。33_nat_induction.bendも同様です。
+- GUI（9・10・17章）：デスクトップ環境と、Linuxのネイティブビルドではlibx11-devなどが必要です。
+- JavaScript生成（21・22章）：生成コードの実行にはNode.jsが必要です。
+- Pythonによる独立検査（18章）：リポジトリ限定の発展実習です。ZIPだけでは実行できません。
 
 型検査、実行結果の確認、形式的証明は別の検査です。
 GPU・音声などの環境依存例の範囲は本文を参照してください。
 
-## 3. 通常版マインスイーパーで遊ぶ（21章）
+## 3. 通常版マインスイーパーで遊ぶ（17章）
 
 Linuxデスクトップ環境で次のGUIを起動します。
 
@@ -199,21 +199,21 @@ c番号=左クリック、f番号=旗、r=リセット。対話式CLIではあ�
 | 7 | `bend examples/45_binary_file.bend` | 4バイトのファイルを作る |
 | 7 | `bend examples/54_binary_chunks.bend` | 先のファイルを読み、2・2・0・0を表示 |
 | 8 | `bend examples/55_clock_intervals.bend` | 6行の自然数。値は実行ごとに変わる |
-| 19 | `bend examples/56_atomic_two_cells.bend` | 5・5・8・12。逐次実行の検査 |
-| 20 | `bend examples/42_module_board.bend` | 11。相対importの例 |
-| 21 | `bend examples/minesweeper/nxn_playthrough.bend` | 110。指定した二手で勝利 |
-| 22 | `bend examples/minesweeper/public_solver.bend` | 4×4の公開情報推論 |
-| 22 | `bend examples/minesweeper/public_two_corners.bend` | 19506。安全マスのビット集合 |
-| 22 | `bend examples/minesweeper/nxn_public_three_step.bend` | 5。既知情報を手で渡す |
-| 22 | `bend examples/minesweeper/nxn_public_three_fixpoint.bend` | 206。三数字の固定点 |
-| 22 | `bend examples/minesweeper/nxn_public_many_fixpoint.bend` | 6。可変個数の固定点 |
-| 22 | `bend examples/minesweeper/nxn_public_pair_gap.bend` | 203。部分集合規則 |
-| 22 | `bend examples/minesweeper/nxn_public_three_bridge.bend` | 341。候補数2、安全ビット14、地雷ビット1 |
+| 21 | `bend examples/56_atomic_two_cells.bend` | 5・5・8・12。逐次実行の検査 |
+| 22 | `bend examples/42_module_board.bend` | 11。相対importの例 |
+| 17 | `bend examples/minesweeper/nxn_playthrough.bend` | 110。指定した二手で勝利 |
+| 18 | `bend examples/minesweeper/public_solver.bend` | 4×4の公開情報推論 |
+| 18 | `bend examples/minesweeper/public_two_corners.bend` | 19506。安全マスのビット集合 |
+| 18 | `bend examples/minesweeper/nxn_public_three_step.bend` | 5。既知情報を手で渡す |
+| 18 | `bend examples/minesweeper/nxn_public_three_fixpoint.bend` | 206。三数字の固定点 |
+| 18 | `bend examples/minesweeper/nxn_public_many_fixpoint.bend` | 6。可変個数の固定点 |
+| 18 | `bend examples/minesweeper/nxn_public_pair_gap.bend` | 203。部分集合規則 |
+| 18 | `bend examples/minesweeper/nxn_public_three_bridge.bend` | 341。候補数2、安全ビット14、地雷ビット1 |
 
 推論器の出力は教材用の符号です。公開数字だけを入力し、盤面生成や完全ソルバーは扱いません。
 推測不要な盤面を生成する機能は本書の完成対象ではありません。
 
-### 第21章の比較用GUI
+### 第17章の比較用GUI
 
 実際に遊ぶ入口は上のnxn_gui_status_app.bendです。以下は段階ごとの仕組みを学ぶための比較例です。
 
@@ -222,7 +222,7 @@ c番号=左クリック、f番号=旗、r=リセット。対話式CLIではあ�
 - nxn_gui_app_store.bend：S/L付きの直接上書き版。失敗の画面通知と原子的な名前置換はありません。
 
 これらも同じexamples/minesweeper/にあり、必要な相対importを同梱しています。
-個別の型検査・起動方法は第21章を参照してください。
+個別の型検査・起動方法は第17章を参照してください。
 
 ## 5. 参考コード
 
