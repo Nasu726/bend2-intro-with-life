@@ -2050,7 +2050,14 @@ Process.run("/usr/bin/mv",
 ここでの原子的な保存は名前置換に関するもので、電源断後の永続性（fsync）、close失敗の検出、同一UIDでの同時保存まで保証するものではありません。保存先は起動時のカレントディレクトリにある \code{minesweeper_nxn_save.txt} です。
 
 \subsection{発展：別の保存方式と比較する}
-同梱の \code{nxn_gui_app_store.bend} は直接上書きする比較用GUIです。\code{nxn_gui_feedback_store.bend} は比較用の直接上書き・成否返却を扱います。直接上書きは原子的な保存ではありません。通常の実習ではこの二つを実行する必要はなく、次節の完成版を使います。
+直接上書きは原子的な保存ではありません。同梱の比較用部品は次の二つです。
+
+\begin{description}[leftmargin=*]
+\item[\code{nxn_gui_app_store.bend}] 直接上書きする比較用GUI
+\item[\code{nxn_gui_feedback_store.bend}] 比較用の直接上書き・成否返却
+\end{description}
+
+通常の実習ではこの二つを実行する必要はなく、次節の完成版を使います。
 
 \exercise{0番の左クリックと99番の右クリックがなぜ0と199になるか説明し、例えば5番への右クリックを同じ規則で符号化してみましょう。保存時にシードを記録しないと何が困るかも考えてみましょう。}
 
@@ -3031,15 +3038,9 @@ bend examples/43_target_hello.bend -o hello.c
 
 まず\code{board_index.bend}には\code{index(x,y)}という関数があります。\code{x}は列、\code{y}は行です。例えば\code{index(3,2)}は11です。呼び出し側では場所を座標で考え、内部の格納位置は関数へ任せます。
 
-もう一つのファイルでは、次のように読み込みます。
+もう一つのファイルが呼び出し側です。
 
-\begin{lstlisting}[caption={モジュールへ別名を付けて呼び出す}]
-import Base
-import ./board_index.bend as Board
-
-def main() -> U32:
-  Board.index(3, 2)
-\end{lstlisting}
+直前に掲載した\code{42_module_board.bend}の2行目で相対パスを指定し、5行目で\code{Board.index(3, 2)}を呼び出します。
 
 \begin{lstlisting}[language={},caption={二つのファイルを一緒に使う}]
 bend examples/42_module_board.bend
@@ -3099,7 +3100,7 @@ bend examples/26_audio_open.bend --check-only
 例えば「保存先のファイルが開けるか確かめたい」場合、\code{bend base File.open}を調べます。戻り値に\code{IO}と\code{Result}があるので、外部の操作であり、失敗もあり得ることが分かります。さらに開いた\code{File}を後で閉じる必要があります。型を読むだけでも、使い方の大切な部分が見えてきます。
 
 \section{知らない関数を最小例で試す}
-例えば「0、1、2、3のうち、3未満の数だけを足したい」とき、再帰を自作する前に\code{List.range}、\code{List.filter}、\code{List.foldl}を調べます。型を確認したら、配布 ZIPの\code{examples/17_list_pipeline.bend}を実行してみましょう。
+例えば0、1、2、3のうち3未満の数だけを足すとします。再帰を自作する前に\code{List.range}、\code{List.filter}、\code{List.foldl}の型を調べましょう。次に配布 ZIPの実行例を試します。
 
 \begin{lstlisting}[language={},caption={関数の型を調べてから実行}]
 bend base List.filter
