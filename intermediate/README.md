@@ -43,7 +43,7 @@ bend examples/minesweeper/cli_save.bend save c0 f1
 bend examples/minesweeper/cli_save.bend load
 ```
 
-三つの公開数字の一数字推論は `nxn_public_three_step.bend` で確認できます。出力5は `Safe` のタグ1と `Mines` のタグ2が二つの合計であり、確定した安全マスは1・3・4番、地雷は5・7番です。既知安全集合を手で次の呼び出しへ渡す実習です。別途、公開数字をリストで受け取るBend自身の単独数字固定点反復と、二数字の差集合推論を追加しました。いずれも一般N×Nの完全連立推論器ではありません。証明書生成・独立検査のPython参照CLIはリポジトリにのみ置き、ZIPへは収録しません。
+三つの公開数字の一数字推論は `nxn_public_three_step.bend` で確認できます。出力は `Safe: 1 3 4`、`Mines: 5`、`Mines: 7` の三行です。既知安全集合を手で次の呼び出しへ渡す実習です。別途、公開数字をリストで受け取るBend自身の単独数字固定点反復と、二数字の差集合推論を追加しました。いずれも一般N×Nの完全連立推論器ではありません。証明書生成・独立検査のPython参照CLIはリポジトリにのみ置き、ZIPへは収録しません。
 
 現在のCIでは主に**Bend 2.0.39**で型検査・実行照合しています。`--verdict`による証明の確認にはLean 4も必要です。GUIの例はデスクトップ環境で動かしてください。LinuxでのネイティブGUIビルドには `libx11-dev` が必要です。
 
@@ -98,7 +98,7 @@ bend examples/minesweeper/nxn_gui_status_app.bend -o minesweeper10status
 
 PDFと読者ZIPには4×4・地雷2個の限定版に加え、**固定10×10の二手勝利**と**三公開数字・六未知マスの連立推論**を収録しました。両方ともBendで実行でき、必要な相対importモジュールもZIPに同梱しています。一般N×Nのゲーム・推論器が完成したという意味ではありません。リポジトリにはさらにN=2〜100の座標・地雷格納・初手安全・0連鎖・勝敗を扱うBendの部品と、Python参照モデル・独立検査があります。
 
-まずZIP展開後のフォルダーで `bend examples/minesweeper/nxn_playthrough.bend` を実行し、結果110を確かめてみましょう。続いて `bend examples/minesweeper/nxn_public_three_bridge.bend` を実行すると、三数字の推論結果341が得られます。341は候補数2、安全ビット14、地雷ビット1をまとめた符号です。公開情報からの六マス局所推論に、盤面全体の地雷数を無条件に適用してはいけません。
+まずZIP展開後のフォルダーで `bend examples/minesweeper/nxn_playthrough.bend` を実行し、結果110を確かめてみましょう。続いて `bend examples/minesweeper/nxn_public_three_bridge.bend` を実行すると、候補数2、安全マス3・4・5番、地雷1番を別々に表示します。公開情報からの六マス局所推論に、盤面全体の地雷数を無条件に適用してはいけません。
 
 リポジトリ内のPython参考検査は、ルートで次を実行してみましょう。
 
@@ -130,14 +130,14 @@ Bendによる一般N×N連立推論・推測不要な盤面生成、全称証明
 ```sh
 bend examples/minesweeper/nxn_public_three_fixpoint.bend --check-only
 bend examples/minesweeper/nxn_public_three_fixpoint.bend
-# 206
+# Closure / Mine count: 2 / Safe count: 6
 bend examples/minesweeper/nxn_public_many_fixpoint.bend
-# 6
+# Closure / Mine count: 0 / Safe count: 6
 bend examples/minesweeper/nxn_public_pair_gap.bend
-# 203
+# Closure / Mine count: 0 / Safe count: 2 / New safe: 6 7 8
 ```
 
-三数字版の期待出力は`206`です。地雷5・7番と安全1・3・4番を確定し、公開済み0・2・6番を含めた安全6マスと地雷2マスを`100*地雷数+安全数`で表しています。可変個数版の`6`は公開済み1・2・4・5番と追加安全7・8番の計6マスです。差集合版の`203`は**単独規則の既知安全2マス**と**差集合で増えた安全3マス**を別の符号で表しています。三つの数値はゲームのスコアでも、地雷の位置でもありません。
+三数字版は `Closure`、`Mine count: 2`、`Safe count: 6` を表示します。安全集合には公開済み0・2・6番と確定した1・3・4番が含まれます。可変個数版は地雷0個、安全6個（公開済み1・2・4・5番と追加安全7・8番）です。差集合版は単独規則の確定安全2個に加え、新たに安全な6・7・8番を表示します。
 
 三数字版のPython参照モデルとの11件照合、可変個数版の19条件照合、差集合の48条件照合はCIで検証済みです。3×3の全8,631公開状態について単独規則の健全性を確認したのは**Python参照モデル**であり、Bendの全状態を実行したわけではありません。初期確定情報は別途正しいことが確認されたものだけを使い、旗は証拠にしません。反復は燃料不足を`Limit`として区別します。差集合のBend実習では未知近傍を手で指定しており、一般N×Nの自動連立推論・推測不要な盤面生成は未完成です。
 

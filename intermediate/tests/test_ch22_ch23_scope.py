@@ -46,7 +46,7 @@ class Chapter22And23Review(unittest.TestCase):
         self.assertNotIn("候補盤面を実際に解いてから採用する", sections22)
         self.assertIn("推測不要な盤面を生成する機能は通常版に含めません",
                       sections22["推論の証明書を、別の処理で検査する"])
-        self.assertIn("並列（19章）", dict(sections(23))["機能から探すための索引"])
+        self.assertIn("並列（21章）", dict(sections(23))["機能から探すための索引"])
         self.assertIn("File（7章）", dict(sections(23))["機能から探すための索引"])
 
     def test_local_inference_has_four_outcomes_and_narrow_law(self):
@@ -63,7 +63,10 @@ class Chapter22And23Review(unittest.TestCase):
     def test_manual_transfer_is_not_automatic_fixed_point(self):
         manual = read("minesweeper/nxn_public_three_step.bend")
         fixed = read("minesweeper/nxn_public_many_fixpoint.bend")
-        self.assertIn("first() + second() + third()", manual)
+        self.assertIn("show_decision(first())", manual)
+        self.assertIn("show_decision(second())", manual)
+        self.assertIn("show_decision(third())", manual)
+        self.assertNotIn("first() + second() + third()", manual)
         for s in ("type Clue is Data:", "def one_round(", "def iterate("):
             self.assertIn(s, fixed)
         body = dict(sections(22))["公開数字をリストで渡し、固定点まで繰り返す"]
@@ -87,7 +90,7 @@ class Chapter22And23Review(unittest.TestCase):
         self.assertIn("Subset.infer(", code)
         self.assertIn("[0, 2, 3, 5, 6, 7, 8]", code)
         body = dict(sections(22))["二数字の差集合で、固定点の先へ進む"]
-        for s in ("203", "未知近傍集合を手で渡す"):
+        for s in ("New safe: 6 7 8", "未知近傍集合を手で渡す"):
             self.assertIn(s, body)
         appendix = read("Intermediate_Textbook.tex").split(r"\chapter*{付録A：検証環境と保証範囲}", 1)[1]
         for s in ("560公開状態", "48状態"):
@@ -123,7 +126,7 @@ class Chapter22And23Review(unittest.TestCase):
         indices = [order.index(title) for title in progression]
         self.assertEqual(indices, sorted(indices))
         self.assertIn("まず一数字規則に限定", dict(sections(22))["推論の証明書を、別の処理で検査する"])
-        self.assertIn("値341だけから三つの成分を復元できません",
+        self.assertIn("候補数、確定安全集合、確定地雷集合は別々の値として扱います",
                       dict(sections(22))["公開数字三つをBendの推論器へつなぐ"])
 
     def test_public_bitmasks_and_bounded_three_clue_solver(self):
@@ -136,7 +139,7 @@ class Chapter22And23Review(unittest.TestCase):
         self.assertIn("with_total_guard", bridge)
         self.assertIn("n * n - Sets.size(revealed)", bridge)
         body = dict(sections(22))["公開数字三つをBendの推論器へつなぐ"]
-        for s in ("341", "候補数は2", "True{}", "False{}"):
+        for s in ("Models: 2", "Safe: 3 4 5", "Mines: 1", "候補数は2", "True{}", "False{}"):
             self.assertIn(s, body)
 
     def test_independent_replay_of_fixed_no_guess_certificate(self):

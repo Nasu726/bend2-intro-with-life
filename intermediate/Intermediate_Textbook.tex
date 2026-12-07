@@ -2197,7 +2197,7 @@ r=c-f
 
 \code{bend examples/14_local_inference.bend}を実行すると、表の順番で四種類の名前が一行ずつ表示されます。実際にゲームを進めるときは、\code{LocalRule}を\code{match}で調べて次の操作を決めます。\(r=u=0\)では\code{AllSafe}を返しますが、未確定マスは一つも残っていません。
 
-\code{infer}は残り地雷数と未確定マス数から結果を表すADTを返します。\code{AllSafe}や\code{AllMines}は推論の種類を表し、マスの座標自体を返すものではありません。\code{Unknown}の場合に勝手に安全マスを決めてはいけません。入力に矛盾があるときは\code{Inconsistent}で区別します。付属の\code{law}は、残り地雷数が0で未確定マスが3個ある場合の具体例です。任意のマス数や盤面全体を証明したものではありません。
+\code{infer}は残り地雷数と未確定マス数から結果を表す代数的データ型の値を返します。\code{AllSafe}や\code{AllMines}は推論の種類を表し、マスの座標自体を返すものではありません。\code{Unknown}の場合に勝手に安全マスを決めてはいけません。入力に矛盾があるときは\code{Inconsistent}で区別します。付属の\code{law}は、残り地雷数が0で未確定マスが3個ある場合の具体例です。任意のマス数や盤面全体を証明したものではありません。
 
 \exercise{未確定マスが4個、残り地雷数が0、2、4、5の場合に、それぞれ\code{infer}が何を返すべきか調べてみましょう。}
 
@@ -2219,28 +2219,32 @@ Bendで確かめるため、同梱の
 \code{Rule.infer}を三回呼び出します。主要部分は次のとおりです。
 
 \begin{lstlisting}[caption={公開数字から三回の一数字推論を試す}]
-def first() -> U32:
-  Rule.tag(Rule.infer(3, 0, 0, Nil{}, [0, 2, 6]))
+def first() -> Rule.Decision:
+  Rule.infer(3, 0, 0, Nil{}, [0, 2, 6])
 
-def second() -> U32:
-  Rule.tag(Rule.infer(3, 2, 1, Nil{}, [0, 1, 3, 4, 6]))
+def second() -> Rule.Decision:
+  Rule.infer(3, 2, 1, Nil{}, [0, 1, 3, 4, 6])
 
-def third() -> U32:
-  Rule.tag(Rule.infer(3, 6, 1, Nil{}, [0, 1, 3, 4, 6]))
+def third() -> Rule.Decision:
+  Rule.infer(3, 6, 1, Nil{}, [0, 1, 3, 4, 6])
 
-def main() -> U32:
-  (first() + second() + third() : U32)
+def main() -> IO(Unit):
+  do IO<Unit>:
+    Unit <- show_decision(first())
+    Unit <- show_decision(second())
+    show_decision(third())
 \end{lstlisting}
+
+\code{show_decision}は推論結果を場合分けし、確定したマス番号を表示します。推論関数そのものは文字列を返すのではなく、\code{Rule.Decision}型の値を返しています。
 
 \begin{lstlisting}[language={},caption={三回の局所推論を実行}]
 bend examples/minesweeper/nxn_public_three_step.bend
+Safe: 1 3 4
+Mines: 5
+Mines: 7
 \end{lstlisting}
-出力は\textbf{5}です。\code{Safe}のタグ1と
-\code{Mines}のタグ2が二回で、\(1+2+2=5\)となります。
-この数は安全マスや地雷の位置そのものではありません。
-実際の確定結果は安全\code{[1,3,4]}、地雷\code{[5,7]}です。
-リポジトリの\code{test_nxn_single_clue_witness_bridge.py}では、
-タグだけでなく\textbf{確定した番号列まで}BendとPython参照実装を照合します。
+
+各行は一つの公開数字から得た確定結果です。安全なマス、地雷、確定手なし、矛盾は別々の結果として扱います。例えば2番の数字から安全集合を外すと、\code{NoMove}となる場合があります。
 
 この三回の例では、次の呼び出しへ渡す既知安全集合を\textbf{手で記入}しました。
 次の節では、この受け渡しをBend自身に繰り返させます。
@@ -2269,21 +2273,20 @@ bend examples/minesweeper/nxn_public_three_step.bend
 type Clue is Data:
   Clue{index: U32, value: U32}
 
-def main() -> U32:
-  Fix.score(infer_many(3, [Clue{1, 1}, Clue{2, 0},
-                           Clue{4, 1}, Clue{5, 0}],
-                       10n, Nil{}, [1, 2, 4, 5]))
+def main() -> IO(Unit):
+  Fix.show(infer_many(3, [Clue{1, 1}, Clue{2, 0},
+                         Clue{4, 1}, Clue{5, 0}],
+                     10n, Nil{}, [1, 2, 4, 5]))
 \end{lstlisting}
 
 \begin{lstlisting}[language={},caption={四つの公開数字から固定点を求める}]
 bend examples/minesweeper/nxn_public_many_fixpoint.bend
-6
+Closure
+Mine count: 0
+Safe count: 6
 \end{lstlisting}
 
-この\code{6}は、\textbf{100×確定地雷数＋確定安全マス数}
-という教材専用の符号です。公開済みの1・2・4・5番に加え、
-7・8番も安全と確定するので、地雷0個、安全6個を表します。
-隠された正解配置や、プレイヤーの旗を推論器へ渡していません。
+\code{Closure}は反復が固定点に達したことを表します。続く二行はそれぞれ確定地雷数と確定安全マス数です。公開済みの1・2・4・5番に加え、7・8番が安全なので、安全マスは合計6個です。隠された正解配置や旗は入力に含めません。確定位置の集合は\code{Propagation}型の値として保持されます。
 
 内部の\code{one_round}は公開数字のリストを一巡し、
 既存の\code{Rule.infer}で得た確定情報を次の数字へ渡します。
@@ -2301,7 +2304,7 @@ bend examples/minesweeper/nxn_public_many_fixpoint.bend
 
 \exercise{まず公開数字のリストを空にして、何も新たに確定しないことを
 確かめてみましょう。次に\code{(0,0),(2,1),(6,1)}の三数字へ変え、
-公開済み安全集合も\code{[0,2,6]}にすると結果が\code{206}に
+公開済み安全集合も\code{[0,2,6]}にすると、地雷2個、安全6個に
 なることを確かめてみましょう。最後に燃料を\code{1n}に減らし、
 \code{Limit}と正常終了の違いを説明してみましょう。}
 
@@ -2340,24 +2343,24 @@ bend examples/minesweeper/nxn_public_many_fixpoint.bend
 主要な計算は次のとおりです。
 
 \begin{lstlisting}[caption={単独規則と二数字の差集合を比較する}]
-def main() -> U32:
-  +single = Fix.score(Many.infer_many(
-    3, [Many.Clue{1, 1}, Many.Clue{4, 1}],
-    10n, Nil{}, [1, 4]))
-  +extra = safe_count(Subset.infer(
-    [0, 2, 3, 5], [0, 2, 3, 5, 6, 7, 8], 1, 1))
-  (100 * single + extra : U32)
+def main() -> IO(Unit):
+  do IO<Unit>:
+    Unit <- Fix.show(Many.infer_many(
+      3, [Many.Clue{1, 1}, Many.Clue{4, 1}],
+      10n, Nil{}, [1, 4]))
+    show_extra(Subset.infer(
+      [0, 2, 3, 5], [0, 2, 3, 5, 6, 7, 8], 1, 1))
 \end{lstlisting}
 
 \begin{lstlisting}[language={},caption={二数字の差集合を実行する}]
 bend examples/minesweeper/nxn_public_pair_gap.bend
-203
+Closure
+Mine count: 0
+Safe count: 2
+New safe: 6 7 8
 \end{lstlisting}
 
-\code{203}は地雷の番号ではありません。
-前半の\code{200}は単独規則では公開済みの安全2マスしか
-確定していないこと、末尾の\code{3}は差集合規則が新たに
-3マスを安全と確定したことを示す\textbf{教材専用の符号}です。
+初めの三行は単独規則で到達した固定点です。安全と分かっているのは公開済みの2マスだけです。最後の行は部分集合規則により新たに安全だと分かったマス番号です。
 
 \(A\subset B\)で、両方に地雷が1個ずつあるため、
 差集合\(B\setminus A=\{6,7,8\}\)に地雷はありません。
@@ -2425,11 +2428,13 @@ bend examples/minesweeper/nxn_public_pair_gap.bend
 bend examples/minesweeper/public_solver.bend
 \end{lstlisting}
 
-実行結果は\code{50}です。これは数字を十進数で表示しただけで、マスの番号50を開くという意味ではありません。2進数で立っているビットを調べると、
-\[
-50=2^1+2^4+2^5
-\]
-なので、番号1、4、5が安全であることを表しています。
+実行結果は次のとおりです。
+
+\begin{lstlisting}[language={},caption={確定した安全マスの番号}]
+Safe: 1 4 5
+\end{lstlisting}
+
+内部では、マス番号\(i\)に対応するビット\(2^i\)を立てて集合を保持します。表示用関数\code{mask_text}がその集合からマス番号を取り出すため、十進数のビットマスクを読者が手作業で分解する必要はありません。
 
 実装内の\code{Summary}は、公開情報に一致した候補の個数と、その候補に含まれた地雷位置の和集合を記録します。どの候補にも地雷があり得ない位置が、確定した安全マスです。一致する候補がゼロ個なら\code{None}を返し、矛盾した公開情報を正常な盤面として扱いません。
 
@@ -2446,33 +2451,27 @@ bend examples/minesweeper/public_solver.bend
 
 前節のソルバーを作り直す必要はありません。\code{Public}へ二つの\code{Number}を渡すだけです。次のプログラムを、配布物の\code{examples/minesweeper/public_two_corners.bend}に収録しました。
 
-\begin{lstlisting}[language={},caption={二つの公開数字を使うBendコード}]
+\begin{lstlisting}[caption={二つの公開数字を使うBendコード}]
 import Base
 import ./public_solver.bend as Solver
 
-def show(result: Maybe<&2, U32>) -> U32:
-  match result:
-    case Some{bits}:
-      bits
-    case None{}:
-      65536
-
-def main() -> U32:
-  show(Solver.provably_safe(Solver.Public{[
+def main() -> IO(Unit):
+  Solver.show(Solver.provably_safe(Solver.Public{[
     Solver.Number{0, 0}, Solver.Number{15, 0}
   ]}))
 \end{lstlisting}
 
-\code{bend examples/minesweeper/public_two_corners.bend}を実行すると、結果は\textbf{19506}です。これはマス番号ではなく、確定安全マスのビット集合です。
-\[
-19506=2^1+2^4+2^5+2^{10}+2^{11}+2^{14}
-\]
-となり、予想と一致します。\code{Some{bits}}は安全なマスの集合を表し、\code{None{}}は公開数字が矛盾して候補が一つも残らない場合です。この例では後者を65536と表示し、\textbf{確定手なしの0と区別}しています。真の地雷配置はソルバーの引数に含まれていません。
+\begin{lstlisting}[language={},caption={二つの角から確定した安全マス}]
+bend examples/minesweeper/public_two_corners.bend
+Safe: 1 4 5 10 11 14
+\end{lstlisting}
+
+予想した六つの番号と一致します。\code{Some{bits}}は安全なマスの集合を表し、\code{None{}}は公開情報に矛盾がある場合です。表示用関数では後者を\code{Inconsistent}と表示し、安全集合が空の場合と区別します。真の地雷配置はソルバーの引数に含まれていません。
 
 公開数字を追加すると、矛盾しない候補は減るか同じです。
 ただし、新しく開いたマスは次に開く対象から除くため、確定した安全性と未公開の確定手の個数は別に考えます。
 
-\exercise{\code{Number{15, 0}}を\code{Number{15, 1}}に変更し、結果を予想してから実行してみましょう。0番の数字0だけなら66候補、15番の数字1も使うと24候補です。どちらも未公開の確定安全マスは1・4・5で、表示は50のままです。候補が減っても確定手が増えない理由を説明してみましょう。}
+\exercise{\code{Number{15, 0}}を\code{Number{15, 1}}に変更し、結果を予想してから実行してみましょう。0番の数字0だけなら66候補、15番の数字1も使うと24候補です。どちらも未公開の確定安全マスは1・4・5で、表示は先ほどと同じ三つのマス番号です。候補が減っても確定手が増えない理由を説明してみましょう。}
 
 \section{公開数字三つをBendの推論器へつなぐ}
 一つの公開数字から安全マスを見つけても、次の局面では
@@ -2488,23 +2487,20 @@ def main() -> U32:
 これを\code{Three.infer}の六変数全列挙へ渡します。
 
 \begin{lstlisting}[caption={公開情報から三数字の連立推論へ}]
-def main() -> U32:
-  Three.score(from_public(3, 0, 2, 7, 1, 1, 1,
-    [0, 2, 7], [1, 3, 4, 5, 6, 8], 2, True{}))
+def main() -> IO(Unit):
+  +universe = [1, 3, 4, 5, 6, 8]
+  show(from_public(3, 0, 2, 7, 1, 1, 1,
+                   [0, 2, 7], universe, 2, True{}), universe)
 \end{lstlisting}
 
 \begin{lstlisting}[language={},caption={三数字推論の実行と結果}]
 bend examples/minesweeper/nxn_public_three_bridge.bend
-341
+Models: 2
+Safe: 3 4 5
+Mines: 1
 \end{lstlisting}
 
-\code{341}はマス番号ではなく、
-\(\text{候補数}\times100+\text{安全ビット}\times10+
-\text{地雷ビット}\)という教材用の符号です。これは各項が一桁に収まるとは限らず、
-一般には値341だけから三つの成分を復元できません。
-この例を候補集合で照合すると、候補数は2、安全ビットは14、地雷ビットは1です。
-未知マスを並べた順番にビット0〜5を割り当てるため、
-3・4・5番は確定安全、1番は確定地雷と分かります。
+候補数は2です。どの候補でも3・4・5番は安全で、1番は地雷です。内部では未知マスを並べた順番にビット0〜5を割り当てるので、安全集合は14、地雷集合は1というビットマスクになります。\code{show}は元のマス番号へ変換して表示します。候補数、確定安全集合、確定地雷集合は別々の値として扱います。
 
 \code{Six.mask_for}は、有効な空集合\code{Valid{0}}と、
 入力を拒否した\code{Invalid{}}を区別します。

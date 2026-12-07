@@ -202,13 +202,13 @@ c番号=左クリック、f番号=旗、r=リセット。対話式CLIではあ�
 | 21 | `bend examples/56_atomic_two_cells.bend` | 5・5・8・12。逐次実行の検査 |
 | 22 | `bend examples/42_module_board.bend` | 11。相対importの例 |
 | 17 | `bend examples/minesweeper/nxn_playthrough.bend` | 110。指定した二手で勝利 |
-| 18 | `bend examples/minesweeper/public_solver.bend` | 4×4の公開情報推論 |
-| 18 | `bend examples/minesweeper/public_two_corners.bend` | 19506。安全マスのビット集合 |
-| 18 | `bend examples/minesweeper/nxn_public_three_step.bend` | 5。既知情報を手で渡す |
-| 18 | `bend examples/minesweeper/nxn_public_three_fixpoint.bend` | 206。三数字の固定点 |
-| 18 | `bend examples/minesweeper/nxn_public_many_fixpoint.bend` | 6。可変個数の固定点 |
-| 18 | `bend examples/minesweeper/nxn_public_pair_gap.bend` | 203。部分集合規則 |
-| 18 | `bend examples/minesweeper/nxn_public_three_bridge.bend` | 341。候補数2、安全ビット14、地雷ビット1 |
+| 18 | `bend examples/minesweeper/public_solver.bend` | Safe: 1 4 5 |
+| 18 | `bend examples/minesweeper/public_two_corners.bend` | Safe: 1 4 5 10 11 14 |
+| 18 | `bend examples/minesweeper/nxn_public_three_step.bend` | Safe: 1 3 4 / Mines: 5 / Mines: 7 |
+| 18 | `bend examples/minesweeper/nxn_public_three_fixpoint.bend` | Closure / Mine count: 2 / Safe count: 6 |
+| 18 | `bend examples/minesweeper/nxn_public_many_fixpoint.bend` | Closure / Mine count: 0 / Safe count: 6 |
+| 18 | `bend examples/minesweeper/nxn_public_pair_gap.bend` | Safe count: 2 / New safe: 6 7 8 |
+| 18 | `bend examples/minesweeper/nxn_public_three_bridge.bend` | Models: 2 / Safe: 3 4 5 / Mines: 1 |
 
 推論器の出力は教材用の符号です。公開数字だけを入力し、盤面生成や完全ソルバーは扱いません。
 推測不要な盤面を生成する機能は本書の完成対象ではありません。

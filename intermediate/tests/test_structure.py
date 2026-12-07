@@ -98,7 +98,7 @@ class BookStructure(unittest.TestCase):
         status = (ROOT / "manuscript" / "STATUS.md").read_text(encoding="utf-8")
         plan = (ROOT / "COMPLETION_PLAN.md").read_text(encoding="utf-8")
         self.assertIn("nxn_public_three_fixpoint.bend", readme)
-        self.assertIn("期待出力は`206`", readme)
+        self.assertIn("`Mine count: 2`、`Safe count: 6`", readme)
         self.assertIn("読者ZIPに収録", readme)
         self.assertIn("三公開数字に限定", readme)
         self.assertIn("def infer_three(", source)
@@ -114,8 +114,8 @@ class BookStructure(unittest.TestCase):
         from build_reader_bundle import INTERMEDIATE_GAME_FILES
         book = BOOK.read_text(encoding="utf-8")
         chapter = chapter_includes_heading(book, 22)
-        for name, result in (("nxn_public_many_fixpoint.bend", "6"),
-                             ("nxn_public_pair_gap.bend", "203")):
+        for name, result in (("nxn_public_many_fixpoint.bend", "Safe count: 6"),
+                             ("nxn_public_pair_gap.bend", "New safe: 6 7 8")):
             self.assertIn("bend examples/minesweeper/" + name, chapter)
             self.assertIn(name, INTERMEDIATE_GAME_FILES)
             self.assertIn(result, chapter)
@@ -138,7 +138,7 @@ class BookStructure(unittest.TestCase):
         text = BOOK.read_text(encoding="utf-8")
         source = (ROOT / "minesweeper" / "public_two_corners.bend").read_text(encoding="utf-8")
         self.assertIn(r"\section{公開数字を一つ増やして比べる}", text)
-        self.assertIn("19506", text)
+        self.assertIn("Safe: 1 4 5 10 11 14", text)
         self.assertIn("Solver.Number{0, 0}", source)
         self.assertIn("Solver.Number{15, 0}", source)
 
