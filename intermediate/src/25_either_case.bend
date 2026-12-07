@@ -1,6 +1,6 @@
 import Base
 
-# Either represents one of two choices, rather than two simultaneous values.
+# Eitherは二つの値を同時に持つのでなく、どちらか一方を持つ。
 def meaning(choice: Either<&2, &2, U32, String>) -> U32:
   match choice:
     case Inl{number}:

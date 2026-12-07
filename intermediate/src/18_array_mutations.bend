@@ -1,6 +1,6 @@
 import Base
 
-# Array.new(d) produces an array of 2^d elements.
+# Array.newの深さdに対して要素数は2^dになる。
 def read_and_sum(r: Array<U32> & U32) -> U32:
   (a, x) = r
   x

@@ -1,6 +1,6 @@
 import Base
 
-# IO.args returns a list including the executable or source path.
+# IO.argsは実行ファイルまたはソースのパスを含むリストを返す。
 def main() -> IO(Unit):
   do IO<Unit>:
     xs: List<String> <- IO.args()

@@ -1,6 +1,6 @@
 import Base
 
-# String.read-like conversion can fail. Whitespace is removed first.
+# 文字列から数値への変換は失敗し得る。先に空白を除去する。
 def parsed_number(value: Maybe<&2, U32>) -> U32:
   match value:
     case Some{n}:

@@ -1,6 +1,6 @@
 import Base
 
-# Convert the whole array to a list only when a list operation is useful.
+# リストの操作が必要な場合だけ配列全体をリストへ変換する。
 def add(acc: U32, x: U32) -> U32:
   (acc + x : U32)
 

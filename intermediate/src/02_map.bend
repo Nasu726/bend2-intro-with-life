@@ -1,6 +1,6 @@
 import Base
 
-# Map.get returns a rebuilt map and its value.
+# Map.getは辞書と取り出した値を返す。
 def take_value(r: Map<&2, U32> & U32) -> U32:
   (again, value) = r
   value

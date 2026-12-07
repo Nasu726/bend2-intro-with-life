@@ -1,6 +1,6 @@
 import Base
 
-# Convert between Nat and U32 for valid, small board dimensions.
+# 小さな有効盤面の寸法をNatとU32の間で変換する。
 def as_number(b: Bool) -> U32:
   match b:
     case True{}:

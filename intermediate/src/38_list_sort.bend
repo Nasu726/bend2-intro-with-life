@@ -1,6 +1,6 @@
 import Base
 
-# Sort three numbers in increasing order with the standard algorithm.
+# 標準のアルゴリズムで三つの数を昇順に並べる。
 def or_zero(first: Maybe<&2, U32>) -> U32:
   match first:
     case Some{value}:

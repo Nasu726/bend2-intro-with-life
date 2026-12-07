@@ -1,6 +1,6 @@
 import Base
 
-# Mapping changes each value; folding combines all mapped values.
+# mapで各要素を変換し、foldで変換後の全要素を集約する。
 def plus_one(x: U32) -> U32:
   (x + 1 : U32)
 

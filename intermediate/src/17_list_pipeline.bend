@@ -1,6 +1,6 @@
 import Base
 
-# List.range returns List<&2, Nat>. Filter keeps that quantity.
+# List.rangeはList<&2, Nat>を返す。filter後も数量は同じ。
 def small(n: Nat) -> Bool:
   Nat.is_lt(n, 3n)
 

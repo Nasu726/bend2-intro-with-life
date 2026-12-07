@@ -1,6 +1,6 @@
 import Base
 
-# Keyed squares: Set operations are affine, so the new set is passed on.
+# Setはアフィン性を持つため、操作後の集合を次へ渡す。
 def from_membership(r: Set() & Bool, key: String) -> Set():
   (s, present) = r
   match present:

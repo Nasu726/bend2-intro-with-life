@@ -1,6 +1,6 @@
 import Base
 
-# Set contains String keys; membership returns the set as well.
+# Setのキーは文字列。所属判定では集合も返る。
 def membership(r: Set() & Bool) -> U32:
   (again, exists) = r
   match exists:
