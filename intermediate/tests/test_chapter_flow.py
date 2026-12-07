@@ -35,6 +35,15 @@ class ChapterFlowTest(unittest.TestCase):
         self.assertEqual([title for title, _ in self.physical_chapters],
                          [LEGACY_TITLES[i - 1] for i in CURRENT_ORDER])
 
+    def test_current_chapter_map_matches_physical_order(self):
+        mapping = (ROOT / "CHAPTER_MAP.md").read_text(encoding="utf-8")
+        rows = re.findall(r"^\| (\d+) \| (\d+) \| (.+) \|$", mapping, re.MULTILINE)
+        self.assertEqual(len(rows), 23)
+        for old, new, title in rows:
+            self.assertEqual(LEGACY_TITLES[int(old) - 1], title)
+            self.assertEqual(self.physical_chapters[int(new) - 1][0], title)
+        self.assertEqual({int(new) for _, new, _ in rows}, set(range(1, 24)))
+
     def test_every_chapter_has_goal_code_and_exercise(self):
         for number, (title, body) in enumerate(self.chapters, 1):
             with self.subTest(chapter=number, title=title):

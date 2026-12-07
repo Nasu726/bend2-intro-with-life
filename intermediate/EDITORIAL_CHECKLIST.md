@@ -43,7 +43,7 @@
 - E10：直前の配布サンプルと照合した11個の重複・再掲Listing（36_map_missing、49_map_update_delete、45_binary_file、54_binary_chunks、19_environment、55_clock_intervals、11_random_io、21_io_fork、27_tcp_connect、04_flag_laws、33_nat_induction）を行番号参照に置換。演習で実際に変更するコードや帰納法の重要な部分、出力・コマンド枠は保持。コメント編集時に行番号を再点検する。
 - 旧HEAD `e3387c92cbc2a6776ed8604ec27ea1c5ec10db2a` のIntermediate textbook CIを追加確認：398構造テスト中2件失敗（旧GUI文言と旧boundary_tagを要求）、TeXは履歴モデルのListing caption内の未エスケープunderscoreで停止。DejaVu等幅フォント導入後に3箇所の行幅警告も確認。旧文言の検査を完成版の実ファイル名とcell_textへ更新し、captionと該当3段落を改稿。新HEADでの成功は未確認。
 - E07：ゲーム完成までの章順を連続化。新17章が完成GUI、新18章が推論、新19〜22章が並行処理・通信・CPU/GPU・外部連携。旧章番号に依存する検査は題名ベースで同じ学習内容を検査する。章番号・索引・配布ガイドを同期し、相対importの最小例を盤面章へ前出しした。過去資料には対応表を付け、当時の記録を改変しない。新PDF・ZIP・全CIは未検収。
-- 基準HEAD `204b7e1ddc04ad6b651b43f33135f80c93617d8f` のPDFジョブ：XeLaTeXコンパイル成功、行幅検査で2箇所（旧21章の比較版説明、23章のAPI例）失敗。比較版説明をdescription、API例を短い段落へ修正。警告検査自体は不変更。E10：相対import実習で全体コードの再掲を削除し行番号参照へ変更、累計12件。新HEADの検収は未確認。
+- 基準HEAD `204b7e1ddc04ad6b651b43f33135f80c93617d8f` のPDFジョブ：XeLaTeXコンパイル成功、行幅検査で2箇所（旧21章の比較版説明、23章のAPI例）失敗。比較版説明をdescription、API例を短い段落へ修正。警告検査自体は不変更。E10：相対import実習で全体コードの再掲を削除し行番号参照へ変更、累計12件。42_module_boardの相対importは2行目、呼び出しは6行目と実ソースで再照合。章順と新旧対応表の一致を独立した構造テストでも検査する。新HEADの検収は未確認。
 - 次の対象：E10残りの再掲、E09合成符号の撤廃、E07検収。E06もPDF目視と新HEADの検査成功までは未検収。
 
 ### 検収チェック
