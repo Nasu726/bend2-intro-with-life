@@ -1,23 +1,25 @@
 import Base
 
-# Map.has returns both the map and the membership bit.
-# Two small helpers thread the affine map through successive lookups.
-def as_number(b: Bool) -> U32:
+# Map.hasは辞書と所属判定の真偽値を返す。
+# 返された辞書を次の検索に渡す。
+def bool_text(b: Bool) -> String:
   match b:
     case True{}:
-      1
+      "True"
     case False{}:
-      0
+      "False"
 
-def count_second(r: Map<&2, U32> & Bool, first: Bool) -> U32:
+def show_second(r: Map<&2, U32> & Bool, first: Bool) -> IO(Unit):
   (m, second) = r
-  (as_number(first) + as_number(second) : U32)
+  do IO<Unit>:
+    Unit <- IO.print("wins: " ++ bool_text(first))
+    IO.print("losses: " ++ bool_text(second))
 
-def count_first(r: Map<&2, U32> & Bool) -> U32:
+def show_first(r: Map<&2, U32> & Bool) -> IO(Unit):
   (m, first) = r
-  count_second(Map.has(&2, U32, m, "losses"), first)
+  show_second(Map.has(&2, U32, m, "losses"), first)
 
-def main() -> U32:
+def main() -> IO(Unit):
   m0 = Map.new(&2, U32)
   m1 = Map.set(&2, U32, m0, "wins", 0)
-  count_first(Map.has(&2, U32, m1, "wins"))
+  show_first(Map.has(&2, U32, m1, "wins"))

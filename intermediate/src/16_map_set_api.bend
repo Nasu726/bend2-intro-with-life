@@ -1,7 +1,7 @@
 import Base
 
-# Set.add discards duplicates; Map.keys returns a list of String keys.
-def main() -> Nat:
+# Set.addは重複を増やさず、Map.keysは文字列キーのリストを返す。
+def main() -> IO(Unit):
   s0 = Set.new()
   s1 = Set.add(s0, "0,0")
   s2 = Set.add(s1, "0,0")
@@ -13,4 +13,6 @@ def main() -> Nat:
   keys = Map.keys(&2, U32, m2)
   a = Set.size(s4)
   b = List.length(&2, String, keys)
-  Nat.add(a, b)
+  do IO<Unit>:
+    Unit <- IO.print("Set size: " ++ Nat.show(a))
+    IO.print("Map keys: " ++ Nat.show(b))
