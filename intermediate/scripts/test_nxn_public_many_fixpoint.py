@@ -195,7 +195,7 @@ def main():
         p = subprocess.run(("bend", str(sample)), cwd=GAME,
                            capture_output=True, text=True, timeout=360,
                            env=dict(os.environ, BEND_NO_TELEMETRY="1"))
-        if p.returncode or p.stdout.strip().splitlines() != ["Closure", "Mines: 0", "Safe: 6"]:
+        if p.returncode or p.stdout.strip().splitlines() != ["Closure", "Mine count: 0", "Safe count: 6"]:
             raise AssertionError(f"many-clue sample: {p.stdout}\n{p.stderr}")
     print(f"PASS {len(cases)} Bend many-clue fixed-point checks")
 

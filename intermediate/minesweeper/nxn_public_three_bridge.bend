@@ -89,6 +89,6 @@ def show(result: Three.Decision, +universe: List<&2, U32>) -> IO(Unit):
         IO.print("Mines:" ++ mask_text(mines, universe))
 
 def main() -> IO(Unit):
-  +universe = [1, 3, 4, 5, 6, 8]
+  +universe = ([1, 3, 4, 5, 6, 8] : List<&2, U32>)
   show(from_public(3, 0, 2, 7, 1, 1, 1,
                    [0, 2, 7], universe, 2, True{}), universe)

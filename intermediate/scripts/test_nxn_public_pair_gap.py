@@ -104,7 +104,7 @@ def main():
         p = subprocess.run(("bend", str(sample)), cwd=GAME,
                            capture_output=True, text=True, timeout=360,
                            env=dict(os.environ, BEND_NO_TELEMETRY="1"))
-        if p.returncode or p.stdout.strip().splitlines() != ["Closure", "Mines: 0", "Safe: 2", "New safe: 6 7 8"]:
+        if p.returncode or p.stdout.strip().splitlines() != ["Closure", "Mine count: 0", "Safe count: 2", "New safe: 6 7 8"]:
             raise AssertionError(f"Unexpected output from public pair sample: {p.stdout}\n{p.stderr}")
     print("PASS 48 public-derived Bend subset cases and readable example")
 

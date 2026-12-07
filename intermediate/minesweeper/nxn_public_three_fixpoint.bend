@@ -136,8 +136,8 @@ def show(result: Propagation) -> IO(Unit):
     case Closure{mines, safe, changed}:
       do IO<Unit>:
         Unit <- IO.print("Closure")
-        Unit <- IO.print("Mines: " ++ U32.show(size(mines)))
-        IO.print("Safe: " ++ U32.show(size(safe)))
+        Unit <- IO.print("Mine count: " ++ U32.show(size(mines)))
+        IO.print("Safe count: " ++ U32.show(size(safe)))
 
 # 公開数字は0番が0、2番と6番が1。公開済みも安全集合に含む。
 def main() -> IO(Unit):
