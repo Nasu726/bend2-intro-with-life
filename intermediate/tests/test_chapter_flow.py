@@ -102,8 +102,10 @@ class ChapterFlowTest(unittest.TestCase):
         chapter = self.chapters[20][1]
         self.assertNotIn(r"通知は\textbf{色だけ}", chapter)
         self.assertNotIn("色だけではない通知", chapter)
-        self.assertIn("この旧保存対応GUIには", chapter)
-        self.assertIn("次節で、色と四角の個数を使う通知付きGUI", chapter)
+        self.assertIn("発展：別の保存方式と比較する", chapter)
+        self.assertIn("通常の実習ではこの二つを実行する必要はなく", chapter)
+        self.assertIn("def save_state(state: State) -> IO(State):", chapter)
+        self.assertIn("def after_load(model: History.Model, result: History.Recovery) -> State:", chapter)
         self.assertNotIn(r"ただし\textbf{失敗を画面に通知する機能は未実装}", chapter)
         gui = (ROOT / "minesweeper" / "nxn_gui_status_app.bend").read_text(encoding="utf-8")
         readme = (ROOT / "README.md").read_text(encoding="utf-8")
