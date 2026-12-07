@@ -1431,7 +1431,7 @@ Bend 2のイベントには\code{Mouse{x, y, button, down}}があります。画
 \[
   \operatorname{index}(2,1)=10
 \]
-です。一方、\code{(256,32)}は画面外です。\code{Maybe}の\code{None{}}を返せば、盤面のどこかを誤って開くことを防げます。
+です。一方、\code{(256,32)}は画面外です。実行すると\code{Some 10}と\code{None}が別々の行に表示されます。\code{Maybe}の\code{None{}}を返せば、盤面のどこかを誤って開くことを防げます。
 
 \section{Mouseイベントと座標変換をつなぐ}
 今度は\code{Event}を受け取り、マウスが押されたときだけ座標を変換してみましょう。
@@ -1445,7 +1445,7 @@ Bend 2のイベントには\code{Mouse{x, y, button, down}}があります。画
 bend examples/32_mouse_events.bend
 \end{lstlisting}
 
-結果は\code{10}です。プログラム内で、\code{(64,32)}への押下は\code{Some{10}}、\code{(256,0)}への押下は\code{None{}}となります。ここでは結果を見やすい一つの数値にするため、\code{None{}}を0へ変換して足しています。実際のゲームでは\textbf{\code{None{}}を「0番のマス」と同一視してはいけません}。そのまま「何もしない」という分岐へ進めます。
+出力は二行で、\code{Some 10}と\code{None}です。\code{(64,32)}への押下は\code{Some{10}}、\code{(256,0)}への押下は\code{None{}}となります。表示用の関数でそれぞれを文字列へ変換しています。実際のゲームでは\textbf{\code{None{}}を「0番のマス」と同一視してはいけません}。そのまま「何もしない」という分岐へ進めます。
 
 このように、実際のウィンドウを使わなくても、イベントから座標へ変換する部分の型検査と数値テストはできます。画面が必要なのはイベントを受信する部分であり、変換した後の計算までGUIへ結び付ける必要はありません。
 
@@ -1504,13 +1504,13 @@ bend examples/09_minesweeper_status.bend
 
 地雷が(1,1)に一つだけあるなら、左上(0,0)の数字は1です。反対側の(2,2)も斜め隣なので1です。
 
-\begin{lstlisting}[language={},caption={二つのマスの隣接地雷数を足した結果}]
+\begin{lstlisting}[language={},caption={二つのマスの隣接地雷数を個別に表示}]
 bend examples/10_board_neighbors.bend
 \end{lstlisting}
 
-結果は\code{2}です。これは「盤面全体に地雷が二つある」という意味ではありません。\textbf{二つの位置からそれぞれ数えた結果を足した値}です。何を\code{main}が返しているかを必ず確認しましょう。
+結果は1、1の二行です。これは(0,0)と(2,2)のそれぞれの周囲に地雷が1個あることを示します。二つの数字を合計せずに個別に比較しましょう。
 
-各位置の結果を個別に見たい場合は、\code{10_board_neighbors.bend}の\code{main}だけを次の定義に置き換えます。隅の(0,0)に地雷を置き、三つの位置の数字を比べます。
+別の配置も試すために、\code{10_board_neighbors.bend}の\code{main}だけを次の定義に置き換えます。隅の(0,0)に地雷を置き、三つの位置の数字を比べます。
 
 \begin{lstlisting}[caption={三つの位置の隣接地雷数を個別に表示する}]
 def main() -> IO(Unit):
@@ -1556,20 +1556,13 @@ def new_state(mines: U32) -> State:
 第13章で盤面のマスを添字で扱えるようになりました。入力から正しいマスを選ぶには、第12章の\code{23_cell_hit_test.bend}の座標変換も必要です。練習用の8×8盤面で、マスの境界と画面外の入力を個別に検査しましょう。画面を開く必要はありません。
 
 \section{関数の戻り値と実行結果を確かめる}
-元のサンプルを実行すると\code{10}が表示されます。これは\code{(64,32)}と\code{(256,32)}の二つの結果を数値にして足したものです。元の表示方法では範囲外を0とするため、0番マスの操作と誤認するおそれがあります。テストでは区別できる表示に変えましょう。
+元のサンプルでは\code{Some 10}と\code{None}を個別に表示します。範囲外を数値0で表すと、0番マスの操作と誤認するおそれがあります。ここでも同じ表示用関数を使って、境界を六つ試しましょう。
 
-\code{examples/23_cell_hit_test.bend}を作業用の\code{hit_check.bend}へコピーし、最後の\code{main}を次の三関数に置き換えます。元の関数\code{pixel_to_cell}は変更しません。
+\code{examples/23_cell_hit_test.bend}を作業用の\code{hit_check.bend}へコピーし、最後の\code{main}を次の二関数に置き換えます。元の関数\code{pixel_to_cell}は変更しません。
 
 \begin{lstlisting}[caption={六つの画素境界を個別に表示する}]
-def boundary_tag(result: Maybe<&2, U32>) -> U32:
-  match result:
-    case Some{cell}:
-      (cell + 1 : U32)
-    case None{}:
-      0
-
 def show_hit(x: U32, y: U32) -> IO(Unit):
-  IO.print(U32.show(boundary_tag(pixel_to_cell(x, y))))
+  IO.print(cell_text(pixel_to_cell(x, y)))
 
 def main() -> IO(Unit):
   do IO<Unit>:
@@ -1581,20 +1574,20 @@ def main() -> IO(Unit):
     show_hit(0, 256)
 \end{lstlisting}
 
-\code{Some{cell}}は番号に1を足し、\code{None{}}は0で表示します。この符号はテストの表示用であり、ゲームの番号ではありません。
+\code{cell_text}は\code{Some{cell}}を文字列\code{Some}とマスの番号に、\code{None{}}を文字列\code{None}に変換します。
 
 \begin{lstlisting}[language={},caption={六境界の検査を実行する}]
 bend hit_check.bend --check-only
 bend hit_check.bend
-1
-1
-2
-64
-0
-0
+Some 0
+Some 0
+Some 1
+Some 63
+None
+None
 \end{lstlisting}
 
-六行を次の表と比べます。例えば最初の1は\code{Some{0}}、最後の0は\code{None{}}です。各行を独立に確認すれば、合計がたまたま一致しただけでは合格しません。
+六行を次の表と比べます。例えば最初の\code{Some 0}は\code{Some{0}}、最後の\code{None}は\code{None{}}です。各行を独立に確認すれば、合計がたまたま一致しただけでは合格しません。
 
 \section{端をまたぐ値はどうなるか}
 \begin{center}
@@ -2882,22 +2875,22 @@ r=c-f
 プレイヤーが旗を置いたマスを無条件で「確定した地雷」にしてはいけません。誤った旗は誤推論を引き起こすためです。
 
 \sample{14_local_inference.bend}{局所制約の判定と法則}
-実行する前に、四つの\code{infer}の結果を予想してみましょう。\code{tag}は\code{AllSafe}を1、\code{AllMines}を2、\code{Unknown}を3、\code{Inconsistent}を4へ変換します。\code{main}が計算するのは次の合計です。
+実行する前に、四つの\code{infer}の結果を予想してみましょう。\code{rule_name}は各構成子をその名前の文字列に変換します。
 
 \begin{center}
-\begin{tabular}{lll}
+\begin{tabular}{ll}
 \toprule
-呼び出し & 推論結果 & \code{tag}の値 \\
+呼び出し & 推論結果（表示文字列） \\
 \midrule
-\code{infer(0,3)} & \code{AllSafe} & 1 \\
-\code{infer(3,3)} & \code{AllMines} & 2 \\
-\code{infer(1,3)} & \code{Unknown} & 3 \\
-\code{infer(4,2)} & \code{Inconsistent} & 4 \\
+\code{infer(0,3)} & \code{AllSafe} \\
+\code{infer(3,3)} & \code{AllMines} \\
+\code{infer(1,3)} & \code{Unknown} \\
+\code{infer(4,2)} & \code{Inconsistent} \\
 \bottomrule
 \end{tabular}
 \end{center}
 
-\code{bend examples/14_local_inference.bend}の出力は\textbf{10}です。この値は安全マスの個数ではなく、四つの結果の\code{tag}を足したテスト用の値です。実際にゲームを進めるときは、\code{LocalRule}を\code{match}で調べて次の操作を決めます。\(r=u=0\)では\code{AllSafe}を返しますが、未確定マスは一つも残っていません。
+\code{bend examples/14_local_inference.bend}を実行すると、表の順番で四種類の名前が一行ずつ表示されます。実際にゲームを進めるときは、\code{LocalRule}を\code{match}で調べて次の操作を決めます。\(r=u=0\)では\code{AllSafe}を返しますが、未確定マスは一つも残っていません。
 
 \code{infer}は残り地雷数と未確定マス数から結果を表すADTを返します。\code{AllSafe}や\code{AllMines}は推論の種類を表し、マスの座標自体を返すものではありません。\code{Unknown}の場合に勝手に安全マスを決めてはいけません。入力に矛盾があるときは\code{Inconsistent}で区別します。付属の\code{law}は、残り地雷数が0で未確定マスが3個ある場合の具体例です。任意のマス数や盤面全体を証明したものではありません。
 
