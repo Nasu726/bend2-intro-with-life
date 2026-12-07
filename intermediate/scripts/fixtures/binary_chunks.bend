@@ -1,8 +1,8 @@
 import Base
 
-# This test fixture performs four bounded reads of a regular file.
-# Three data reads are followed by a fourth read that must observe EOF
-# for every tested regular file of length 0..5.
+# 通常ファイルを対象に、上限付きの読み取りを4回行う。
+# 3回のデータ読み取りに続き、4回目でEOFを確認する。
+# 検査対象は長さ0〜5バイトの通常ファイル。
 def after_fourth(result: File & Result<&1, &1, U32 & String, List<&2, U32>>) -> IO(Unit):
   (file, status) = result
   match status:

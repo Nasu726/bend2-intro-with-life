@@ -1,7 +1,7 @@
 import Base
 
-# Print raw clock readings around 0, 20 and 100 ms waits.
-# The verifier checks elapsed differences, never an exact duration.
+# 0、20、100ミリ秒の待機前後の時計値を表示する。
+# 検査では時計値の差を調べ、厳密な待機時間は要求しない。
 def main() -> IO(Unit):
   do IO<Unit>:
     a: Nat <- IO.now()

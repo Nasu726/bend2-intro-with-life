@@ -1,7 +1,7 @@
 import Base
 
-# Two sequential atomic additions. This is not a concurrency or GPU test.
-# The four lines are: old cell 0, old target cell, final cell 0, final cell 1.
+# 原子的加算を順に2回行う。並行実行やGPUの検査ではない。
+# 出力はセル0の旧値、次の対象の旧値、セル0と1の最終値。
 def show_second_cell(r: Array<U32> & U32) -> IO(Unit):
   (unused, value) = r
   IO.print(U32.show(value))
