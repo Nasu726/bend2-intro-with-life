@@ -206,7 +206,7 @@ VI（21〜23章） & 部品をゲームへ接続し、公開情報から確実�
 \begin{pointbox}[title={コードを読むための目印}]
 通常の補助関数は呼び出す側より先に定義します。そのため、実習では補助関数を上、入口の\code{main}を最後に置きます。コードを理解するときは\code{main}から読み始め、必要な補助関数に戻って構いません。
 
-\code{+x}は繰り返し使える変数、通常の\code{x}は高々1回使う変数です。\code{&1}、\code{&2}は使用回数に関わる数量引数、\code{~U32}のような記号は型引数の指定に関係します。具体的な制約は第5章で学ぶので、まずは掲載コードの形を保ちましょう。
+\code{+x}は繰り返し使える変数、通常の\code{x}は高々1回使う変数です。\code{&1}、\code{&2}は使用回数に関わる数量引数、\code{~U32}や\code{~plus_one}の\code{~}はコンパイル時のテンプレート引数を明示する目印です。数量の具体的な制約は第5章で学びます。テンプレートの仕組みは入門編も参照してください。まずは掲載コードの形を保ちましょう。
 \end{pointbox}
 入門編では\code{import Base}を使い、\code{List}や\code{Array}の基本を学びました。中級編では「使いたい処理があるとき、どこから調べればよいか」から始めましょう。
 
@@ -376,7 +376,7 @@ bend examples/40_list_map.bend
 
 \code{List.range(4n)}で\code{[0,1,2,3]}を作り、\code{small}で3未満の値だけを残します。残るのは\code{[0,1,2]}です。それを\code{List.foldl}で足すと\code{3n}になります。
 
-\code{map}は要素ごとに変換し、\code{filter}は条件で選び、\code{foldl}は左から順に一つの結果へ集約します。これらは関数を引数に取る\term{高階関数}です。引数として渡す関数は名前付きで定義することも、\code{x => (x + 1 : U32)}のようなラムダ式（無名関数）として書くこともできます。\code{(x + 1 : U32)}のコロン以降は式の型を指定する型注釈です。\code{foldl}の初期値\code{0n}を\code{5n}に変えると、結果は\code{8n}になります。
+\code{map}は要素ごとに変換し、\code{filter}は条件で選び、\code{foldl}は左から順に一つの結果へ集約します。これらは関数を引数に取る\term{高階関数}です。入門編で学んだラムダ式（無名関数）やクロージャを思い出しましょう。この例ではトップレベルの名前付き関数をテンプレート引数として渡します。\code{(x + 1 : U32)}のコロン以降は式の型を指定する型注釈です。\code{foldl}の初期値\code{0n}を\code{5n}に変えると、結果は\code{8n}になります。
 
 \begin{lstlisting}[language={},caption={選んだ値の合計を確認する}]
 bend examples/17_list_pipeline.bend
@@ -707,7 +707,7 @@ def copies(a: Array<U32>) -> Array<U32> & Array<U32>:
 \code{IO.print("hello")}は\code{IO(Unit)}です。文章を表示する仕事を表し、特に返す値がないことを\code{Unit}で表現しています。対して\code{IO.args()}は\code{IO(List<String>)}です。起動時の引数をリストとして受け取ります。\textbf{IOの括弧の中身は、作用の結果として得る値の型}です。
 
 \section{どうしてdoの中で順番を書くのか}
-関数型プログラミングでは、文脈のある計算を順につなぐ仕組みを\term{モナド}（monad）という概念で整理することがあります。\code{IO}と\code{do}はその考え方を学ぶ入口です。ただし\code{Result}のような成功・失敗を表す型そのものと、計算を合成するためのモナドの仕組みを同一視しないようにしましょう。
+入門編で学んだ\term{モナド}（monad）を思い出しましょう。値を文脈に入れる操作と、その文脈の中で計算をつなぐ操作を組み合わせる考え方です。\code{IO}と\code{do}はその考え方を学ぶ入口です。ただし\code{Result}のような成功・失敗を表す型そのものと、計算を合成するためのモナドの仕組みを同一視しないようにしましょう。
 起動時に指定した引数を数える例で、外部から値を受け取って純粋関数に渡す流れを見てみましょう。
 
 \sample{08_args.bend}{IOで受け取ったListを純粋関数で集計する}
@@ -1698,7 +1698,7 @@ law hidden_is_marked:
 元の実装に戻してから、上の法則と対応する証明を追加すると検査に成功します。しかし、その追加後にもう一度何もしない実装へ変更すると、新しい法則の証明は成立しません。これで、法則の数ではなく要求する性質の内容が大切だと確認できます。
 
 \section{大きなプログラムではファイルを分ける}
-小さな例では、関数と法則と証明を一つのファイルに置くと読みやすくなります。ゲーム全体では数が増えるため、必要に応じて\code{LAWS.bend}に要求、\code{game.bend}などに実装、\code{PROOF.bend}に証明を分けます。役割が分かれていれば、\textbf{法則を弱く書き換えて実装を合格させる}という誤りを避けやすくなります。
+小さな例では、関数と法則と証明を一つのファイルに置くと読みやすくなります。ゲーム全体では数が増えるため、必要に応じて\code{LAWS.bend}に要求、\code{game.bend}などに実装、\code{PROOF.bend}に証明を分けます。\code{LAWS.bend}と\code{PROOF.bend}は配布 ZIP には含まれず、リポジトリ限定の参考コードです。役割が分かれていれば、\textbf{法則を弱く書き換えて実装を合格させる}という誤りを避けやすくなります。
 
 この後の章でも、まず一マスの操作を確かめ、次に盤面全体へ対象を広げます。どの操作を証明したのか、忘れずに確認してください。
 
@@ -1845,7 +1845,7 @@ bend examples/34_mine_mask_law.bend --verdict
 \section{16マスの配列へ広げる}
 今の例は、旗と地雷を\code{U32}の二つのビットマスクだけで表した最小例です。実際のゲームでは公開済みの数字も必要なので、第13章の\code{Board4.State}のように、内部の地雷マスクと可視状態の\code{Array}を組み合わせます。
 
-そこで要求するのは、\textbf{任意の位置で旗操作をしても、盤面全体の地雷マスクが同じであること}です。参考実装の\code{board4_toggle_keeps_all_mines}はこれを\code{LAWS.bend}で宣言して証明しています。読者用ZIPの小さな例を理解したら、リポジトリ側の\code{board4.bend}と\code{PROOF.bend}も比べてみてください。
+そこで要求するのは、\textbf{任意の位置で旗操作をしても、盤面全体の地雷マスクが同じであること}です。参考実装の\code{board4_toggle_keeps_all_mines}はこれを\code{LAWS.bend}で宣言して証明しています。配布 ZIP の小さな例を理解したら、同梱の\code{examples/minesweeper/board4.bend}と、リポジトリ限定の\code{PROOF.bend}も比べてみましょう。
 
 注意したいのは、\code{for mines: U32}が32ビットのあらゆる値を対象にすることと、ゲームとして地雷が16マスの範囲内だけに置かれることは\textbf{別の条件}だという点です。入力条件を取り違えないようにしましょう。
 
@@ -2196,7 +2196,14 @@ bend examples/26_audio_open.bend --check-only
 \chapter{一人で遊べるアプリにする}
 \sectiongoal{法則で決めたゲームの規則から始め、初手安全・0の連鎖公開・GUI・保存を順に結び付ける。}
 
-ここまでで、\code{List}や\code{Array}、\code{IO}、\code{Image}、\code{App}、\code{law}といった機能を個別に見てきました。最終的にはそれらを組み合わせ、マインスイーパーを一人で遊べるアプリにします。まず小さな盤面で純粋な規則を確認し、最後に10×10の完成GUIへ接続します。実際に遊ぶ入口は\code{nxn_gui_status_app.bend}です。4×4のGUI・保存や通知のないGUIは比較用の例であり、すべての版を順に実装する必要はありません。
+ここまでで、\code{List}や\code{Array}、\code{IO}、\code{Image}、\code{App}、\code{law}といった機能を個別に見てきました。最終的にはそれらを組み合わせ、マインスイーパーを一人で遊べるアプリにします。まず小さな盤面で純粋な規則を確認し、最後に10×10の完成GUIへ接続します。実際に遊ぶ入口は\code{nxn_gui_status_app.bend}です。Linuxのデスクトップ環境があれば、配布 ZIP を展開したディレクトリでまず完成版を起動できます。
+
+\begin{lstlisting}[language={},caption={完成版を先に試す}]
+bend examples/minesweeper/nxn_gui_status_app.bend -o minesweeper10status
+./minesweeper10status
+\end{lstlisting}
+
+左クリックで公開、右クリックで旗、Rでリセット、Sで保存、Lで復元、Escで終了します。これから、それらがどのような関数につながっているのかを理解します。4×4のGUI・保存や通知のないGUIは比較用の例であり、すべての版を順に実装する必要はありません。
 
 \begin{center}
 \begin{tikzpicture}[node distance=6mm,every node/.style={font=\small},block/.style={draw=blue!45,fill=paper,rounded corners,align=center,minimum width=40mm,minimum height=9mm}]
@@ -2214,6 +2221,21 @@ bend examples/26_audio_open.bend --check-only
 \end{center}
 
 \section{ゲームに必要な状態を先に決める}
+完成GUIを読むときは、次のファイルの役割を意識しましょう。
+
+\begin{center}
+\begin{tabularx}{\linewidth}{@{}L{62mm}X@{}}
+\toprule ファイル & 役割\\\midrule
+\code{nxn_lazy_game.bend} & 初手前とプレイ中の状態、初手配置と状態遷移\\
+\code{nxn_gui_adapter.bend} & 画素座標とボタンをゲーム操作へ変換\\
+\code{nxn_gui_history.bend} & 操作履歴、シード、再生による復元\\
+\code{nxn_gui_render.bend} & 公開状態から画像を作る\\
+\code{nxn_gui_store.bend} & 保存形式と読み込み\\
+\code{nxn_gui_atomic_store.bend} & 一時ファイルから保存先を置換\\
+\code{nxn_gui_status_app.bend} & IO、イベント、表示、保存をまとめる入口\\
+\bottomrule
+\end{tabularx}
+\end{center}
 第13〜18章で作った部品を、ここから一つのゲームへ接続します。読み進める際には、次の三つの役割を区別しましょう。
 
 \begin{center}
@@ -2252,9 +2274,9 @@ type Phase is Data:
 \item 安全なマスがすべて公開されたら\code{Won}へ移ります。
 \end{enumerate}
 
-旗を付け外しする右クリックも、公開済みの数字を書き換えてはいけません。規則の一つひとつを\code{LAWS.bend}に宣言してから実装することで、後から別の処理を書き加えても仕様が揺れにくくなります。
+旗を付け外しする右クリックも、公開済みの数字を書き換えてはいけません。規則の一つひとつをリポジトリ限定の\code{LAWS.bend}に宣言してから実装することで、後から別の処理を書き加えても仕様が揺れにくくなります。
 
-開発用の参考実装では、例えば\code{Session.click(Session.new(1), 0)}が\code{Lost}となることや、旗付きの地雷をクリックしても敗北しないことを法則として定義しました。初手安全6件と連鎖公開6件を加えた合計43件の法則は\code{PROOF.bend --verdict}で検査しています。一方、\textbf{ゲーム全体の振る舞いを43件だけで証明したわけではありません}。この点を意識しながら先へ進みます。
+開発用の参考実装では、例えば\code{Session.click(Session.new(1), 0)}が\code{Lost}となることや、旗付きの地雷をクリックしても敗北しないことを法則として定義しました。初手安全6件と連鎖公開6件を加えた合計43件の法則はリポジトリ限定の\code{PROOF.bend}を\code{--verdict}で検査します。一方、\textbf{ゲーム全体の振る舞いを43件だけで証明したわけではありません}。この点を意識しながら先へ進みます。
 
 \section{一手目を安全にする}
 通常のマインスイーパーを遊ぶとき、一手目で何も分からないまま地雷を踏んでは不公平です。そのため、一手目が選ばれてから、その位置を避けて地雷を配置する方法があります。
@@ -3048,7 +3070,7 @@ bend examples/minesweeper/nxn_public_pair_gap.bend
 単独規則では進めない場合にも、未知近傍の包含関係があれば差集合から確定できることがあります。
 ただし、このサンプルは\textbf{未知近傍集合を手で渡す}
 二数字の有限教材です。任意N×Nで全ペアを自動抽出・反復する
-完全ソルバーや推測不要な生成器ではありません。
+完全ソルバーや推測不要な盤面の生成器ではありません。
 
 \exercise{まず集合\(A,B\)を紙に書き、6・7・8番が安全になる理由を
 説明してみましょう。次に公開数字\code{(4,4)}と\code{(7,1)}の
