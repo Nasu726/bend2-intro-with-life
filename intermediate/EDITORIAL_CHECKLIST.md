@@ -41,6 +41,7 @@
 - 2026-12-07、基準HEAD `e3387c92cbc2a6776ed8604ec27ea1c5ec10db2a`：TestsとReader download bundles成功、Intermediate textbook実行中。新HEADの検収結果ではない。
 - E06：21.7・21.8の4×4 GUI/CLI保存を任意の比較実習として圧縮し、21.10では完成版が使うnxn_gui_adapter.bend・nxn_gui_render.bendから実コードを掲載。保存なしGUIの起動を必須経路から外し、完成版の型検査へ接続した。時計は追加機能の設計例であり完成GUIの保存対象外と明記。ゲーム実装は未変更。
 - E10：直前の配布サンプルと照合した11個の重複・再掲Listing（36_map_missing、49_map_update_delete、45_binary_file、54_binary_chunks、19_environment、55_clock_intervals、11_random_io、21_io_fork、27_tcp_connect、04_flag_laws、33_nat_induction）を行番号参照に置換。演習で実際に変更するコードや帰納法の重要な部分、出力・コマンド枠は保持。コメント編集時に行番号を再点検する。
+- 旧HEAD `e3387c92cbc2a6776ed8604ec27ea1c5ec10db2a` のIntermediate textbook CIを追加確認：398構造テスト中2件失敗（旧GUI文言と旧boundary_tagを要求）、TeXは履歴モデルのListing caption内の未エスケープunderscoreで停止。DejaVu等幅フォント導入後に3箇所の行幅警告も確認。旧文言の検査を完成版の実ファイル名とcell_textへ更新し、captionと該当3段落を改稿。新HEADでの成功は未確認。
 - 次の対象：E10残りの再掲、E07章順・参照設計。E06もPDF目視と新HEADの検査成功までは未検収。
 
 ### 検収チェック

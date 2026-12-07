@@ -281,7 +281,7 @@ class BookStructure(unittest.TestCase):
         chapters = re.split(r"\\chapter\{[^}]+\}", book)[1:]
         checks = {
             14: ("23_cell_hit_test.bend", "bend hit_check.bend --check-only",
-                 "boundary_tag(pixel_to_cell(x, y))", "show_hit(255, 255)"),
+                 "cell_text(pixel_to_cell(x, y))", "show_hit(255, 255)"),
             18: ("24_bool_proofs.bend", "bend examples/24_bool_proofs.bend",
                  "law not_twice:", "--verdict"),
             23: ("17_list_pipeline.bend", "bend examples/17_list_pipeline.bend",

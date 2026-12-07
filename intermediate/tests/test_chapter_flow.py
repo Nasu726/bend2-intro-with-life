@@ -129,7 +129,7 @@ class ChapterFlowTest(unittest.TestCase):
                        "13件のヘッドレス入力検査", "Linux X11仮想デスクトップ"):
             self.assertIn(phrase, self.appendix)
         self.assertNotIn("GUIの現在状態の保存・復元はまだ検収していません", chapter12)
-        for phrase in ("現行配布の通知付きGUI", "原子的な名前置換は有限検証済み",
+        for phrase in ("nxn_gui_status_app.bend", "原子的な名前置換は有限検証済み",
                        "同一UIDでの同時保存", "スクリーンリーダー"):
             with self.subTest(chapter=21, phrase=phrase):
                 self.assertIn(phrase, chapter21 + self.appendix)

@@ -819,7 +819,7 @@ python3 -c "from pathlib import Path; print(Path('sample_bytes.bin').read_bytes(
 
 
 \section{短いバイト列を分割して終端を確かめる}
-ファイルが大きいとき、一度の読み取りで全部を取り出せるとは限りません。\code{File.read_bytes(file, 2)}は一度に\textbf{最大2バイト}を要求します。実際に何バイト返ったかと、終端で何が返るかを分けて調べてみましょう。
+大きなファイルは一度では読み切れません。\code{File.read_bytes(file, 2)}で一度に要求する量は\textbf{最大2バイト}です。返ったバイト数と、終端で何が返るかを分けて調べてみましょう。
 
 \sample{54_binary_chunks.bend}{2バイトずつ4回読み込む}
 まず\code{45_binary_file.bend}で4バイトのファイルを作り、同じディレクトリから分割読み込みの例を実行します。
@@ -874,7 +874,7 @@ length  first  second  third  fourth
 
 \code{IO.get_env}の結果は\code{Result}です。\code{Done}の場合は文字列を受け取り、\code{Fail}の場合は例のように既定動作へ分岐できます。エラー内容が必要なら、\code{Fail}の値を捨てずに利用します。環境変数の中身をそのままログに出すと、パスワードなどの機密情報を漏らす可能性があります。この例では値そのものではなく長さだけを出力します。
 
-\code{PATH}は環境によって長さが変わるので、一定の出力で実験するには別の変数を使いましょう。\code{19_environment.bend}のコピーを作り、\code{IO.get_env("PATH")}を\code{IO.get_env("BEND_LESSON_VALUE")}に変え、\code{env_demo.bend}として保存します。Linuxではネイティブ実行ファイルを作った後、次のように三つの状態を指定できます。
+\code{PATH}の長さは環境によって変わります。そこで\code{19_environment.bend}をコピーして、取得する変数名を\code{PATH}から\code{BEND_LESSON_VALUE}へ変更しましょう。変更後のファイルを\code{env_demo.bend}として保存します。Linuxでは、次のように環境変数の三つの状態を指定できます。
 
 \begin{lstlisting}[language={},caption={環境変数の有無と空文字列を比較する}]
 bend env_demo.bend -o env_demo
@@ -1280,7 +1280,7 @@ def make_icon() -> Image:
 \section{四分木の深さと画面の大きさを結び付ける}
 ここまでの例では、\code{Qua}を一回使ったので2×2の領域ができました。では、マインスイーパーの4×4盤面を256×256画素のウィンドウへ表示するとき、四分木は何段必要でしょうか。
 
-実際の\code{examples/minesweeper/gui.bend}では、\code{tile_draw(3n, ...)}が一つのマスを作り、\code{board_picture}が16マスを組み合わせます。\code{tile_draw}は深さ3なので、一辺が\(2^3=8\)個の\code{Pix}領域になります。盤面全体は4×4マスですから、\code{Qua}をさらに2段重ねると一辺が\(4\times8=32\)個の領域になります。
+第21章で扱う4×4版の\code{gui.bend}では、\code{tile_draw(3n, ...)}が一つのマスを作ります。\code{board_picture}は16マスを組み合わせます。\code{tile_draw}は深さ3なので、一辺が\(2^3=8\)個の\code{Pix}領域になります。盤面全体は4×4マスですから、\code{Qua}をさらに2段重ねると一辺が\(4\times8=32\)個の領域になります。
 
 \[
   \underbrace{4}_{\text{マス数}}\times
@@ -2524,7 +2524,7 @@ bend examples/minesweeper/nxn_gui_status_app.bend --check-only
 
 まず \code{nxn_gui_history.bend} で、現在のゲーム、操作履歴、シードをひとまとめにします。
 
-\begin{lstlisting}[caption={履歴を持つモデル（nxn_gui_history.bend）}]
+\begin{lstlisting}[caption={履歴を持つモデル}]
 type Model is Type:
   Model{game: Lazy.Game, newest_first: List<&2, U32>, seed: U32}
 \end{lstlisting}
