@@ -288,10 +288,7 @@ Baseのソースには、実装を小さな処理へ分割するための\code{.
 
 コードの\code{U32.from_nat(4n)}は、自然数の4を\code{U32}へ変換します。続く\code{U32.is_lt(width,16)}は、幅が16より小さいかを\code{Bool}として返します。
 
-\begin{lstlisting}[caption={型の変換と大小比較}]
-width: U32 = U32.from_nat(4n)
-safe: Bool = U32.is_lt(width, 16)
-\end{lstlisting}
+掲載コードの12〜13行目が「型の変換と大小比較」に対応しています。該当する行を確認しましょう。
 
 \code{main}は真なら1、偽なら0を返すので、実行すると\code{1}になります。この例では確実に小さい値だけを変換しています。\code{U32}には表せる最大値があり、\code{Nat}の任意の大きな値を変換しても元の値が保たれるとは限りません。必要な範囲を先に確認しましょう。
 
@@ -323,10 +320,7 @@ parsed = U32.read(cleaned)
 
 \code{Chr{61}}は\code{=}に対応する文字を表します。\code{String.split("board-size=4", Chr{61})}は、二つの文字列からなるリストを返します。そのため\code{List.length}の結果は\code{2n}です。
 
-\begin{lstlisting}[caption={文字列を区切って個数を調べる}]
-fields = String.split("board-size=4", Chr{61})
-List.length(&2, String, fields)
-\end{lstlisting}
+掲載コードの6〜7行目が「文字列を区切って個数を調べる」に対応しています。該当する行を確認しましょう。
 
 \begin{lstlisting}[language={},caption={文字列を分割するサンプルを実行する}]
 bend examples/35_string_fields.bend
@@ -584,16 +578,7 @@ m4 = Map.del(&2, U32, m3, "games")
 \sample{22_result_and_game.bend}{旗を付ける操作の成功と失敗}
 実行するには \code{bend examples/22_result_and_game.bend} を使います。
 ここでの\code{flag}は旗を立てる操作で、すでに旗がある場合はそのままです。後で学ぶ旗の切り替えとは区別します。\code{law}と\code{{==}}は第15章で学ぶ仕様・証明の記述なので、今は読み飛ばして構いません。
-\begin{lstlisting}[caption={結果をDoneまたはFailとして返す}]
-def flag(s: Cell) -> Result<&2, &2, String, Cell>:
-  match s:
-    case Hidden{}:
-      Done{Flag{}}
-    case Flag{}:
-      Done{Flag{}}
-    case Open{}:
-      Fail{"an open square cannot be flagged"}
-\end{lstlisting}
+掲載コードの10〜17行目が「結果をDoneまたはFailとして返す」に対応しています。該当する行を確認しましょう。
 
 \code{flag}は、閉じたマスなら\code{Done{Flag{}}}を、開いたマスなら\code{Fail{...}}を返します。これは\textbf{純粋関数で判定したゲームの規則}です。ファイルへの書き込み失敗のようなIOエラーとは分けて考えます。コードの\code{success}は成功なら1、失敗なら0に変えているため、\code{main}は\code{1}を返します。
 
@@ -604,13 +589,7 @@ def flag(s: Cell) -> Result<&2, &2, String, Cell>:
 
 \sample{25_either_case.bend}{Eitherの二種類を場合分けする}
 実行するには \code{bend examples/25_either_case.bend} を使います。
-\begin{lstlisting}[caption={Eitherの左右の値の使い分け}]
-match choice:
-  case Inl{number}:
-    number
-  case Inr{text}:
-    U32.from_nat(String.length(text))
-\end{lstlisting}
+掲載コードの5〜9行目が「Eitherの左右の値の使い分け」に対応しています。該当する行を確認しましょう。
 
 この例では左側に\code{U32}、右側に\code{String}を入れられます。\code{meaning}は\code{Inl}なら数値をそのまま返し、\code{Inr}なら文字列の長さを\code{U32}に変換して返します。\code{main}は\code{Inl{7}}を渡すため、結果は7です。
 
