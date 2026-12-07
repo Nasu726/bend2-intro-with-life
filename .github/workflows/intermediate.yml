@@ -142,7 +142,7 @@ jobs:
           latexmk_use_xelatex: true
           texlive_version: '2025'
           os: debian
-          extra_system_packages: fonts-noto-cjk fonts-noto-core fonts-dejavu-core
+          extra_system_packages: fonts-noto-cjk fonts-noto-core fonts-noto-mono fonts-dejavu-core
       - name: Check TeX layout and font warnings
         shell: bash
         run: |
@@ -150,7 +150,7 @@ jobs:
           LOG='Intermediate_Textbook.log'
           if test -s intermediate/Intermediate_Textbook.log; then LOG='intermediate/Intermediate_Textbook.log'; fi
           test -s "$LOG"
-          if grep -nE 'Overfull|Underfull|LaTeX Font Warning|LaTeX Warning' "$LOG"; then
+          if grep -nE 'Overfull|Underfull|LaTeX Font Warning|LaTeX Warning|Missing character:' "$LOG"; then
             echo 'TeX layout/compatibility warnings detected' >&2
             exit 1
           fi
@@ -173,10 +173,21 @@ jobs:
             intermediate/Bend2を使いこなす_プレビュー.pdf
             reader-packages/bend2-intermediate-reader-preview.zip
       - name: Install PDF text comparison utility
-        if: github.event_name == 'pull_request'
         run: |
           sudo apt-get update -qq
           sudo apt-get install -y -qq poppler-utils
+      - name: Verify ASCII characters in copyable save examples
+        run: |
+          python3 - <<'PY'
+          from pathlib import Path
+          import subprocess
+          pdf = Path("intermediate/Bend2を使いこなす_プレビュー.pdf")
+          text = subprocess.check_output(["pdftotext", "-layout", str(pdf), "-"], text=True)
+          for expected in ("BEND2-GUI-1|20261029|0|199|END", "BEND2-SAVE-1|c0|f1|END"):
+              if expected not in text:
+                  raise SystemExit(f"Missing exact ASCII text: {expected}")
+          print("PASS: save-format examples use ASCII pipes and hyphens")
+          PY
       - name: Verify committed PDF and learner ZIP match the sources
         if: github.event_name == 'pull_request'
         run: python3 intermediate/scripts/check_bundle_consistency.py
