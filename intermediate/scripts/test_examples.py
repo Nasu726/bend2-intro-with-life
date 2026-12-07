@@ -593,19 +593,19 @@ def main():
     run(sys.executable, str(ROOT / "scripts" / "test_gui_lesson_exercises.py"))
     run(sys.executable, str(ROOT / "scripts" / "test_gui_seed.py"))
     run(sys.executable, str(ROOT / "scripts" / "test_extracted_reader.py"))
-    public_mask = run("bend", str(game / "public_solver.bend")).splitlines()[-1]
-    if public_mask != "50":
-        raise AssertionError(f"Public two-mine deduction expected 50, got {public_mask!r}")
+    public_output = run("bend", str(game / "public_solver.bend")).splitlines()
+    if public_output != ["Safe: 1 4 5"]:
+        raise AssertionError(f"Public two-mine deduction: unexpected output {public_output!r}")
     independent = run(sys.executable, str(ROOT / "scripts" / "test_public_solver.py"),
                       timeout=1800)
     if "PASS 49 independent public solver cases" not in independent:
         raise AssertionError(f"Public solver independent oracle missing: {independent!r}")
     two = game / "public_two_corners.bend"
     run("bend", str(two), "--check-only")
-    actual = run("bend", str(two)).splitlines()[-1]
-    if actual != "19506":
-        raise AssertionError(f"Two zero corners expected 19506, got {actual!r}")
-    print("PASS two-zero-corner public deduction = 19506", flush=True)
+    actual = run("bend", str(two)).splitlines()
+    if actual != ["Safe: 1 4 5 10 11 14"]:
+        raise AssertionError(f"Two zero corners: unexpected output {actual!r}")
+    print("PASS two-zero-corner public deduction", flush=True)
     run(sys.executable, str(ROOT / "scripts" / "test_two_corner_lesson.py"))
     print("PASS public-only exact deduction and independent oracle", flush=True)
     generator = run(sys.executable, str(ROOT / "scripts" / "test_noguess_generator.py"))

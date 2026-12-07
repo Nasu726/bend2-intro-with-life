@@ -41,7 +41,8 @@ def main():
                                    env=dict(os.environ, BEND_NO_TELEMETRY="1"),
                                    capture_output=True, text=True, timeout=180, check=True)
                 if not flags:
-                    assert p.stdout.strip() == str(mask), (clue, p.stdout, mask)
+                    expected = "Safe:" + "".join(f" {i}" for i in range(16) if mask & (1 << i))
+                    assert p.stdout.strip() == expected, (clue, p.stdout, expected)
             print(f"PASS chapter 22 clue15={clue}: models={count}, safe mask={mask}", flush=True)
 
 if __name__ == "__main__":

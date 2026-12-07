@@ -167,7 +167,7 @@ def main():
         proc = subprocess.run(("bend", str(example)), cwd=GAME,
                               capture_output=True, text=True, timeout=360,
                               env=dict(os.environ, BEND_NO_TELEMETRY="1"))
-        if proc.returncode or proc.stdout.strip().splitlines()[-1] != "206":
+        if proc.returncode or proc.stdout.strip().splitlines() != ["Closure", "Mines: 2", "Safe: 6"]:
             raise AssertionError(f"reader-independent fixed-point sample: {proc.stdout}\n{proc.stderr}")
     print(f"PASS {len(cases)} Bend three-clue fixed-point and rejection cases")
 

@@ -144,7 +144,8 @@ def run_bend(path, expected):
                                 env=dict(os.environ, BEND_NO_TELEMETRY="1"))
         if result.returncode:
             raise AssertionError(f"{cmd}: {result.stdout}\n{result.stderr}")
-        if not check_only and result.stdout.strip().splitlines()[-1] != str(expected):
+        if not check_only and (result.stdout.strip().splitlines() != expected if isinstance(expected, list)
+                               else result.stdout.strip().splitlines()[-1] != str(expected)):
             raise AssertionError(f"{path.name}: expected {expected}, got {result.stdout}")
 
 
@@ -165,7 +166,7 @@ def main():
         folder = Path(tmp)
         for name in DEPENDENCIES:
             shutil.copyfile(ROOT / "minesweeper" / name, folder / name)
-        run_bend(folder / "nxn_public_three_bridge.bend", 341)
+        run_bend(folder / "nxn_public_three_bridge.bend", ["Models: 2", "Safe: 3 4 5", "Mines: 1"])
         for start in range(0, len(checks), 2):
             batch = checks[start:start + 2]
             file = folder / f"public_bridge_{start}.bend"
