@@ -508,11 +508,7 @@ result = Map.get(U32, 0, m1, "wins")
 
 このプログラムは、\code{"wins"}というキーに0を保存します。\code{"losses"}は保存しません。その後、両方のキーについて\code{Map.has}で存在を確かめます。
 
-\begin{lstlisting}[caption={計算した組を引数として受け渡す}]
-def count_first(r: Map<&2, U32> & Bool) -> U32:
-  (m, first) = r
-  count_second(Map.has(&2, U32, m, "losses"), first)
-\end{lstlisting}
+直前のコードの16〜18行目、\code{count_first}を見てください。
 
 Bend 2では、\code{Map.has}の計算結果をその場で分解できない場面があります。この例では結果を補助関数\code{count_first}の\textbf{引数}へ渡してから、集合と真偽値を取り出します。続く\code{count_second}も同様です。返された組を補助関数の引数として受け渡すための二つの小さな関数です。数量指定の詳しい意味は第5章で学びます。
 
@@ -535,10 +531,7 @@ bend examples/49_map_update_delete.bend
 
 最初に\code{"wins" = 7}、\code{"games" = 10}を保存します。その後、\code{Map.set}で\code{"wins"}を8に上書きし、\code{Map.del}で\code{"games"}を削除します。残るのは\textbf{\code{"wins" = 8}という一組}です。
 
-\begin{lstlisting}[caption={キーの上書きと削除}]
-m3 = Map.set(&2, U32, m2, "wins", 8)
-m4 = Map.del(&2, U32, m3, "games")
-\end{lstlisting}
+直前のコードの20〜21行目で上書きと削除を行います。
 
 最後に\code{Map.get}で勝利数8を、\code{Map.has}で削除済みキーの存在判定\code{False{}}を、\code{Map.size}で要素数\code{1n}を調べます。\code{after_get}と\code{after_has}は\textbf{返されたMapを次の検査へ渡す}ための小さな関数です。数値へ変換した結果を足しているので、表示は\code{9}（$8+0+1$）になります。
 
@@ -799,9 +792,7 @@ bend examples/45_binary_file.bend
 
 このプログラムは\code{sample_bytes.bin}を作り、\code{[0, 10, 13, 255]}という四つの値を順に書き込みます。開き直して\code{File.read_bytes}で読み込んだ後、要素の個数を表示するので結果は\code{4}です。
 
-\begin{lstlisting}[caption={バイト列を書き込む部分}]
-File.write_bytes(file, [0, 10, 13, 255])
-\end{lstlisting}
+直前のコードの29〜30行目で\code{File.write_bytes(file, [0, 10, 13, 255])}を呼び出しています。
 
 \code{File.write_bytes}の引数は\code{List<&2, U32>}ですが、一つのバイトとして書く値は0〜255です。\code{0}はNUL、\code{10}は改行、\code{13}は復帰、\code{255}は文字として表示できるとは限らない値です。\textbf{4バイトと4文字は同じではありません。} テキスト用の\code{File.read}で表示するのではなく、バイナリ用APIを選びます。
 
@@ -845,11 +836,7 @@ bend examples/54_binary_chunks.bend
 
 Bendコードは、各回の\code{File.read_bytes}が返す\code{File}と\code{Result}を受け取ります。成功したら\code{List.length}を表示し、\textbf{返された新しいハンドル}を次の読み取りへ渡します。最後は\code{File.close}で閉じ、失敗時にも受け取ったハンドルを閉じます。読み取り位置を引き継ぐため、同じ先頭2バイトを4回読むのではありません。
 
-\begin{lstlisting}[caption={一回分の読み取りと次の処理（抜粋）}]
-second: File & Result<&1, &1, U32 & String, List<&2, U32>> <-
-  File.read_bytes(file, 2)
-after_second(second)
-\end{lstlisting}
+直前のコードの52〜54行目では、2回目の読み取り結果を\code{after_second}へ渡します。
 
 テストではPython 3が長さ0〜5バイトの通常ファイルを作り、Bendの型検査と実行結果を照合しています。各行は一回の読み取りで返った\textbf{バイト数}です。
 \begin{lstlisting}[language={},caption={通常ファイルの長さと4回の読み取り結果（CI検証済み）}]
@@ -883,13 +870,7 @@ length  first  second  third  fourth
 環境変数はOSや起動方法によって変化します。\code{IO.get_env("PATH")}はパス検索の設定を読む例ですが、必ず値があると仮定してはいけません。
 \sample{19_environment.bend}{環境変数を読み取り長さを表示する}
 実行するには \code{bend examples/19_environment.bend} を使います。
-\begin{lstlisting}[caption={環境変数がない場合にも備える}]
-match value:
-  case Done{s}:
-    String.length(s)
-  case Fail{problem}:
-    0n
-\end{lstlisting}
+直前のコードの5〜9行目では、取得できなかった場合を\code{Fail}で区別しています。
 
 \code{IO.get_env}の結果は\code{Result}です。\code{Done}の場合は文字列を受け取り、\code{Fail}の場合は例のように既定動作へ分岐できます。エラー内容が必要なら、\code{Fail}の値を捨てずに利用します。環境変数の中身をそのままログに出すと、パスワードなどの機密情報を漏らす可能性があります。この例では値そのものではなく長さだけを出力します。
 
@@ -951,13 +932,7 @@ IO.print(Nat.show(Nat.sub(finish, start)))
 \begin{lstlisting}[language={},caption={三種類の待機を測る}]
 bend examples/55_clock_intervals.bend
 \end{lstlisting}
-\begin{lstlisting}[caption={時計の生の値を二つとも表示する部分（抜粋）}]
-a: Nat <- IO.now()
-Unit <- IO.sleep(0)
-b: Nat <- IO.now()
-Unit <- IO.print(Nat.show(a))
-Unit <- IO.print(Nat.show(b))
-\end{lstlisting}
+直前のコードの7〜11行目では、待機時間0の前後の時計をそのまま表示します。
 
 プログラムは同じ形を0・20・100ミリ秒の順で実行し、\textbf{合計6行の自然数}を表示します。1・2行目、3・4行目、5・6行目がそれぞれ待機前後の値です。時刻そのものは実行ごとに変わるので、固定の6個の数値を正解とはしません。
 
@@ -978,10 +953,7 @@ request(ms)   observed condition
 \code{IO.random_u32()}の型は\code{IO(Result<..., U32>)}であり、単に\code{U32}が返るわけではありません。外部機能が失敗する可能性を明示するためです。\code{IO.try}を使うと成功した\code{U32}を取り出せますが、失敗したときは後続の\code{IO.print}へは進みません。
 \sample{11_random_io.bend}{乱数を取得して表示する}
 実行するには \code{bend examples/11_random_io.bend} を使います。
-\begin{lstlisting}[caption={成功した乱数だけを取り出す}]
-random_value: U32 <- IO.try(U32, IO.random_u32())
-IO.print(U32.show(random_value))
-\end{lstlisting}
+直前のコードの6〜7行目で取得と表示を順につなぎます。
 
 この例は毎回値が変化するため、数値そのものを固定して比較するテストには不向きです。ソルバーの正しさは固定した盤面でテストし、ランダム盤面の生成はその後に確認しましょう。
 
@@ -1003,11 +975,7 @@ IO.print(U32.show(random_value))
 Bend 2の\code{IO.fork}はIO計算を開始し、その結果を受け取るための\code{Chan}を返します。\code{IO.join}はそのチャネルから結果を待ちます。まずは複雑な並行処理ではなく、確実に7が返ってくる小さな仕事で型を確認します。
 \sample{21_io_fork.bend}{IO計算を開始し結果を受け取る}
 実行するには \code{bend examples/21_io_fork.bend} を使います。
-\begin{lstlisting}[caption={結果を受け取るチャネルを使う}]
-chan: Chan(U32) <- IO.fork(U32, IO.pure(U32, 7))
-value: U32 <- IO.join(U32, chan)
-IO.print(U32.show(value))
-\end{lstlisting}
+直前のコードの6〜8行目を追い、開始・待機・表示の順序を確認しましょう。
 
 
 実行結果は7です。\code{IO.pure(U32,7)}は外部に作用せず7を返します。ここで確認したのは\textbf{計算を開始して結果を受け取れること}であり、CPUコアの使用数や速度ではありません。
@@ -1156,13 +1124,7 @@ TCPでは、受け取る側が\code{TCP.listen}で待ち受け、\code{TCP.accep
 
 \sample{27_tcp_connect.bend}{TCP接続の成功と失敗を区別する}
 実行するには \code{bend examples/27_tcp_connect.bend} を使います。
-\begin{lstlisting}[caption={成功なら閉じ、失敗なら理由を表示する}]
-match r:
-  case Done{socket}:
-    Socket.close(socket)
-  case Fail{reason}:
-    IO.print("No TCP listener at this address")
-\end{lstlisting}
+直前のコードの5〜9行目の\code{match}で接続結果を処理しています。
 
 \code{TCP.connect}が返す\code{Result}を\code{match}で処理します。\code{Done}には利用できる\code{Socket}が、\code{Fail}にはエラー情報が入ります。接続に成功した分岐では\code{Socket.close}を呼びます。これは接続の成否を確かめる最小例です。ポート1で待ち受ける相手がいれば成功する可能性もあり、\textbf{失敗を保証する例ではありません}。送受信の方法そのものは、まだ試していません。
 
@@ -1637,11 +1599,7 @@ None
 
 \code{toggle}は、三つの状態それぞれで動きを決めます。次の\code{law toggle_twice}は、「どんな\code{Cover}型の値でも、二回操作すれば同じ値になる」と宣言しています。
 
-\begin{lstlisting}[caption={任意の状態に対する旗操作の法則}]
-law toggle_twice:
-  for c: Cover
-  {toggle(toggle(c)) == c : Cover}
-\end{lstlisting}
+直前のコードの17〜19行目が法則の宣言です。\code{toggle(toggle(c)) == c}を要求しています。
 
 \code{for c: Cover}は特定の一例ではなく、\code{Cover}の任意の値を指します。続く\code{def toggle_twice(c)}では、\code{match}で三通りに分け、\code{{==}}で等式を確かめています。この\code{{==}}は「なんとなく同じ」という印ではなく、その場の等式が成立することを証明として示す記法です。
 
@@ -1708,11 +1666,7 @@ bend examples/24_bool_proofs.bend --verdict
 
 まず\code{law times_zero}を見てください。
 
-\begin{lstlisting}[caption={任意の自然数に対する乗算の法則}]
-law times_zero:
-  for x: Nat
-  {Nat.mul(x, 0n) == 0n : Nat}
-\end{lstlisting}
+直前のコードの5〜7行目が自然数に関する法則です。
 
 この\code{for x: Nat}があるため、0や3だけを検査する法則ではありません。続く証明の\code{case 0n}は最初の値、\code{case 1n+p}は次の値を表しています。
 
@@ -2399,44 +2353,9 @@ def replay(commands: List<String>, stage: Start.Stage) -> Start.Stage:
 \exercise{まず\code{c0 f1 f1}、\code{c0 c1 f2}、\code{c0 c16}、\code{c0 r}の結果を予想し、実行してみましょう。次に\code{cli_replay.bend}の\code{cell_symbol}で旗の表示文字を別の記号に変えてみましょう。地雷の位置や勝敗の判定に変更が不要なのはなぜか、説明してみましょう。}
 
 \section{GUIからゲームの規則へ入力を渡す}
-この節の4×4 GUIは、入力と描画を理解するための比較用実習です。10×10の完成版を先に動かしたい場合は、本章の通知付きGUIの節へ進んでください。
-ここまでに、文字列で一手を表すCLIと、イベントを受け取る\code{App}を学びました。この二つは別のゲームを作る方法ではありません。\textbf{同じゲームの規則を、異なる入力方法から呼び出す}という関係です。
+CLIとGUIは入力方法が違うだけで、地雷判定や勝敗の規則は共通です。完成版ではマウスの座標からマスの番号を求め、純粋なゲームの操作へ渡します。まずは4×4盤面でこの接続を考えましょう。
 
-配布 ZIPの\file{examples/minesweeper/}には、先ほどのCLIのほかに\code{gui.bend}を収録しました。こちらは実際のウィンドウへ4×4盤面を描き、マウスで操作するアプリです。CLIと同じ\code{Start.click}・\code{Session.mark}を利用します。ゲームの地雷判定をGUI側へ重複実装していない点に注目してください。
-
-\subsection{まず起動してみる}
-GUIは画面を開ける環境が必要です。LinuxではBend 2のGUI実行にX11の開発用ライブラリが必要な場合があります。導入済みのデスクトップ環境から、次の順で試してみましょう。
-
-\begin{lstlisting}[language={},caption={ネイティブGUIをビルドして実行する}]
-bend examples/minesweeper/gui.bend --check-only
-bend examples/minesweeper/gui.bend -o minesweeper
-./minesweeper
-\end{lstlisting}
-
-ビルドに必要なOS側のライブラリが見つからないときは、\href{https://github.com/bendlang/bend/blob/main/guide/GUIDE.md}{Bend公式ガイド}で、そのOS向けの依存関係を確認してください。Linuxでは\code{libx11-dev}が必要です。4×4 GUIと完成版の検証範囲は付録Aで区別しています。
-
-ウィンドウは256×256画素で、4×4盤面を描きます。各マスは64×64画素です。表示を次のように読んでください。
-
-\begin{center}
-\begin{tabularx}{\linewidth}{@{}L{43mm}X@{}}
-\toprule
-操作・表示 & 意味\\\midrule
-左クリック & 隠れたマスを公開する。最初のクリックは安全になる\\
-右クリック & ゲーム開始後、隠れたマスに旗を付ける／外す\\
-\code{R}キー & 初期配置に戻し、新しいゲームを始める\\
-\code{Esc}キー & ウィンドウを閉じる\\
-灰色のマス & まだ公開していない\\
-赤い印 & 地雷だと推測して立てた旗\\
-明るいマスと数字 & 公開済みのマスと周囲の地雷の個数\\
-格子線が緑／赤 & 勝利／敗北を表す。進行中は暗い色\\
-\bottomrule
-\end{tabularx}
-\end{center}
-
-数字はBendの\code{Image}だけで描いた小さな7セグメント表示です。専用のフォントや画像ファイルを読み込んでいるわけではありません。画面の描画状態は、表示される\code{Square}から計算しています。
-
-\subsection{クリック位置を番号へ直す}
-第14章の例は8×8盤面を扱いましたが、今回は4×4です。64画素単位で列と行を求め、\code{4 * row + column}という添字に変換します。
+4×4では1マスが64×64画素、盤面全体が256×256画素です。第14章で扱った8×8盤面の式は、幅とマスの大きさを置き換えるだけで使えます。
 
 \begin{lstlisting}[caption={256画素の画面から4×4の添字へ変換する}]
 def cell_at(+x: U32, +y: U32) -> Maybe<&2, U32>:
@@ -2445,94 +2364,53 @@ def cell_at(+x: U32, +y: U32) -> Maybe<&2, U32>:
     x, y)
 \end{lstlisting}
 
-ここで\code{cell_if_valid}は、範囲内なら\code{y / 64 * 4 + x / 64}を返し、範囲外なら\code{None}を返す関数です。マスが表示されない位置を無理に番号0へ変換しない理由は、クリックした場所とゲーム内のマスを正確に対応させるためです。
+\code{cell_if_valid}は範囲内なら\code{y / 64 * 4 + x / 64}、範囲外なら\code{None}を返します。例えば(63,0)は0番、(64,0)は1番、(255,255)は15番、(256,0)は範囲外です。
 
-例えば画素\code{(63,0)}は番号0、\code{(64,0)}は番号1、\code{(255,255)}は番号15です。\code{(256,0)}は画面の外なので\code{None}です。これらの境界は実際のGUIを開かず、別のBendプログラムからも検査しています。
+4×4の\code{gui.bend}では、\code{Event}を\code{Start.Stage}の操作へ変換します。左クリックなら\code{Start.click}、右クリックなら\code{Session.mark}を呼び出し、終了時は\code{None}を返します。マウスボタンを押したときだけ操作するため、離したときに同じ操作が二重に起こることはありません。番号0を左、1を右とする環境を想定しています。
 
-\subsection{イベントを純粋な規則へつなぐ}
-マウスボタンが押されたら、範囲内の番号を取り出し、左クリックなら\code{Start.click}、右クリックなら\code{Session.mark}へ渡します。キー\code{R}では\code{Start.new}へ戻ります。ウィンドウの終了と\code{Esc}では、次の状態を\code{None}として返します。
-
-\begin{lstlisting}[caption={イベントをゲームの操作に変換する}]
-def event(e: Event, stage: Start.Stage) -> Maybe<Start.Stage>:
-  match e:
-    case Close{}:
-      None{}
-    case Key{27, True{}}:
-      None{}
-    case Key{114, True{}}:
-      Some{Start.new(33)}
-    case Mouse{x, y, button, True{}}:
-      Some{pointer(stage, x, y, button)}
-    case _:
-      Some{stage}
-\end{lstlisting}
-
-ここでは\code{button == 0}が左クリック、\code{button == 1}が右クリックに対応する環境を想定しています。ボタン番号と実際の操作の対応は、対象のデスクトップ環境で確認してください。押下時だけ更新し、左・右以外のボタンと初手前の右クリックでは状態を変更しません。押して離すときの二重更新も避けられます。
-
-\subsection{画像を作り直してもゲームの状態は失わない}
-\code{App}の\code{view}は、現在の状態から描画用\code{Image}を作ります。第3章の配列の受け渡しをここで応用します。しかし盤面の\code{Array}は自由にコピーできる値ではありません。そこで\code{Array.clone}を使い、一方を次のゲーム状態に保持し、もう一方を表示用の\code{List}へ変換します。
+\code{App}の\code{view}は現在のゲーム状態を保持しながら画像を返します。アフィンな配列を表示用にも使うには、複製を明示します。
 
 \begin{lstlisting}[caption={Arrayを保持しつつ描画データを得る}]
 active_view(mines, phase, Array.clone(Game.Square, cells))
 \end{lstlisting}
 
-\code{gui.bend}では、表示するマスをそれぞれ\code{Pix}と\code{Qua}からなる小さな画像へ変換し、16マスを四分木に組み立てます。画面の数字と色は公開状態から決まり、\textbf{描画関数が内部の地雷マスクを表示して答えを漏らすことはありません}。
+複製の一方を状態へ戻し、もう一方を\code{Array.to_list}で表示用のリストへ変換する考え方は、10×10でも共通です。実際の10×10のコードは後の節で読みます。
 
-GUI用の処理を追加しても、地雷数の計算や0領域の探索を新しく書き直さなかった点が、これまでに学んだ\term{純粋関数とIOの分離}の効果です。
+\subsection{発展：小さな4×4 GUIで試す}
+この比較用GUIの実行は任意です。完成版を遊ぶために別のGUIを起動する必要はありません。Linuxのデスクトップ環境で試す場合は\code{libx11-dev}を用意します。
 
-\exercise{\code{gui.bend}の\code{cell_at}で、座標\code{(0,0)}・\code{(63,0)}・\code{(64,0)}・\code{(255,255)}・\code{(256,0)}が何を返すか予想してみましょう。次にウィンドウを起動し、最初の左クリック、旗の付け外し、敗北後の操作、\code{R}によるリセットを確かめてみましょう。画面を開けない環境では、\code{gui_smoke.bend}（配布 ZIP には含まれないリポジトリ限定の検証用ソース）をリポジトリから参照してみましょう。}
+\begin{lstlisting}[language={},caption={比較用4×4 GUIの起動}]
+bend examples/minesweeper/gui.bend --check-only
+bend examples/minesweeper/gui.bend -o minesweeper
+./minesweeper
+\end{lstlisting}
+
+灰色は未公開、赤い印は旗、明るいマスと数字は公開状態です。格子線が緑なら勝利、赤なら敗北です。数字は\code{Image}で作った7セグメント表示です。
+
+\exercise{(63,0)、(64,0)、(255,255)、(256,0)の結果を紙で確かめましょう。4×4 GUIを起動できる場合は、初手、旗、敗北後の入力、Rによるリセットを試してみましょう。}
 
 \section{時間・リセット・保存は境界の仕事}
-この節では小さな4×4 CLIで履歴の保存形式を学びます。実際に遊ぶ10×10 GUIには後半で説明する保存処理を使います。
-経過時間は現在時刻を読むIOと、時刻の差を計算する純粋関数に分けます。ゲーム終了時に時間を止め、リセット時に新しい開始時刻を設定します。リセットは公開済みのマスを空に戻す操作なので、「クリックで公開済み集合が減らない」という不変条件を無条件に適用してはいけません。
+リセットは新しいゲームを始める操作です。クリックで公開済みの集合が減らないという不変条件は、リセットには適用できません。また時計を使う機能を追加する場合は、現在時刻を読むIOと、経過時間を求める純粋な計算を分けます。完成版の保存対象は初期シードと操作履歴であり、経過時間は含みません。
 
-\subsection{状態全体を保存する前に、操作履歴を保存しよう}
-「ゲームを保存する」と聞くと、16マスの情報や地雷マスクをそのままファイルへ書き込みたくなります。しかし、まずは\textbf{初期状態が固定されていれば操作列を再生するだけで同じ状態へ戻れる}ことを利用してみましょう。
+初期状態と操作列が同じなら、同じ規則を順番に適用してゲームを復元できます。盤面を丸ごと保存する必要はありません。この考え方を、まず固定した初期状態を使うCLIで確かめます。
 
-\code{cli_save.bend}は、前節のCLIに対して、\code{File.open}・\code{File.write}・\code{File.read}・\code{File.close}を使った保存・復元を追加した教材です。例の固定初期配置は、これまでと同じ地雷マスク33です。
+\subsection{発展：4×4のCLIで履歴を保存する}
+\code{cli_save.bend}は地雷マスク33から始める小さな実習です。次のコマンドを実行すると\code{minesweeper_save.txt}に操作が記録され、別の起動で復元できます。
 
 \begin{lstlisting}[language={},caption={操作列の保存と読み戻し}]
 bend examples/minesweeper/cli_save.bend save c0 f1
 bend examples/minesweeper/cli_save.bend load
 \end{lstlisting}
 
-最初のコマンドで、実行した\textbf{カレントディレクトリ}に\code{minesweeper_save.txt}が作られます。二つ目のコマンドは別の起動ですが、保存した\code{c0}と\code{f1}を初期状態から再生して、次のように表示します。
-
-\begin{lstlisting}[language={},caption={保存から復元した盤面}]
-Playing
-2 F . .
-. . . .
-. . . .
-. . . .
-\end{lstlisting}
-
-ファイルの内容は、人間が読める短い一行です。
+復元後は左上の数字2とその右隣の旗が表示されます。
 
 \begin{lstlisting}[language={},caption={保存形式の例}]
 BEND2-SAVE-1|c0|f1|END
 \end{lstlisting}
 
-先頭の\code{BEND2-SAVE-1}は\term{保存形式のバージョン}、続く\code{c0}と\code{f1}が操作列、最後の\code{END}が終端です。区切り文字を\code{|}に固定し、コマンドに区切り文字を含める入力は拒否します。これにより、どこまでが一つの操作かを解釈できます。
+この形式では版番号、操作列、終端を検査してから再生します。未知の操作、範囲外の番号、不正な終端、長すぎる入力は拒否し、読み書きに失敗しても取得済みのハンドルを閉じます。10×10の完成版では、この考え方をシード付きの形式へ発展させます。
 
-\subsection{ファイルの中身は信用しない}
-ファイルは、編集されたり、途中で破損したりする可能性があります。\code{cli_save.bend}の読み込みでは、次のような検証をしてから一手も再生しないようにしています。
-
-\begin{enumerate}[leftmargin=*]
-\item 保存形式のバージョンが一致するかを調べます。
-\item 最後の\code{END}が正しい位置にあり、その後に余分な文字列がないかを確かめます。
-\item 各操作が\code{c0}〜\code{c15}、\code{f0}〜\code{f15}、\code{r}のいずれかか検査します。
-\item ファイルの長さと保存できる操作数に上限を設け、無制限の読み込みを避けます。
-\end{enumerate}
-
-条件に合わない場合は、\code{IO.die}でエラーを報告します。誤ったコマンドを黙って読み飛ばし、別の盤面として復元したふりをしてはいけません。
-
-ファイルの取得・読み書きは失敗することがあります。第7章で学んだように、読み書きの結果が\code{Done}でも\code{Fail}でも、取得済みのハンドルを\code{File.close}へ渡します。
-
-\begin{pointbox}
-\textbf{保存方式の制限：} この例が復元できるのは、\textbf{固定初期地雷マスク33からのCLI操作履歴}です。ランダムに生成した別の盤面、実際にGUIでクリックした途中状態、経過時間をこの方法で保存しているわけではありません。これらを扱う場合は、初期配置や時刻なども含むバージョン付きの保存形式へ拡張し、復元時の整合性を検査する必要があります。
-\end{pointbox}
-
-\exercise{まず\code{save c0 f1 f1}で保存し、\code{load}すると旗がどこにも残らないことを確かめてみましょう。次に\code{minesweeper_save.txt}の最後の\code{END}を削除し、読み込みが失敗することを確認してみましょう。保存の失敗時にもファイルハンドルを閉じる必要がある理由を説明してみましょう。}
+\exercise{CLIで保存する場合は\code{save c0 f1 f1}と\code{load}を試し、旗が残らない理由を説明しましょう。最後のENDを削除した場合に読み込みが失敗する理由も考えましょう。この比較実習を行わなくても、後の完成版で保存・復元を学べます。}
 
 \section{10×10盤面を二手で最後まで動かす}
 \code{game = Game.click(game, 0)}のような記述では、右辺がそれまでの値を使い、左辺は次の値を同じ名前で束縛します。別名を付けて\code{game1}、\code{game2}と進める方法と同じように、古い値を無断で再利用しないことが重要です。
@@ -2587,66 +2465,59 @@ bend examples/minesweeper/nxn_playthrough.bend
 同じ終局状態になるか確かめてみましょう。}
 
 \section{10×10のGUIで初手生成と描画を分ける}
-4×4の例では、最初から地雷マスク33を持つ盤面を使いました。
-しかし10×10の新しい実習では、\textbf{最初の左クリックが決まるまで地雷を生成しません}。
-この違いを守るため、クリックを解釈する処理と画面を描く処理を別々に作ります。
+完成版では初めから地雷の位置を持つのではなく、最初の左クリックが決まったときに地雷を配置します。\code{nxn_lazy_game.bend}の\code{Fresh}は盤面の幅、地雷数、シードだけを保持します。この状態を画面へ表示するだけでは、まだ地雷を作りません。
 
-\code{examples/minesweeper/nxn_lazy_game.bend}の\code{Fresh}は、
-盤面の幅・地雷数・乱数の種だけを保持します。
-\code{nxn_gui_adapter.bend}は画面座標をマス番号に変換し、
-左クリックをゲームの\code{click}、右クリックを\code{mark}へ渡します。
-\code{nxn_gui_events.bend}は\code{Event}の押下と解放を区別し、
-\code{R}でリセット、\code{Esc}で終了するための値を返します。
-これらはウィンドウを開かずに調べられる純粋な部分です。
+完成版が使う\code{nxn_gui_adapter.bend}では、4×4で使った座標変換を盤面の幅で一般化します。次のコードは配布ファイルからの抜粋です。
 
-最後に\code{App.run}へ渡す入口を作ります。
-次の二つの関数は同梱の\code{nxn_gui_app.bend}から抜き出したものです。
+\begin{lstlisting}[caption={盤面の幅を引数にして座標を変換する}]
+def index_if_valid(valid: Bool, n: U32, x: U32, y: U32) -> Maybe<&2, U32>:
+  match valid:
+    case True{}:
+      Some{((U32.div(y, 32) * n + U32.div(x, 32)) : U32)}
+    case False{}:
+      None{}
 
-\begin{lstlisting}[caption={状態を保持して描画し、イベントを渡す}]
-def view(game: Lazy.Game) -> Lazy.Game & Image:
-  Render.view(game)
-
-def tick(events: List<Event>, game: Lazy.Game) -> IO(Maybe<Lazy.Game>):
-  Events.tick(events, game, 20261029)
+def cell_at(+n: U32, +x: U32, +y: U32) -> Maybe<&2, U32>:
+  index_if_valid(
+    Bool.and(U32.is_lt(x, (n * 32 : U32)),
+             U32.is_lt(y, (n * 32 : U32))), n, x, y)
 \end{lstlisting}
 
-\code{Render.view}は\code{Lazy.Game}と\code{Image}の組を返します。
-内部の地雷配置を描画関数へ直接渡すのではなく、\code{Hidden}、
-\code{Flag}、\code{Open}という\textbf{公開済みのマスの状態}から色を決めます。
-描画用に\code{Array.clone}を使うのは、元のゲーム状態を次の操作へ残すためです。
+10×10の盤面は左上320×320画素に収まり、ウィンドウ全体は512×512画素です。(319,319)は99番、(320,0)は余白です。範囲内の左クリックを\code{Lazy.click}、右クリックを\code{Lazy.mark}へ渡します。
+
+描画側の\code{nxn_gui_render.bend}では、ゲームの状態と画像を組にして返します。プレイ中の状態には公開状態を格納した配列があるので、次の二つの関数で複製を受け渡します。
+
+\begin{lstlisting}[caption={配列を保持しながら公開状態から画像を作る}]
+def view_cloned(n: U32, mines: Words.MineWords, phase: Step.Phase,
+                pair: Array<Game.Square> & Array<Game.Square>) -> Step.Session & Image:
+  (keep, inspect) = pair
+  (Step.Session{n, mines, keep, phase},
+   picture(4n, 0, 0, shared_squares(Array.to_list(Game.Square, inspect))))
+
+def view_session(session: Step.Session) -> Step.Session & Image:
+  match session:
+    case Step.Session{n, mines, cells, phase}:
+      view_cloned(n, mines, phase, Array.clone(Game.Square, cells))
+\end{lstlisting}
+
+\code{keep}は次の操作のために保持し、\code{inspect}だけを表示に使います。\code{picture}が受け取るのは公開状態のリストであって、真の地雷配置ではありません。\code{Fresh}の場合には別の\code{fresh_picture()}で画像を作ります。
 
 \begin{lstlisting}[language={},caption={画面を開かずに描画色を調べる}]
 bend examples/minesweeper/nxn_gui_render.bend
 8689825
 \end{lstlisting}
 
-\code{8689825}は、開始前の左上マスの内側を表す色の整数値です。
-画面を表示した結果ではありません。10×10の盤面は1マス32画素なので、
-有効な領域は左上の320×320画素です。
-ウィンドウ全体は512×512画素で、残りは余白として扱います。
-たとえば\code{(319,319)}は99番のマスですが、
-\code{(320,0)}は余白なのでクリックしてもゲームを変えません。
+8689825は未公開マスの色を表す整数です。ウィンドウを開いた結果ではありません。このように、座標の計算と画像の生成を画面の外で試せるようにすると、問題の切り分けがしやすくなります。
 
-\begin{lstlisting}[language={},caption={GUIの型検査とデスクトップでの起動例}]
-bend examples/minesweeper/nxn_gui_app.bend --check-only
-bend examples/minesweeper/nxn_gui_app.bend -o minesweeper10
-./minesweeper10
+完成版を組み立てる前に、型検査も試せます。
+
+\begin{lstlisting}[language={},caption={完成版の型検査}]
+bend examples/minesweeper/nxn_gui_status_app.bend --check-only
 \end{lstlisting}
 
-一行目はGUIの入口が型検査を通るか調べます。
-二行目以降は\textbf{GUIが利用できるデスクトップ環境で試すためのコマンド}です。
-Linuxでは\code{libx11-dev}などの環境依存ライブラリが必要です。
+\code{nxn_gui_app.bend}は保存・通知を除いた比較用入口であり、通常の学習では起動する必要はありません。次の節では完成版に必要な操作履歴と保存処理を学びます。
 
-\begin{pointbox}
-画面を開けない環境でも、描画用のImageと入力処理は検査できます。実際のウィンドウ操作はデスクトップ環境で試しましょう（付録A参照）。
-\end{pointbox}
-
-\exercise{まず\code{nxn_gui_render.bend}の出力を確認してみましょう。
-次に\code{nxn_gui_adapter.bend}を読み、座標\code{(319,319)}と
-\code{(320,0)}がそれぞれどのように扱われるか予想してみましょう。
-GUIを起動できる環境では、最初の左クリックの前後で右クリックの効果が
-違うか、旗を立ててから\code{R}でリセットするとどうなるか試してみましょう。
-実機で試せない場合は、型検査と描画色の実行結果だけを確認しましょう。}
+\exercise{(319,319)と(320,0)の違いを説明し、\code{view_cloned}で配列を二つ受け取る理由を考えましょう。完成版を起動できる環境では初手前後の右クリックとリセットを比較してみましょう。}
 
 \section{10×10のGUIを保存して再開する}
 ゲームを途中で閉じても、同じ盤面から再開できるようにしましょう。4×4のCLIで使った操作の再生を応用し、10×10では初期シードと公開操作を保存します。同じシードと初手なら同じ地雷配置になるため、配列の内部表現を保存する必要はありません。ただし、保存ファイルは正解を秘密にする仕組みではありません。
@@ -3304,6 +3175,7 @@ Linuxで型検査を行い、プログラムを\textbf{3回実行}して表の�
 数字の正しさ、旗付きマスの扱い、0領域の広がりは独立したPythonの探索でも照合します。\code{flood.bend}と\code{PROOF.bend}はリポジトリ側で参照できます。ここでは4×4の純粋な処理を確かめました。GUIの入力・表示については、本章後半でLinux X11仮想デスクトップで確認した有限の操作例と区別して説明します。
 
 \section*{第21章・4×4 GUI}
+4×4の\code{gui_smoke.bend}はリポジトリ限定の検証用ソースです。10×10 GUIのOS上での有限操作とは別の検査です。
 この4×4 GUIについてCIで確認したのは型検査、Linuxネイティブビルド、13件のヘッドレス入力検査です。4×4のGUI入口のウィンドウ操作・保存復元と、後で扱う10×10通知付きGUIのLinux X11仮想デスクトップでの有限検証は区別します。
 
 \section*{第21章・描画と入力}
