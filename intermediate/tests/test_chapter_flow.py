@@ -6,6 +6,7 @@ still needs human editorial review and its examples need independent runtime CI.
 from pathlib import Path
 import re
 import unittest
+from chapter_identity import LEGACY_TITLES, CURRENT_ORDER
 
 ROOT = Path(__file__).resolve().parents[1]
 TEX = ROOT / "Intermediate_Textbook.tex"
@@ -25,10 +26,14 @@ class ChapterFlowTest(unittest.TestCase):
     def setUpClass(cls):
         source = TEX.read_text(encoding="utf-8")
         body, cls.appendix = source.split(r"\chapter*{付録A：検証環境と保証範囲}", 1)
-        cls.chapters = chapter_blocks(body)
+        cls.physical_chapters = chapter_blocks(body)
+        by_title = dict(cls.physical_chapters)
+        cls.chapters = [(title, by_title[title]) for title in LEGACY_TITLES]
 
     def test_exactly_23_chapters(self):
-        self.assertEqual(len(self.chapters), 23)
+        self.assertEqual(len(self.physical_chapters), 23)
+        self.assertEqual([title for title, _ in self.physical_chapters],
+                         [LEGACY_TITLES[i - 1] for i in CURRENT_ORDER])
 
     def test_every_chapter_has_goal_code_and_exercise(self):
         for number, (title, body) in enumerate(self.chapters, 1):
@@ -121,7 +126,7 @@ class ChapterFlowTest(unittest.TestCase):
 
     def test_gui_4x4_and_10x10_scope_is_explicit(self):
         chapter12, chapter21 = self.chapters[11][1], self.chapters[20][1]
-        for phrase in ("次章でゲームの状態と盤面を作り", "第14章で入力の境界", "第21章"):
+        for phrase in ("次章でゲームの状態と盤面を作り", "第12章で入力の境界", "第17章"):
             self.assertIn(phrase, chapter12)
         self.assertNotIn("Start.Stage", chapter12)
         self.assertIn("付録A", chapter21)

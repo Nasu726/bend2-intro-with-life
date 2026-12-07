@@ -2,6 +2,7 @@
 from pathlib import Path
 import re
 import unittest
+from chapter_identity import chapter_includes_heading
 
 ROOT = Path(__file__).resolve().parents[1]
 
@@ -11,10 +12,7 @@ def text(relative):
 
 
 def chapter(number):
-    source = text("Intermediate_Textbook.tex")
-    parts = re.split(r"(?=^\\chapter\{)", source, flags=re.MULTILINE)
-    chapters = [p for p in parts if p.startswith(r"\chapter{")]
-    return chapters[number - 1]
+    return chapter_includes_heading(text("Intermediate_Textbook.tex"), number)
 
 
 class ParallelAndTargetScopeTest(unittest.TestCase):

@@ -6,6 +6,7 @@ PDF rendering, or an audit of whether the laws fully specify the game.
 from pathlib import Path
 import re
 import unittest
+from chapter_identity import chapter_index
 
 ROOT = Path(__file__).resolve().parents[1]
 CHAPTER = re.compile(r"^\\chapter\{[^}\n]+\}", re.MULTILINE)
@@ -22,6 +23,7 @@ def sections(number: int) -> list[tuple[str, str]]:
     chapters = list(CHAPTER.finditer(tex))
     if len(chapters) != 23:
         raise AssertionError(f"Expected 23 chapters, found {len(chapters)}")
+    number = chapter_index(tex, number) + 1
     start = chapters[number - 1].end()
     end = chapters[number].start() if number < len(chapters) else len(tex)
     body = tex[start:end]

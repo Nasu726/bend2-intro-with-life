@@ -8,6 +8,7 @@ import hashlib
 import re
 import sys
 import unittest
+from chapter_identity import legacy_bodies, chapter_includes_heading
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "scripts"))
 from build_reader_bundle import INTERMEDIATE_EXAMPLES
@@ -112,7 +113,7 @@ class BookStructure(unittest.TestCase):
     def test_chapter22_variable_clues_and_pair_gap_are_in_book(self):
         from build_reader_bundle import INTERMEDIATE_GAME_FILES
         book = BOOK.read_text(encoding="utf-8")
-        chapter = re.split(r"\\chapter\{[^}]+\}", book)[22]
+        chapter = chapter_includes_heading(book, 22)
         for name, result in (("nxn_public_many_fixpoint.bend", "6"),
                              ("nxn_public_pair_gap.bend", "203")):
             self.assertIn("bend examples/minesweeper/" + name, chapter)
@@ -150,7 +151,7 @@ class BookStructure(unittest.TestCase):
     def test_gui_lesson_matches_existing_engine(self):
         text = BOOK.read_text(encoding="utf-8")
         gui = (ROOT / "minesweeper" / "gui.bend").read_text(encoding="utf-8")
-        chapters = re.split(r"\\chapter\{[^}]+\}", text)[1:]
+        chapters = legacy_bodies(text)
         self.assertNotIn("Start.Stage", chapters[11])
         self.assertIn("64×64画素", chapters[20])
         self.assertIn("Start.Stage", chapters[20])
@@ -250,7 +251,7 @@ class BookStructure(unittest.TestCase):
 
     def test_poll_lesson_has_executable_source_and_limits(self):
         book = BOOK.read_text(encoding="utf-8")
-        chapter9 = re.split(r"\\chapter\{[^}]+\}", book)[9]
+        chapter9 = chapter_includes_heading(book, 9)
         self.assertEqual(book.count(r"\sample{53_chan_poll.bend}"), 1)
         for phrase in (r"\section{Pollは「いま待つ必要がある」を表す}",
                        "bend examples/53_chan_poll.bend", "0\n9",
@@ -278,7 +279,7 @@ class BookStructure(unittest.TestCase):
 
     def test_chapters_14_18_23_have_runnable_examples(self):
         book = BOOK.read_text(encoding="utf-8")
-        chapters = re.split(r"\\chapter\{[^}]+\}", book)[1:]
+        chapters = legacy_bodies(book)
         checks = {
             14: ("23_cell_hit_test.bend", "bend hit_check.bend --check-only",
                  "cell_text(pixel_to_cell(x, y))", "show_hit(255, 255)"),

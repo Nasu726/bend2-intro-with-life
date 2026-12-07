@@ -5,6 +5,7 @@ This does not assert new Bend execution, GUI acceptance, or PDF verification.
 from pathlib import Path
 import re
 import unittest
+from chapter_identity import chapter_index
 
 ROOT = Path(__file__).resolve().parents[1]
 CHAPTER = re.compile(r"^\\chapter\{[^}\n]+\}", re.MULTILINE)
@@ -20,6 +21,7 @@ def sections(number: int) -> list[tuple[str, str]]:
     text = read("Intermediate_Textbook.tex")
     chapters = list(CHAPTER.finditer(text))
     assert len(chapters) == 23, len(chapters)
+    number = chapter_index(text, number) + 1
     start = chapters[number - 1].end()
     end = chapters[number].start() if number < len(chapters) else len(text)
     body = text[start:end]

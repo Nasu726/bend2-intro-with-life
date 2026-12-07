@@ -7,6 +7,7 @@ fairness, timeout cancellation, network delivery, or complete TCP framing.
 from pathlib import Path
 import re
 import unittest
+from chapter_identity import chapter_index
 
 ROOT = Path(__file__).resolve().parents[1]
 CHAPTER = re.compile(r"^\\chapter\{[^}\n]+\}", re.MULTILINE)
@@ -18,6 +19,7 @@ def chapter_body(source: str, number: int) -> str:
     headers = list(CHAPTER.finditer(source))
     if len(headers) != 23:
         raise AssertionError(f"Expected 23 chapters, got {len(headers)}")
+    number = chapter_index(source, number) + 1
     start = headers[number - 1].end()
     end = headers[number].start() if number < len(headers) else len(source)
     return source[start:end]

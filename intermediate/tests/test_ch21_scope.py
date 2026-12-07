@@ -6,6 +6,7 @@ from collections import deque
 from pathlib import Path
 import re
 import unittest
+from chapter_identity import chapter_includes_heading
 
 ROOT = Path(__file__).resolve().parents[1]
 
@@ -15,10 +16,7 @@ def source(path):
 
 
 def chapter(number):
-    parts = re.split(r"(?=^\\chapter\{)", source("Intermediate_Textbook.tex"),
-                     flags=re.MULTILINE)
-    chapters = [part for part in parts if part.startswith(r"\chapter{")]
-    return chapters[number - 1]
+    return chapter_includes_heading(source("Intermediate_Textbook.tex"), number)
 
 
 def neighbors(index, n=10):

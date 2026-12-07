@@ -7,6 +7,7 @@ from itertools import combinations
 from pathlib import Path
 import re
 import unittest
+from chapter_identity import chapter_includes_heading
 
 ROOT = Path(__file__).resolve().parents[1]
 
@@ -14,10 +15,7 @@ def read(path):
     return (ROOT / path).read_text(encoding="utf-8")
 
 def sections(number):
-    parts = re.split(r"(?=^\\chapter\{)", read("Intermediate_Textbook.tex"), flags=re.M)
-    chapters = [part for part in parts if part.startswith(r"\chapter{")]
-    assert len(chapters) == 23
-    body = chapters[number - 1]
+    body = chapter_includes_heading(read("Intermediate_Textbook.tex"), number)
     marks = list(re.finditer(r"^\\section\{([^}\n]+)\}", body, flags=re.M))
     return [(m.group(1), body[m.end():marks[i+1].start() if i+1 < len(marks) else len(body)])
             for i, m in enumerate(marks)]

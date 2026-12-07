@@ -7,6 +7,7 @@ the N x N save/restore GUI is a separate chapter-21 implementation.
 from pathlib import Path
 import re
 import unittest
+from chapter_identity import chapter_index
 
 ROOT = Path(__file__).resolve().parents[1]
 CHAPTER = re.compile(r"^\\chapter\{[^}\n]+\}", re.MULTILINE)
@@ -18,6 +19,7 @@ def chapter_sections(source: str, number: int) -> list[tuple[str, str]]:
     chapters = list(CHAPTER.finditer(source))
     if len(chapters) != 23:
         raise AssertionError(f"Expected 23 chapters, got {len(chapters)}")
+    number = chapter_index(source, number) + 1
     start = chapters[number - 1].end()
     end = chapters[number].start() if number < len(chapters) else len(source)
     body = source[start:end]

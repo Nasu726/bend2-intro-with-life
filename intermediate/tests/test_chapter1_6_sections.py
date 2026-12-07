@@ -118,7 +118,7 @@ class FirstSixChaptersReview(unittest.TestCase):
     def test_chapter6_io_and_pure_game_boundary(self):
         text = "\n".join(body for _, body in self.chapters[6])
         for phrase in ("IO(Unit)", "IO.args()", "IO.try", "Result", "純粋関数",
-                       "IO.pure", "第7章", "第8章", "第9章"):
+                       "IO.pure", "第7章", "第8章", "第19章"):
             self.assertIn(phrase, text)
         self.assertIn("./count_args alpha beta\n3", text)
         args = source("08_args.bend")
