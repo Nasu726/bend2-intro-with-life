@@ -183,10 +183,10 @@ VI（19〜23章） & 並行処理、通信、並列計算、外部連携を必�
 \begin{longtable}{@{}L{43mm}p{103mm}@{}}
 \toprule 用語 & この本での意味\\\midrule\endhead
 \term{標準ライブラリ} & 言語に用意されたデータ構造や関数の集まり。Bend 2では\code{Base}に含まれます。\\
-\term{ハンドル} & ファイルや通信など、外部の資源を操作するための値です。使い終えたら閉じる必要があります。\\
+\term{ハンドル} & ファイルや通信など、外部の資源を操作するための値です。資源に応じて、最後に閉じるなどの処理が必要です。\\
 \term{純粋関数} & 同じ入力に同じ値を返し、画面やファイルなどの外部状態に作用しない処理です。\\
 \term{結果型} & 成功・失敗を値として表す型です。値の有無を表す\code{Maybe}とは用途を区別します。\\
-\term{代数的データ型} & 複数の構成子やフィールドを組み合わせて値を表す型。第5章で直和型・直積型と関連付けます。\\
+\term{代数的データ型（ADT）} & 構成子による選択と、フィールドの組み合わせで値を表す型。第5章で直和型・直積型と関連付けます。\\
 \term{高階関数} & 関数を引数に取る、または関数を返す関数。第3章の\code{map}などで使います。\\
 \term{不変条件} & ある操作の前後を通じて保たれるべき性質です。\\
 \term{公開情報} & マインスイーパーでプレイヤーに見えている数字や状態です。隠れた地雷配置とは区別します。\\
@@ -508,7 +508,7 @@ bend examples/50_set_from_list.bend
 
 直前のコードの18〜20行目、\code{show_first}を見てください。
 
-Bend 2では、\code{Map.has}の計算結果をその場で分解できない場面があります。この例では結果を補助関数\code{show_first}の\textbf{引数}へ渡してから、集合と真偽値を取り出します。続く\code{show_second}も同様です。返された組を補助関数の引数として受け渡すための二つの小さな関数です。数量指定の詳しい意味は第5章で学びます。
+Bend 2では、\code{Map.has}の計算結果をその場で分解できない場面があります。この例では結果を補助関数\code{show_first}の\textbf{引数}へ渡してから、辞書と真偽値を取り出します。続く\code{show_second}も同様です。返された組を補助関数の引数として受け渡すための二つの小さな関数です。数量指定の詳しい意味は第5章で学びます。
 
 \code{"wins"}は存在するので真、\code{"losses"}は存在しないので偽です。二つの判定を別々に表示します。\code{Map.get}を既定値0で呼んだ場合、登録済みの0と未登録のキーの両方で0が返ります。だからこそ、\textbf{値を読み出すことと、キーの存在を確かめることは違う}のです。
 
@@ -534,7 +534,7 @@ Map size: 1
 
 最初に\code{"wins" = 7}、\code{"games" = 10}を保存します。その後、\code{Map.set}で\code{"wins"}を8に上書きし、\code{Map.del}で\code{"games"}を削除します。残るのは\textbf{\code{"wins" = 8}という一組}です。
 
-直前のコードの27〜28行目で上書きと削除を行います。
+掲載コードの27〜28行目で上書きと削除を行います。
 
 最後に\code{Map.get}で勝利数8を、\code{Map.has}で削除済みキーの存在判定\code{False{}}を、\code{Map.size}で要素数\code{1n}を調べます。\code{after_get}と\code{after_has}は\textbf{返されたMapを次の検査へ渡す}ための小さな関数です。それぞれ値・存在判定・要素数なので、出力も別々にします。
 
@@ -601,7 +601,7 @@ Fail: an open square cannot be flagged
 
 この例では左側に\code{U32}、右側に\code{String}を入れられます。\code{meaning}は\code{Inl}なら数値をそのまま返し、\code{Inr}なら文字列の長さを\code{U32}に変換して返します。\code{main}は\code{Inl{7}}を渡すため、結果は7です。
 
-このように二つの選択肢のいずれかを表す型は、一般に\term{直和型}（sum type）と呼ばれます。\code{Either}や\code{Maybe}、\code{Result}は代数的データ型の例です。ここで\code{Result}との違いを整理しましょう。\code{Either}の左右には、成功・失敗という意味は最初から付いていません。\code{Result}はその区別を明確にしたいときに選びます。型を選ぶ際は、\textbf{値が二つ必要なのか、二者択一なのか、失敗の理由を表したいのか}を考えます。
+このように二つの選択肢のいずれかを表す型は、一般に\term{直和型}（sum type）と呼ばれます。\code{Either}や\code{Maybe}、\code{Result}は代数的データ型（ADT）の例です。ここで\code{Result}との違いを整理しましょう。\code{Either}の左右には、成功・失敗という意味は最初から付いていません。\code{Result}はその区別を明確にしたいときに選びます。型を選ぶ際は、\textbf{値が二つ必要なのか、二者択一なのか、失敗の理由を表したいのか}を考えます。
 
 \exercise{\code{main}から右側の\code{Inr}に短い文字列を渡し、返り値を予想してから実行しましょう。}
 
@@ -658,7 +658,7 @@ bend base List.foldl
 \end{tabularx}
 \end{center}
 
-\code{Type}は\code{Kind(&1)}、\code{Data}は\code{Kind(&2)}の略記です。\code{U32}は\code{Data}ですが、変数を普通に宣言すれば高々1回だけ使えます。例えば次のコードを\code{quantity_demo.bend}として保存しましょう。
+\code{Type}は\code{Kind(&1)}、\code{Data}は\code{Kind(&2)}の略記です。\code{&1}のように高々一度使うことを許す制約はアフィン性と呼ばれ、必ず一度だけ使う線形性とは区別します。\code{U32}は\code{Data}ですが、変数を普通に宣言すれば高々1回だけ使えます。例えば次のコードを\code{quantity_demo.bend}として保存しましょう。
 
 \begin{lstlisting}[caption={数値を二度利用する}]
 import Base
@@ -696,7 +696,7 @@ def copies(a: Array<U32>) -> Array<U32> & Array<U32>:
 \sectiongoal{値を計算する処理と、画面・ファイルなど外界に作用する処理を分ける。}
 
 \section{「ゲームの規則」と「画面に出す」は別の仕事}
-前章の\code{flag}は成功・失敗を\code{Result}で表しますが、同じ引数なら同じ結果を返す\textbf{純粋関数}です。ところが、画面に文章を表示する、ファイルを書き換える、乱数を取得するといった操作は、プログラムの外に影響したり、外の状態に左右されたりします。このような\textbf{副作用を伴う計算}を表すために、\code{IO<A>}を使います。
+前章の\code{flag}は成功・失敗を\code{Result}で表しますが、同じ引数なら同じ結果を返す\textbf{純粋関数}です。ところが、画面に文章を表示する、ファイルを書き換える、乱数を取得するといった操作は、プログラムの外に影響したり、外の状態に左右されたりします。このような\textbf{副作用を伴う計算}を表すために、\code{IO(A)}を使います。ここでAは計算の結果の型です。
 
 \code{IO.print("hello")}は\code{IO(Unit)}です。文章を表示する仕事を表し、特に返す値がないことを\code{Unit}で表現しています。対して\code{IO.args()}は\code{IO(List<String>)}です。起動時の引数をリストとして受け取ります。\textbf{IOの括弧の中身は、作用の結果として得る値の型}です。
 
@@ -3163,28 +3163,30 @@ bend examples/17_list_pipeline.bend
 出力\code{3n}を予想できたら、ファイル内の\code{small}と\code{sum}を確認します。第3章で学んだ\code{List.foldl}の実装例をもう一度参照し、変更した条件でも期待値が得られるか試しましょう。ここでの目的は、新しいAPIについても同じ調べ方を使えるようになることです。
 
 \section{機能から探すための索引}
+表の名前は本文で扱う型・関数・記法の代表例です。例えば\code{Map.get}の定義は\code{bend base Map.get}で調べます。\code{law}や\code{import}は言語の記法、\code{--verdict}はコマンドのオプションです。ゲーム固有の名前は配布コードで調べます。
+
 \begin{longtable}{@{}p{28mm}p{57mm}p{54mm}@{}}
 \toprule
 分類 & 主な名前 & 確認すること\\\midrule
 \endfirsthead
 \toprule 分類 & 主な名前 & 確認すること\\\midrule\endhead
-数値（2章） & Nat, U32, F32, Word & 変換と丸め、上限\\
-文字（2章） & Char, String & 分割、解析、文字境界\\
-列・配列（3章） & List, Array & 走査、複製、所有権\\
-辞書・集合（4章） & Map, Set & 文字列キー、検索結果\\
+数値（2章） & Nat, U32, F32, Cmp & 変換、比較、丸め、上限\\
+文字（2章） & Char, String.split, U32.read & 分割、解析、文字境界\\
+列・配列（3章） & List.map, List.foldl, Array.clone & 走査、複製、所有権\\
+辞書・集合（4章） & Map.get, Map.has, Set.has & 文字列キー、検索結果\\
 結果・選択（5章） & Maybe, Result, Either & 値の有無、成功と失敗\\
 組・依存型（5・14章） & Pair, Sigma, Exists & 値と証拠、型の依存\\
 数量（5章） & Kind, Quant, Type, Data & 使用回数と型の制約\\
-IO（6・8章） & IO, Process & 引数、時計、終了コード\\
-File（7章） & File, Byte & ハンドル、分割読込、EOF\\
-通信（20章） & TCP, UDP, Socket & 接続と切断、境界\\
+IO（6・8章） & IO.args, IO.now, Process.run & 引数、時計、終了コード\\
+File（7章） & File.open, File.read_bytes, File.close & ハンドル、分割読み込み、EOF\\
+通信（20章） & TCP.connect, TCP.recv, UDP.send_to & 接続、送受信、境界\\
 並行（19章） & Chan, IO.fork, IO.join, Poll & 同期、待機と終了\\
-GUI（9〜12章） & Image, App, Window, Event & 描画、入力、座標\\
-音声（22章） & Audio & デバイスと書き込み\\
-証明（13〜16章） & law, Equal, Sigma & 仮定と結論、カーネル\\
+GUI（9〜12章） & Image, App.run, Event & 描画、入力、座標\\
+音声（22章） & Audio.open, Audio.write, Audio.close & デバイスと書き込み\\
+証明（13〜16章） & law, --verdict, Sigma & 仮定と結論、カーネル\\
 並列（21章） & Array.atomic.add & CPU・GPU、共有配列\\
 外部連携（22章） & import, C, JavaScript & モジュールと実行環境\\
-統合（17・18章） & Session, Public & ゲーム規則と公開情報\\
+統合（17・18章） & Session, Public & 本書のゲーム用モジュール・型\\
 \bottomrule
 \end{longtable}
 
