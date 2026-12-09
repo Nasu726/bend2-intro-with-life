@@ -1,7 +1,7 @@
-# Exact two-clue region bounds for public N x N Minesweeper constraints.
-# A and B are distinct sorted unknown-neighbor indices from revealed clues.
-# ra/rb are residual mine counts after CERTIFIED mine deductions, never flags.
-# No hidden mine board enters this pure inference kernel.
+# 公開数字2個の制約に対するN×N盤面の領域別地雷数の厳密な上下界。
+# AとBは公開数字の未知近傍の添字を重複なく整列した集合。
+# ra/rbは確定地雷を差し引いた残り地雷数であり、旗は根拠にしない。
+# この純粋な推論処理に真の地雷配置は渡さない。
 import Base
 import ./nxn_public_subset.bend as Subset
 
@@ -26,8 +26,8 @@ def intersection_size(items: List<&2, U32>, +other: List<&2, U32>) -> U32:
     case value <> rest:
       plus_if(Subset.contains(other, value), intersection_size(rest, other))
 
-# Match on a function parameter, not on a computed/local scrutinee.
-# Bend 2.0.39 requires the parameter in a separate helper definition.
+# 計算結果や局所変数でなく、関数の引数をmatchの対象にする。
+# Bend 2.0.39では別の補助関数の引数に渡す必要がある。
 def minimum_if(less: Bool, +a: U32, +b: U32) -> U32:
   match less:
     case True{}:
@@ -68,8 +68,8 @@ def add_mine(+index: U32, state: Scan) -> Scan:
     case Scan{safe, mines}:
       Scan{safe, index <> mines}
 
-# All cells in a region are safe if its maximum mine count is zero.
-# All cells are mines if its minimum equals the region size.
+# 領域内の地雷数の上限が0なら、その領域の全マスは安全。
+# 下限が領域のマス数と一致すれば、全マスが地雷。
 def classify_mine(yes: Bool, +index: U32, state: Scan) -> Scan:
   match yes:
     case True{}:
@@ -90,7 +90,7 @@ def classify(+index: U32, +minimum_mines: U32, +maximum_mines: U32,
   classify_safe(U32.is_eq(maximum_mines, 0), index,
                 minimum_mines, count, state)
 
-# Process B-only cells first; then A. Output order is A followed by B-only.
+# Bだけに属するマスを先に処理し、次にAを処理する。出力順はA、Bだけの順。
 def scan_b_if(belongs_to_a: Bool, +index: U32,
               +y_min: U32, +y_max: U32, +y_count: U32,
               state: Scan) -> Scan:
@@ -137,9 +137,9 @@ def finish(state: Scan) -> Decision:
     case Scan{safe, mines}:
       Deduced{safe, mines}
 
-# Let t be the number of mines in I=A intersection B.
-# max(0, ra-|A\B|, rb-|B\A|) <= t <= min(|I|, ra, rb).
-# Bounds are exact because every integer t in this interval is realizable.
+# 共通部分I=A∩Bに含まれる地雷数をtとする。
+# max(0, ra-|A\B|, rb-|B\A|) <= t <= min(|I|, ra, rb)。
+# この区間の全整数tに対して実現可能な配置があるため、上下界は厳密。
 def bounds_if(contradiction: Bool, +a: List<&2, U32>,
               +b: List<&2, U32>, +ra: U32, +rb: U32,
               +lower: U32, +upper: U32, +i_count: U32,
@@ -175,8 +175,8 @@ def valid(ok: Bool, +a: List<&2, U32>, +b: List<&2, U32>,
     case True{}:
       bounds(a, b, ra, rb, i_count, x_count, y_count)
 
-# Input lists must be duplicate-free, sorted, and derived from PUBLIC clues.
-# Unlike the subset-only kernel, A and B need not contain each other.
+# 入力リストは重複なし・整列済みで、公開数字から得たものに限る。
+# 包含関係だけを扱う規則と違い、AとBに包含関係がなくてもよい。
 def infer(+a: List<&2, U32>, +b: List<&2, U32>,
           +ra: U32, +rb: U32) -> Decision:
   +i_count = intersection_size(a, b)
@@ -195,7 +195,7 @@ def tag(decision: Decision) -> U32:
     case Deduced{safe, mines}:
       1
 
-# A={1,2,3}, B={2,3,4}, residual counts 1 and 2:
-# cell 1 is safe, cell 4 is a mine, while 2 and 3 remain uncertain.
+# A={1,2,3}、B={2,3,4}、残り地雷数が1と2の場合、
+# 1番は安全、4番は地雷、2番と3番は未確定。
 def main() -> U32:
   tag(infer([1, 2, 3], [2, 3, 4], 1, 2))

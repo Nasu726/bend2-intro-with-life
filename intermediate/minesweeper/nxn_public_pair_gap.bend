@@ -1,6 +1,6 @@
-# Two public clues show a deduction missed by the single-clue fixed point.
-# Only public digits 1=1 and 4=1 and their UNKNOWN neighbor sets are used.
-# The hidden mine layout and flags are never input to either solver.
+# 単独数字規則の固定点では得られない推論を、2個の公開数字で示す。
+# 1番と4番の公開数字1、およびそれぞれの未知近傍だけを使う。
+# どちらの推論器にも真の地雷配置や旗を入力しない。
 import Base
 import ./nxn_public_many_fixpoint.bend as Many
 import ./nxn_public_three_fixpoint.bend as Fix

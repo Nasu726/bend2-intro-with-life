@@ -1,7 +1,7 @@
-# Public-information local deduction for N x N (2 <= n <= 100).
-# Only certified mine/safe indices and a revealed clue are inputs.
-# A player's flag is NOT a certified mine. Never import mine truth here.
-# One clue alone is incomplete; this is not a full N x N solver.
+# N×N盤面（2〜100）に対する公開情報だけの局所推論。
+# 入力は確定済み地雷・安全マスの添字と公開数字だけ。
+# プレイヤーの旗は確定地雷ではない。真の地雷配置を取り込まない。
+# 単独数字だけでは不完全であり、N×N盤面の完全なソルバーではない。
 import Base
 import ./nxn_geometry.bend as Geo
 import ./nxn_neighbors.bend as Neighbors
@@ -22,8 +22,8 @@ def contains(+items: List<&2, U32>, +target: U32) -> Bool:
     case first <> rest:
       Bool.or(U32.is_eq(first, target), contains(rest, target))
 
-# Match an earlier parameter before inspecting a later resource binder.
-# Bend 2 does not permit matching 'mine' after destructuring 'state'.
+# 後の資源を束縛するパターンを調べる前に、先の引数で場合分けする。
+# Bend 2ではstateを分解してからmineで場合分けできない。
 def add_mine(safe: Bool, state: Scan) -> Scan:
   match state:
     case Scan{known, unknown_count, unknown, conflict}:
@@ -48,12 +48,12 @@ def include(+index: U32, mine: Bool, safe: Bool, state: Scan) -> Scan:
     case False{}:
       include_safe(index, safe, state)
 
-# Neighbors are ordered; recursion on the tail preserves that order.
+# 近傍は整列済み。残りのリストへの再帰で順序を維持する。
 def scan(items: List<U32>, +mines: List<&2, U32>, +safe: List<&2, U32>) -> Scan:
   match items:
     case Nil{}:
       Scan{0, 0, Nil{}, False{}}
-    # Index is inspected in multiple independent tests; mark it duplicable.
+    # indexは複数の独立した判定で使用するため複製可能にする。
     case +index <> rest:
       include(index, contains(mines, index), contains(safe, index),
               scan(rest, mines, safe))
@@ -88,8 +88,8 @@ def checked(invalid: Bool, +remaining: U32, +count: U32, unknown: List<U32>) -> 
 
 def from_scan(+clue: U32, state: Scan) -> Decision:
   match state:
-    # Both counts feed the consistency checks and the decision boundary.
-    # Bend's affine pattern binders must be marked duplicable here.
+    # 両方の個数を整合性検査と確定条件の判定に使う。
+    # ここではアフィンなパターン束縛を複製可能と指定する。
     case Scan{+known, +unknown_count, unknown, conflict}:
       +remaining = (clue - known : U32)
       checked(Bool.or(conflict, Bool.or(U32.is_lt(clue, known),
@@ -104,9 +104,9 @@ def valid_input(valid: Bool, +n: U32, +index: U32, +clue: U32,
     case True{}:
       from_scan(clue, scan(Neighbors.neighbors(n, index), mines, safe))
 
-# The caller must certify the mine list, not infer it from flags.
-# Indices outside this clue's neighborhood are ignored.
-# Overlap within the neighborhood and impossible clues are rejected.
+# 呼び出し側は地雷リストの各マスを確定させる必要があり、旗で代用してはならない。
+# この数字の近傍外の添字は無視する。
+# 近傍内で安全集合と地雷集合が重なる場合や不可能な数字は拒否する。
 def infer(+n: U32, +index: U32, +clue: U32,
           +known_mines: List<&2, U32>, +known_safe: List<&2, U32>) -> Decision:
   valid_input(Bool.and(Geo.valid_index(n, index),
@@ -125,6 +125,6 @@ def tag(decision: Decision) -> U32:
     case Mines{indices}:
       2
 
-# A 1 at (1,0) makes the other two neighbors of (0,0) safe.
+# (1,0)が地雷と確定し、(0,0)の数字が1なら、残り2個の近傍は安全。
 def main() -> U32:
   tag(infer(3, 0, 1, [1], Nil{}))

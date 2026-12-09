@@ -1,21 +1,21 @@
-# Fixed-point propagation for any number of revealed public clues.
-# Public clues and independently certified mines/safe cells are the ONLY input.
-# Flags/hidden mine truth/total mine count must NOT enter this inference rule.
-# This is repeatable single-clue deduction, NOT general constraint solving.
+# 任意個数の公開数字に対する固定点までの伝播。
+# 入力は公開数字と独立に確定した地雷・安全マスだけ。
+# 旗・真の地雷配置・地雷総数をこの推論規則に渡してはならない。
+# 単独数字規則の反復であり、一般の制約充足問題を解くものではない。
 import Base
 import ./nxn_geometry.bend as Geo
 import ./nxn_public_local.bend as Rule
 import ./nxn_public_three_fixpoint.bend as Fix
 
-# A reusable clue stored in List<&2, Clue> must inhabit Data, not Type.
-# Type-level values cannot be elements of a runtime List.
+# List<&2, Clue>に格納する再利用可能な数字はTypeでなくDataに属する必要がある。
+# Typeに属する値は実行時のこのリストの要素にできない。
 type Clue is Data:
   Clue{index: U32, value: U32}
 
-# Reject repeated/out-of-range/unrevealed public digits. Every opened clue
-# must appear in the initial safe set; flags are not a substitute.
-# The remaining initial evidence must be sorted/unique/in-range/consistent,
-# and independently certified by the caller.
+# 重複・範囲外・未公開の数字を拒否する。公開数字の位置は
+# 初期安全集合にすべて含める。旗で代用してはならない。
+# 残りの初期確定情報は整列済み・重複なし・範囲内・矛盾なしで、
+# 呼び出し側が独立に確定させている必要がある。
 def valid_clues(+n: U32, clues: List<&2, Clue>,
                 +safe: List<&2, U32>, +seen: List<&2, U32>) -> Bool:
   match clues:
@@ -30,9 +30,9 @@ def valid_clues(+n: U32, clues: List<&2, Clue>,
           Bool.and(Bool.not(Rule.contains(seen, index)),
                    valid_clues(n, rest, safe, index <> seen)))))
 
-# A full round runs the same single-number rule once for each revealed digit.
-# Applying the remaining rules first changes only the order of propagation,
-# not its fixed-point result. The loop is monotone on certified cell sets.
+# 1巡で各公開数字に同じ単独数字規則を1回ずつ適用する。
+# 残りの規則を先に適用しても伝播順が変わるだけで、
+# 固定点は変わらない。確定集合は反復のたびに単調に増える。
 def one_round(+n: U32, clues: List<&2, Clue>,
               state: Fix.Propagation) -> Fix.Propagation:
   match clues:
@@ -43,10 +43,10 @@ def one_round(+n: U32, clues: List<&2, Clue>,
         case Clue{index, value}:
           Fix.apply(n, index, value, one_round(n, rest, state))
 
-# Bend may scrutinize a parameter, but not the result of a call.
-# 'changed=True' in the initial state requests the first full sweep.
-# After that, an unchanged sweep is a fixed point; out-of-fuel with
-# pending changes is Limit. All matches scrutinize parameters/fields.
+# Bendでは引数を場合分けできるが、関数呼び出しの結果を直接場合分けできない。
+# 初期状態のchanged=Trueは最初の1巡を要求する。
+# 以後、変化のない1巡は固定点を表す。変化が残ったまま燃料が
+# 尽きた場合はLimit。すべてのmatchは引数かフィールドを調べる。
 def iterate(fuel: Nat, +n: U32, +clues: List<&2, Clue>,
             state: Fix.Propagation) -> Fix.Propagation:
   match fuel:
@@ -75,9 +75,9 @@ def checked(ok: Bool, fuel: Nat, +n: U32,
     case True{}:
       iterate(fuel, n, clues, Fix.Closure{mines, safe, True{}})
 
-# Fuel is the maximum number of complete clue sweeps; n*n+1 suffices when
-# the input evidence is valid (each changing sweep certifies a fresh cell).
-# Bad/short fuel is detectable as Limit. Empty clue lists are allowed.
+# 燃料は完全な巡回回数の上限。初期情報が有効ならn*n+1で足りる。
+# 変化のある巡回では新たに少なくとも1マスが確定するためである。
+# 不十分な燃料はLimitで検出できる。数字の空リストも許容する。
 def infer_many(+n: U32, +clues: List<&2, Clue>, fuel: Nat,
                mines: List<&2, U32>, +safe: List<&2, U32>) -> Fix.Propagation:
   checked(Bool.and(Geo.valid_size(n), valid_clues(n, clues, safe, Nil{})),
