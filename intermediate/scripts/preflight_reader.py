@@ -55,7 +55,7 @@ def main() -> None:
     args = parser.parse_args()
 
     if args.focused_bend:
-        required = ("bend", "lean", "node", "cc")
+        required = ("bend", "lean", "node", "clang")
         missing = [name for name in required if shutil.which(name) is None]
         if missing:
             raise SystemExit("Missing local tools: " + ", ".join(missing))

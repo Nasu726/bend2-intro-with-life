@@ -78,3 +78,7 @@ git status --short
 ### 5. 現環境でできないこと
 
 GitHub connectorでartifactの取得は可能だが、作業コンテナからGitHubへのgit通信は名前解決に失敗し、Bendも導入されていない。現環境では最新ソースの完全なcloneやバイナリコミットを実施できない。認証済みcloneでの手順が必要であり、実施していない検査は成功と記録しない。GitHub Actionsの権限や検査基準は変更しない。
+
+## 外部レビュー用全部入りZIP
+
+認証済みcloneの作業ブランチで、`python3 intermediate/scripts/build_review_bundle.py --out ../bend2-review` を実行します。Bend/Leanの選択実行も含める場合は `--focused-bend` を追加します。スクリプトは追跡済みHEADから別の一時ディレクトリへ展開し、最新PDFと学習用ZIPを生成し、構造・配布検査を通った場合だけ全部入りZIPを作ります。CI・元の作業ツリーは変更しません。全ページ目視と全実行検収は別途必要です。旧版artifactを混ぜず、レビュー担当には `REVIEW_START_HERE.md` と同一版のPDFを渡します。
