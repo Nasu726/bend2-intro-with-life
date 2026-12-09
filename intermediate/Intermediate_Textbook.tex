@@ -114,6 +114,15 @@
   \localtableofcontents
   \endgroup
 }
+% Compact only the chapters with isolated final material or split exercise boxes.
+% Font sizes, line spacing, margins and the actual content remain unchanged.
+\newcommand{\compactchapterspacing}{%
+  \setlength{\parskip}{.32em}%
+  \titlespacing*{\section}{0pt}{2.2ex plus .5ex minus .2ex}{1.4ex plus .2ex}%
+  \titlespacing*{\subsection}{0pt}{1.8ex plus .4ex minus .2ex}{1ex plus .2ex}%
+  \lstset{aboveskip=6pt,belowskip=6pt}%
+  \tcbset{before skip=5pt,after skip=5pt}%
+}
 \begin{document}
 \frontmatter
 \input{intermediate/cover_art.tex}
@@ -203,6 +212,7 @@ VI（19〜23章） & 並行処理、通信、並列計算、外部連携を必�
 \partchaptertoc
 
 \chapter{Baseを調べる}
+\begingroup\compactchapterspacing
 \sectiongoal{必要な標準機能を自分で見つけ、入力・返り値・所有権を読んで使えるようになる。}
 
 \section{同じ処理を自分で書く前に}
@@ -270,6 +280,8 @@ Baseのソースには、実装を小さな処理へ分割するための\code{.
 
 \exercise{\code{bend base Set.has}と\code{bend base Map.get}を実行し、返り値の構成を比較してみましょう。次に\code{Array.get}について「どの値が返るか」「配列をその後も使うにはどうするか」を一文ずつ書いてみましょう。}
 
+\clearpage
+\endgroup
 \chapter{数値、文字、比較を正しく選ぶ}
 \sectiongoal{目的に合う数値型を選び、文字列から安全に値を取り出せるようになる。}
 
@@ -738,6 +750,7 @@ bend examples/08_args.bend -o count_args
 \end{pointbox}
 
 \chapter{Fileとリソースの受け渡し}
+\begingroup\compactchapterspacing
 \sectiongoal{保存と読み戻しを通して、Fileハンドルの所有権と失敗処理を理解する。}
 
 \section{保存するには、どんな順序が必要だろうか}
@@ -888,6 +901,8 @@ length  first  second  third  fourth
 実際の戦績を保存するときは、盤面サイズ、地雷数、勝利数などを別の項目にします。読み込んだ文字列は外部から渡されたデータです。値が欠けている、数字として読めない、範囲から外れている場合には、ゲームの内部状態として採用せず、\code{Maybe}や\code{Result}で失敗を表します。読み込みに成功したことと、\textbf{内容が正しいこと}は別です。
 
 \exercise{書き込み例の\code{"board-size=4"}を別の値に変更して保存し、読み込み例で表示が変わるか確認しましょう。次に、ファイルを削除した状態で読み込み例を実行するとどうなるか、実行前に予想してみましょう。}
+\clearpage
+\endgroup
 \chapter{引数、時刻、乱数、プロセス}
 \sectiongoal{外部情報を受け取る方法と、再現できるテストの作り方を学ぶ。}
 第6章の\code{08_args.bend}で起動時の引数を数えました。設定ファイルの位置や盤面のサイズを指定するときは、その引数の値を読み取ります。ここからは環境変数、時刻、乱数、外部プロセスを扱います。
@@ -1266,6 +1281,7 @@ import ./board_index.bend as Board
 \exercise{\code{09_minesweeper_status.bend}の\code{main}を変更し、旗を二回操作した結果が0になることを確かめましょう。次に\code{10_board_neighbors.bend}の地雷を(0,0)へ移し、(0,1)、(1,1)、(3,3)の数字を予想して実行してください。隅から見える隣接位置三か所を図に描き、実行結果と照合してみましょう。}
 
 \chapter{表示と入力をテストする}
+\begingroup\compactchapterspacing
 この章は第10章と同じ8×8・1マス32画素の入力例を使います。第11章の4×4盤面とは独立した、座標変換の練習です。
 \sectiongoal{画面上の位置から盤面の添字を求めるときに、境界条件を先に確かめる。}
 
@@ -1346,6 +1362,7 @@ None
 \exercise{六行の実行結果を表の期待値と照合してみましょう。次に\code{(0,32)}と\code{(255,256)}を追加し、結果を予想してから実行してみましょう。最後に、盤面外のクリックで状態を変更しないための分岐を考えてみましょう。}
 
 \clearpage
+\endgroup
 \part{仕様駆動開発と形式的証明}
 \partchaptertoc
 
@@ -1498,6 +1515,7 @@ ALL PROOFS CHECK
 \exercise{\code{33_nat_induction.bend}の\code{0n}の場合が何の計算だけで終わるか説明しましょう。次に\code{1n+p}の場合から\texttt{\%times\_zero(p)}の行を外し、\code{--verdict}の結果を調べてください。なぜ小さい値についての証明が必要なのでしょうか。続いて補題の例を\code{chain_nat.bend}として保存し、\texttt{\%bc}の行を外す前後で証明検査の結果を比べてみましょう。}
 
 \chapter{盤面の不変条件}
+\begingroup\compactchapterspacing
 \sectiongoal{一マスの動作に関する法則から、盤面のどこを操作しても変えてはいけない情報へ進む。}
 
 \section{旗を立てたら地雷が移動する？}
@@ -1574,6 +1592,8 @@ bend examples/34_mine_mask_law.bend --verdict
 
 \exercise{(1) 旗を付けるたびに地雷位置を変更する実装、(2) 地雷位置は変えずに表示数字だけ間違える実装、(3) 新しいゲームを始めて公開済み集合を空にする操作を考えてください。それぞれ、どの不変条件に反するか、または反しないかを説明してみましょう。}
 
+\clearpage
+\endgroup
 \chapter{証明の範囲と信頼境界}
 \sectiongoal{何を型検査・実行・形式的証明で確かめたかを区別し、結果を正確に伝えられるようになる。}
 
@@ -3008,6 +3028,7 @@ bend examples/56_atomic_two_cells.bend
 
 
 \chapter{C・JavaScriptと外部連携}
+\begingroup\compactchapterspacing
 \sectiongoal{生成するプログラムとホスト環境の境界を知る。}
 第21章では、同じ計算をネイティブ実行とJavaScriptで比べました。本章では生成先と実行環境の違いを詳しく扱います。GPUやスレッドの振る舞い、使用できる外部機能はターゲット間で同じとは限りません。外部のC・JavaScript実装を読み込む仕組みを使えば、Bendだけでは用意されていない操作を追加できます。
 
@@ -3154,7 +3175,10 @@ bend examples/26_audio_open.bend -o tone
 \end{pointbox}
 \exercise{同じサンプルをCターゲットとJavaScriptターゲットで動かす際、何を別々に検証する必要があるか列挙してみましょう。}
 
+\clearpage
+\endgroup
 \chapter{API索引と次の学習}
+\begingroup\compactchapterspacing
 \sectiongoal{知らない機能に出会っても、標準ライブラリを探し、最小例で確かめ、使いどころを判断できる。}
 
 \section{答えを暗記するより、調べ方を身につけよう}
@@ -3221,6 +3245,8 @@ GUI（9〜12章） & Image, App.run, Event & 描画、入力、座標\\
 
 \exercise{\code{17_list_pipeline.bend}の\code{small}の条件を2未満へ変えて、出力を予想してから実行してみましょう。次に\code{List.range(5n)}へ変えるとどうなるか試してみましょう。最後に、まだ使っていないBaseの公開関数を一つ選び、型・所有権・失敗条件を調べ、小さな実行例で結果を確かめてみましょう。}
 
+\clearpage
+\endgroup
 \chapter*{付録A：検証環境と保証範囲}
 \markboth{付録A：検証環境と保証範囲}{付録A：検証環境と保証範囲}
 \addcontentsline{toc}{chapter}{付録A：検証環境と保証範囲}
