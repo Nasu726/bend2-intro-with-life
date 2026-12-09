@@ -1,8 +1,8 @@
-# Automatic fixed-point propagation across exactly THREE public clues.
-# Each clue index MUST appear in initially_known_safe (revealed is safe).
-# Other initial entries must be independently certified; flags are not proof.
-# No hidden mine layout or global mine count is supplied to this module.
-# This is single-clue propagation, NOT arbitrary frontier inference.
+# ちょうど3個の公開数字に対する自動固定点伝播。
+# 各数字の添字はinitially_known_safeに含める（公開済みなら安全）。
+# それ以外の初期要素は独立に確定済みであること。旗は証明にならない。
+# 真の地雷配置や盤面全体の地雷数をこのモジュールに渡さない。
+# 単独数字規則の伝播であり、任意の境界領域に対する推論ではない。
 import Base
 import ./nxn_geometry.bend as Geo
 import ./nxn_public_local.bend as Rule
@@ -19,8 +19,8 @@ def prepend(items: List<U32>, rest: List<&2, U32>) -> List<&2, U32>:
     case +item <> tail:
       item <> prepend(tail, rest)
 
-# Rule.infer returns only cells not already certified, so prepend cannot
-# introduce duplicate decisions if the initial sets are well-formed.
+# Rule.inferは未確定のマスだけを返すため、初期集合が妥当なら
+# 先頭に追加しても確定結果に重複は生じない。
 def accept(decision: Rule.Decision, mines: List<&2, U32>, safe: List<&2, U32>,
            changed: Bool) -> Propagation:
   match decision:
@@ -33,8 +33,8 @@ def accept(decision: Rule.Decision, mines: List<&2, U32>, safe: List<&2, U32>,
     case Rule.Mines{indices}:
       Closure{prepend(indices, mines), safe, True{}}
 
-# The state stores reusable List<&2,U32> values. Unlike an affine List,
-# they can be passed to Rule.infer and retained for the next clue.
+# 状態には再利用可能なList<&2,U32>を格納する。アフィンなListと違い、
+# Rule.inferに渡しながら次の数字のために保持できる。
 def apply(+n: U32, +cell: U32, +clue: U32, state: Propagation) -> Propagation:
   match state:
     case Inconsistent{}:
@@ -61,9 +61,9 @@ def exhausted(state: Propagation) -> Propagation:
         case True{}:
           Limit{}
 
-# At most three clues, each with at most eight neighbors, can certify at
-# most 24 previously unknown cells. After 25 complete rounds the last round
-# must be unchanged. A Nat fuel guarantees termination even for bad inputs.
+# 3個の数字の近傍はそれぞれ高々8マスなので、新たに確定できる
+# 未知マスは高々24個。25回の完全な巡回のうち最後の巡回では
+# 変化がない。Natの燃料によって不正な入力でも停止する。
 def reset(state: Propagation) -> Propagation:
   match state:
     case Inconsistent{}:
@@ -93,9 +93,9 @@ def checked(ok: Bool, +n: U32, +c0: U32, +v0: U32,
       iterate(25n, n, c0, v0, c1, v1, c2, v2,
               Closure{mines, safe, False{}})
 
-# Contract: three DISTINCT revealed clues; known_safe includes their cells.
-# Other safe/mine cells are separately certified, sorted/unique/in-range.
-# Invalid clues and contradictory local constraints return Inconsistent.
+# 前提：相異なる3個の公開数字があり、そのマスはknown_safeに含まれる。
+# その他の安全・地雷マスは独立に確定済みで、整列済み・重複なし・範囲内であること。
+# 無効な数字と矛盾した局所制約にはInconsistentを返す。
 def infer_three(+n: U32, +c0: U32, +v0: U32,
                 +c1: U32, +v1: U32, +c2: U32, +v2: U32,
                 mines: List<&2, U32>, +safe: List<&2, U32>) -> Propagation:

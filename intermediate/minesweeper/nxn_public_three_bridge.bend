@@ -1,14 +1,14 @@
-# Join three PUBLIC clue masks with the bounded six-variable Bend solver.
-# No true mine board or unverified player flags enter this module.
-# The caller supplies exactly six distinct, sorted hidden cells and a sorted,
-# unique, in-range list of revealed cells. Every clue must be revealed.
-# use_total=True is sound only if these six cells are ALL remaining hidden cells.
+# 3個の公開数字のマスクを、Bendで実装した6変数の有界ソルバーへ接続する。
+# 真の地雷配置や未検証の旗をこのモジュールに渡さない。
+# 呼び出し側は相異なる整列済みの6個の未公開マスと、整列済み・
+# 重複なし・範囲内の公開マスのリストを渡す。すべての数字は公開済みであること。
+# use_total=Trueが健全なのは、6マスが残りの未公開マスのすべてである場合だけ。
 import Base
 import ./nxn_public_six_mask.bend as Six
 import ./nxn_public_three_small.bend as Three
 import ./nxn_public_subset.bend as Sets
 
-# Consume each tagged mask once; an invalid mask must not become mask zero.
+# タグ付きマスクは一度ずつ消費する。無効なマスクを0に変換してはならない。
 def with_third(+a: U32, +b: U32, third: Six.Mask,
                +ra: U32, +rb: U32, +rc: U32,
                +total: U32, +use_total: Bool) -> Three.Decision:
@@ -36,8 +36,8 @@ def with_first(first: Six.Mask, second: Six.Mask, third: Six.Mask,
     case Six.Valid{bits}:
       with_second(bits, second, third, ra, rb, rc, total, use_total)
 
-# A global mine count must never be imposed on a proper local subset.
-# Distinguish this unsupported request from an apparent safe deduction.
+# 局所的な真部分集合に盤面全体の地雷数を課してはならない。
+# この非対応の要求と、実際の安全確定結果を区別する。
 def with_total_guard(ok: Bool, first: Six.Mask, second: Six.Mask,
                      third: Six.Mask, +r0: U32, +r1: U32, +r2: U32,
                      +total: U32, +use_total: Bool) -> Three.Decision:
@@ -47,9 +47,9 @@ def with_total_guard(ok: Bool, first: Six.Mask, second: Six.Mask,
     case True{}:
       with_first(first, second, third, r0, r1, r2, total, use_total)
 
-# The three numbers are public residual mine counts. If there are separately
-# certified mines, subtract them BEFORE constructing the hidden universe.
-# No unsupported global mine count is inferred from a local six-cell frontier.
+# 3個の数値は公開情報から得た残り地雷数。別途確定した
+# 地雷があれば、未公開マスの対象集合を構成する前に差し引く。
+# 局所6マスの境界領域から、根拠のない盤面全体の地雷数を推定しない。
 def from_public(+n: U32, +c0: U32, +c1: U32, +c2: U32,
                 +r0: U32, +r1: U32, +r2: U32,
                 +revealed: List<&2, U32>, +universe: List<&2, U32>,

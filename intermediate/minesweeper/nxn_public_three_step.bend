@@ -1,6 +1,6 @@
-# Three PUBLIC clues in a 3 x 3 board: (0,0), (2,1), (6,1).
-# Reuse the certified-safe results by hand; this is NOT an automatic
-# fixed-point solver. Flags and the hidden mine layout are never inputs.
+# 3×3盤面の3個の公開数字：(0,0)、(2,1)、(6,1)。
+# 確定した安全マスを手動で再利用する例であり、自動の
+# 固定点ソルバーではない。旗と真の地雷配置は入力に含めない。
 import Base
 import ./nxn_public_local.bend as Rule
 

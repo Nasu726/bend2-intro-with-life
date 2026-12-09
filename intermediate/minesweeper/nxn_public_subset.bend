@@ -1,8 +1,8 @@
-# Two-public-clue subset rule for N x N Minesweeper (2 <= N <= 100).
-# Inputs are the UNKNOWN neighbors and residual mine counts of TWO revealed
-# clues, after subtracting CERTIFIED mines and excluding certified safe cells.
-# A flag alone is not a certified mine. Sets must be unique and sorted.
-# This is a sound two-constraint kernel, not a complete frontier solver.
+# N×N盤面（2〜100）の2個の公開数字に対する包含規則。
+# 入力は2個の公開数字について、確定地雷を差し引き、確定安全マスを
+# 除外した後の未知近傍と残り地雷数。
+# 旗だけでは確定地雷にならない。集合は重複なし・整列済みであること。
+# 健全な2制約の推論処理であり、完全な境界領域ソルバーではない。
 import Base
 
 type Decision is Type:
@@ -46,8 +46,8 @@ def difference(items: List<&2, U32>, +remove: List<&2, U32>) -> List<U32>:
     case +index <> rest:
       keep(Bool.not(contains(remove, index)), index, difference(rest, remove))
 
-# Count directly from the borrowed input. A newly constructed difference
-# list has affine elements and cannot be borrowed again as List<&2, U32>.
+# 借用した入力から直接個数を数える。新たに作った差集合の
+# リストはアフィンな要素を持ち、List<&2, U32>として再借用できない。
 def plus_if(yes: Bool, rest: U32) -> U32:
   match yes:
     case True{}:
@@ -90,8 +90,8 @@ def feasible(ok: Bool, +delta: U32, +count: U32, indices: List<U32>) -> Decision
     case True{}:
       nonempty(U32.is_eq(count, 0), delta, count, indices)
 
-# If A is contained in B, subtract the two public equations:
-# mines(B \ A) = residual(B) - residual(A).
+# AがBに含まれる場合、二つの公開情報の等式の差を取る。
+# mines(B \ A) = residual(B) - residual(A)。
 def nested(+small_remaining: U32, +large_remaining: U32,
            +small: List<&2, U32>, +large: List<&2, U32>) -> Decision:
   indices = difference(large, small)
@@ -125,9 +125,9 @@ def checked(ok: Bool, +a: List<&2, U32>, +b: List<&2, U32>,
     case False{}:
       Inconsistent{}
 
-# Only valid, unique unknown-neighbor sets derived from PUBLIC clues are inputs.
-# Non-nested constraints return NoMove even if a stronger solver could deduce
-# something or detect a contradiction.
+# 入力は公開数字から得た妥当で重複のない未知近傍集合に限る。
+# 包含関係がない制約にはNoMoveを返す。より強い推論器なら
+# 確定手や矛盾を見つけられる場合でも、この規則では扱わない。
 def infer(+a: List<&2, U32>, +b: List<&2, U32>,
           +ra: U32, +rb: U32) -> Decision:
   checked(Bool.and(Bool.not(U32.is_lt(size(a), ra)),
@@ -145,7 +145,7 @@ def tag(decision: Decision) -> U32:
     case Inconsistent{}:
       4
 
-# 3x3: clue at 0 and clue at 1 are both 1; both clues are revealed.
-# Unknown neighbors: {3,4} and {2,3,4,5}; hence 2 and 5 are safe.
+# 3×3盤面：0番と1番の数字はともに1で、両方とも公開済み。
+# 未知近傍は{3,4}と{2,3,4,5}なので、2番と5番は安全。
 def main() -> U32:
   tag(infer([3, 4], [2, 3, 4, 5], 1, 1))

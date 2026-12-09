@@ -1,7 +1,7 @@
-# Exact bounded THREE-clue public deduction on at most six unknown cells.
-# Each bit 0..5 is one public unknown-neighbor index, mapped by the caller.
-# No true mine board or unverified player flags enter this function.
-# This is a six-variable kernel, NOT a general N x N frontier solver.
+# 高々6個の未知マスを対象とした、3個の公開数字による厳密な有界推論。
+# ビット0〜5はそれぞれ公開情報から得た未知近傍の添字に対応し、対応は呼び出し側で定める。
+# 真の地雷配置や未検証の旗をこの関数に渡さない。
+# 6変数の推論処理であり、一般のN×N境界領域ソルバーではない。
 import Base
 
 type Decision is Type:
@@ -11,7 +11,7 @@ type Decision is Type:
 type Summary is Data:
   Summary{models: U32, union: U32, common: U32}
 
-# Count bits in the lowest six positions, using structural Nat recursion.
+# Natの構造的再帰で下位6ビットの1の個数を数える。
 def count_bits(+fuel: Nat, +bits: U32) -> U32:
   match fuel:
     case 0n:
@@ -38,7 +38,7 @@ def add_if(ok: Bool, +bits: U32, summary: Summary) -> Summary:
           Summary{(models + 1 : U32), U32.or(union, bits),
                   U32.and(common, bits)}
 
-# Visit all 64 assignments. No search cutoff may masquerade as a proof.
+# 64通りの割り当てをすべて調べる。探索の打ち切りを証明の代わりにしてはならない。
 def scan(+fuel: Nat, +a: U32, +b: U32, +c: U32,
          +ra: U32, +rb: U32, +rc: U32,
          +total: U32, +use_total: Bool, summary: Summary) -> Summary:
@@ -74,10 +74,10 @@ def valid_input(valid: Bool, +a: U32, +b: U32, +c: U32,
       finish(scan(64n, a, b, c, ra, rb, rc, total, use_total,
                   Summary{0, 0, 63}))
 
-# a/b/c are six-bit SET masks of UNKNOWN neighbors, not cell indices.
-# ra/rb/rc are residual mines after independently CERTIFIED deductions.
-# use_total=False ignores total (which then has no evidential meaning).
-# Out-of-range masks are rejected, not silently truncated.
+# a/b/cは未知近傍の6ビット集合マスクであり、マスの添字ではない。
+# ra/rb/rcは独立に確定した地雷を差し引いた残り地雷数。
+# use_total=Falseならtotalを無視する（その場合、totalは推論の根拠にならない）。
+# 範囲外のマスクは黙って切り詰めず、拒否する。
 def infer(+a: U32, +b: U32, +c: U32,
           +ra: U32, +rb: U32, +rc: U32,
           +total: U32, +use_total: Bool) -> Decision:
@@ -92,9 +92,9 @@ def score(decision: Decision) -> U32:
     case Forced{safe, mines, models}:
       ((models * 100 + safe * 10 + mines) : U32)
 
-# Hidden indices (1,3,4,5,6,8) map to bits (0,1,2,3,4,5).
-# Revealed clues 0,2,7 each show 1; there are exactly two mines.
-# A=000111 (7), B=001101 (13), C=111110 (62).
-# Two models, safe mask 14 (3,4,5), mine mask 1 (cell 1): 341.
+# 未公開マス番号(1,3,4,5,6,8)をビット位置(0,1,2,3,4,5)へ対応させる。
+# 0、2、7番の公開数字はいずれも1で、地雷はちょうど2個。
+# A=000111 (7)、B=001101 (13)、C=111110 (62)。
+# 候補配置2通り、安全マスク14（3、4、5番）、地雷マスク1（1番）：検査用の値341。
 def main() -> U32:
   score(infer(7, 13, 62, 1, 1, 1, 2, True{}))
