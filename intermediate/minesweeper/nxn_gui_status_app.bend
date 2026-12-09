@@ -1,8 +1,8 @@
-# Learner-facing Linux/X11 10x10 GUI with atomic S replacement and observable S/L outcome.
-# Four 32x32 squares in the non-playable gutter (x=384..447, y=0..63).
-# Color AND count encode the result: green/1=S OK, blue/2=L OK,
-# red/3=S failed, amber/4=L failed. No screen-reader API is provided.
-# A mouse press or reset clears the marker; game cells are unchanged.
+# Linux/X11向け完成GUI。Sの原子的置換とS/Lの成否表示を備える。
+# 盤面外の余白（x=384..447、y=0..63）に32×32画素の四角を4個配置する。
+# 色と個数で結果を示す。緑1個=S成功、青2個=L成功、
+# 赤3個=S失敗、橙4個=L失敗。スクリーンリーダー用APIはない。
+# マウス押下やリセットで通知を消す。通知処理は盤面を変更しない。
 import Base
 import ./nxn_gui_history.bend as History
 import ./nxn_gui_render.bend as Render
@@ -18,8 +18,8 @@ def notice_color(+notice: U32) -> U32:
     Render.choose(U32.is_eq(notice, 2), 255,
       Render.choose(U32.is_eq(notice, 3), 16711680, 16753920)))
 
-# Four nested quadrants reach the 64x64 gutter block; its four
-# 32x32 children provide a shape cue independent of color.
+# 四分木の象限をたどって64×64画素の余白領域へ進む。
+# 四つの32×32画素の子で、色に依存しない形の手掛かりを作る。
 def paint_if(show: Bool, img: Image, color: U32) -> Image:
   match show:
     case False{}:
@@ -70,8 +70,8 @@ def attach_view(pair: History.Model & Image, +notice: U32) -> State & Image:
   (State{model, notice},
    mark_if(U32.is_ne(notice, 0), img, notice_color(notice), notice))
 
-# Destructure the Render.view result in a function parameter. Directly
-# destructuring a computed result in a branch is not accepted by Bend 2.0.39.
+# Render.viewの結果は補助関数の引数で分解する。
+# Bend 2.0.39では分岐内で計算結果を直接分解できない。
 def with_rendered_game(pair: Lazy.Game & Image, newest_first: List<&2, U32>,
                        seed: U32, notice: U32) -> State & Image:
   (game, img) = pair
@@ -99,8 +99,8 @@ def after_load(model: History.Model, result: History.Recovery) -> State:
     case History.Restored{restored}:
       State{restored, 2}
 
-# Match Event before unpacking the State: Bend 2 does not permit a
-# later binder match beneath an earlier binder match.
+# Stateを分解する前にEventで場合分けする。
+# Bend 2では先の束縛パターンの下に別の束縛パターンを置けない。
 def reset_state(state: State) -> State:
   match state:
     case State{model, notice}:
@@ -169,8 +169,8 @@ def tick(events: List<Event>, state: State) -> IO(Maybe<State>):
   List.foldl(~&1, ~Event, ~IO(Maybe<State>), ~fold_step,
     events, IO.pure(Maybe<State>, Some{state}))
 
-# One optional decimal U32 seed; the default keeps the textbook reproducible.
-# Use the same canonical decimal reader as the save-file decoder.
+# 十進U32のシードは省略可能。既定値は教材の再現用。
+# 保存形式の読み取りと同じ十進整数の検査を使う。
 def user_seed(args: List<String>) -> Maybe<&2, U32>:
   match args:
     case Nil{}:

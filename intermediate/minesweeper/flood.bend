@@ -1,6 +1,6 @@
-# G-04: zero cascade for the fixed 4x4 board, without unsafe recursion.
-# A Nat fuel argument guarantees termination even when the work list grows.
-# At most 16 zero squares enqueue 8 neighbors each: 1+16*8 = 129 jobs.
+# G-04：固定4×4盤面の0連鎖公開。unsafeな再帰は使わない。
+# 作業リストが増えてもNatの燃料引数により停止する。
+# 最大16個の0マスが各8候補を追加：1+16*8 = 129回。
 import Base
 import ./board.bend as Board
 import ./board4.bend as Board4
@@ -98,8 +98,8 @@ def step(board: Board4.State, +mines: U32, +index: U32,
              Bool.not(Board4.bit_is_set(seen, U32.shln(1, U32.to_nat(index))))),
     board, mines, index, rest, seen)
 
-# One recursive function only; the first argument strictly decreases.
-# All other helpers are nonrecursive task transformations.
+# 再帰関数は一つだけで、第一引数が必ず縮む。
+# 他の補助関数は再帰しない作業の変換。
 def explore(fuel: Nat, task: Task) -> Board4.State:
   match fuel:
     case 0n:

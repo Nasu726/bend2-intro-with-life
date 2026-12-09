@@ -1,6 +1,6 @@
-# Pure 10x10 lazy-game view. The 16x16 Image canvas is scaled to 512x512.
-# The playable top-left 10x10 cells occupy 320x320 pixels; the rest is padding.
-# Never consult mine truth: the view uses only public Game.Square values.
+# 10×10ゲームの純粋な描画。16×16マス分の画像を512×512画素に拡大する。
+# 左上10×10マスが320×320画素の盤面、残りは余白。
+# 真の地雷配置は参照しない。公開状態Game.Squareだけで描画する。
 import Base
 import ./game.bend as Game
 import ./nxn_lazy_game.bend as Lazy
@@ -15,15 +15,15 @@ def choose(c: Bool, yes: U32, no: U32) -> U32:
     case False{}:
       no
 
-# 0=Hidden, 1=Flag, 10..18=Open{clue}, 99=canvas padding.
+# 描画用符号：0=未公開、1=旗、10..18=Open{clue}、99=余白。
 def cell_color(+code: U32) -> U32:
   choose(U32.is_eq(code, 0), 8689825,
     choose(U32.is_eq(code, 1), 14704438,
       choose(U32.is_eq(code, 10), 15658734,
         choose(U32.is_lt(code, 19), 1578496, 0))))
 
-# Array.to_list returns an affine list even when its elements are Data.
-# Rebuild a duplicable public-cell list before branching the Image.
+# Array.to_listの返すリストは、要素がDataでもアフィン性を持つ。
+# Imageを分岐させる前に、複製可能な公開状態リストを再構成する。
 def shared_squares(cells: List<Game.Square>) -> List<&2, Game.Square>:
   match cells:
     case Nil{}:
@@ -31,7 +31,7 @@ def shared_squares(cells: List<Game.Square>) -> List<&2, Game.Square>:
     case square <> rest:
       square <> shared_squares(rest)
 
-# The cloned Array becomes a list. Only the first 100 logical cells are read.
+# 複製した配列をリストへ変換し、有効な先頭100マスだけを読む。
 def list_code(fuel: Nat, cells: List<&2, Game.Square>) -> U32:
   match fuel:
     case 0n:
@@ -54,8 +54,8 @@ def visible_code(valid: Bool, cells: List<&2, Game.Square>, +x: U32, +y: U32) ->
     case False{}:
       99
 
-# Each tile has an 8x8 logical pixel grid, with a border and digit glyph.
-# A 16x16 grid of tiles is a 128x128 Image, scaled 4x to 512x512.
+# 各マスは8×8論理画素で、境界線と数字を描く。
+# 16×16マスで128×128論理画素。4倍で512×512画素になる。
 def digit_bits(+code: U32) -> U32:
   choose(U32.is_eq(code, 1), 6,
   choose(U32.is_eq(code, 2), 91,
@@ -92,7 +92,7 @@ def tile_pixel(+code: U32, +x: U32, +y: U32) -> U32:
           choose(rect(x, y, 3, 6, 2, 5), 14704438, 11579568),
           choose(digit_pixel((code - 10 : U32), x, y), 1578496, 15658734)))))
 
-# A tile is 8x8 logical pixels, so 32x32 screen pixels at 4x scale.
+# 1マスは8×8論理画素、4倍拡大で32×32画素になる。
 def tile_draw(+depth: Nat, +code: U32, +x: U32, +y: U32) -> Image:
   match depth:
     case 0n:
@@ -105,7 +105,7 @@ def tile_draw(+depth: Nat, +code: U32, +x: U32, +y: U32) -> Image:
         tile_draw(k, code, (x + half : U32), (y + half : U32))
       Qua{tl, tr, bl, br}
 
-# Only public square codes are passed to the recursive image constructor.
+# 再帰的な画像生成には公開状態の符号だけを渡す。
 def picture(+depth: Nat, +x: U32, +y: U32, +cells: List<&2, Game.Square>) -> Image:
   match depth:
     case 0n:
@@ -123,7 +123,7 @@ def fresh_picture() -> Image:
   picture(4n, 0, 0,
     shared_squares(Array.to_list(Game.Square, Array.new(Game.Square, 7n, Game.Hidden{}))))
 
-# Keep the original affine visible Array in the game; inspect only its clone.
+# 元のアフィン性を持つ公開状態配列を保持し、複製だけを調べる。
 def view_cloned(n: U32, mines: Words.MineWords, phase: Step.Phase,
                 pair: Array<Game.Square> & Array<Game.Square>) -> Step.Session & Image:
   (keep, inspect) = pair
@@ -169,9 +169,9 @@ def view(game: Lazy.Game) -> Lazy.Game & Image:
     case Lazy.Invalid{}:
       (Lazy.Invalid{}, Pix{0})
 
-# A headless Image sampler. Bend only allows matches before local statements.
-# Carry the quadrant booleans as binders and match them before calculating half.
-# Each recursive call consumes a direct child of Qua (structural decrease).
+# 画面を開かないImageの検査。Bendのmatchは局所文より前に置く。
+# 象限の真偽値を束縛し、半分の大きさを計算する前に場合分けする。
+# 再帰呼び出しごとにQuaの直接の子へ進む（構造的に縮小）。
 def pixel_at_walk(img: Image, bottom: Bool, right: Bool,
                   +x: U32, +y: U32, +size: U32) -> U32:
   match img:

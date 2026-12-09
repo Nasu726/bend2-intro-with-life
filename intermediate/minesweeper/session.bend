@@ -1,5 +1,5 @@
-# Pure click/flag/phase rules. Contract: LAWS.bend (G-series).
-# First-click placement lives in start.bend; flood expansion is delegated to flood.bend.
+# クリック・旗・進行状態の純粋な規則。仕様はLAWS.bend（G系列）。
+# 初手の配置はstart.bend、連鎖公開はflood.bendに任せる。
 import Base
 import ./game.bend as Game
 import ./board4.bend as Board4
@@ -45,7 +45,7 @@ def finish(result: Board4.State & Bool) -> Session:
     case False{}:
       Session{board, Playing{}}
 
-# Mines are examined ONLY here, after confirming the clicked cell is Hidden.
+# クリックしたマスがHiddenと確認した後だけ地雷を調べる。
 def open_safe(+mines: U32, cells: Array<Game.Square>, +index: U32) -> Session:
   board = Flood.reveal(Board4.State{mines, cells}, mines, index)
   finish(Board4.check_won(board))

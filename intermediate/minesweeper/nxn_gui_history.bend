@@ -1,7 +1,7 @@
-# Pure replayable 10x10 GUI action history. File IO and App.run wiring follow.
-# The accepted initial seed is recorded; no mine truth exists before first click.
-# History stores (2*cell + button), where button=0 reveal and 1 flag.
-# Invalid pixel/button input is ignored. A reset clears old commands.
+# 10×10 GUIの再生可能な操作履歴。FileとApp.runへの接続は別に行う。
+# 初期シードを記録する。初手前には地雷配置が存在しない。
+# 履歴は2*cell+button。ボタン0は公開、1は旗。
+# 無効な画素・ボタンは無視する。リセットで履歴を消去する。
 import Base
 import ./nxn_lazy_game.bend as Lazy
 import ./nxn_gui_adapter.bend as GUI
@@ -76,9 +76,9 @@ def on_valid(valid: Bool, +entries: List<&2, U32>, +seed: U32) -> Recovery:
       Restored{Model{replay(entries, GUI.reset_gui(seed)),
                      List.reverse(&2, U32, entries), seed}}
 
-# Valid codes are 0..199: 100 cells times two buttons. Reject 200 and above.
-# Serialized data is chronological. Maximum 512 input actions per save.
-# A rejected transcript never gets partially applied.
+# 有効な符号は100マス×2ボタンの0〜199。200以上は拒否する。
+# 保存順は古い操作から。1回の保存で最大512操作。
+# 拒否した履歴の一部分を適用することはない。
 def restore(+seed: U32, +entries: List<&2, U32>) -> Recovery:
   on_valid(Bool.and(Nat.is_le(List.length(&2, U32, entries), 512n),
                     valid_entries(entries)), entries, seed)

@@ -1,6 +1,6 @@
-# Full 4x4 internal state; see LAWS.bend before changing behavior.
-# Mine truth is a 16-bit U32 mask. Every visible square is in a dense Array.
-# This internal state MUST NOT be exposed to a no-guess solver.
+# 4×4盤面の内部状態。仕様を変える前にLAWS.bendを参照する。
+# 地雷配置はU32の16ビットマスク。全マスの公開状態をArrayに持つ。
+# この内部状態を公開情報だけで推論するソルバーへ渡してはならない。
 import Base
 import ./game.bend as Game
 import ./board.bend as Board
@@ -8,7 +8,7 @@ import ./board.bend as Board
 type State is Type:
   State{mines: U32, cells: Array<Game.Square>}
 
-# Exactly 2^4=16 visible entries. Caller must restrict mines to 16 bits.
+# 公開状態は2^4=16要素。地雷マスクは16ビットに制限する。
 def new_state(mines: U32) -> State:
   State{mines, Array.new(Game.Square, 4n, Game.Hidden{})}
 
@@ -17,8 +17,8 @@ def mine_mask(s: State) -> U32:
     case State{mines, cells}:
       mines
 
-# Array.get wraps invalid indices, so the UI/game-controller must validate
-# index <16 before using these low-level functions.
+# Array.getは範囲外添字を回り込ませるため、UIや操作側で
+# これらの低水準関数に渡す前にindex <16を検査する。
 def square_from_read(read: Array<Game.Square> & Game.Square) -> Game.Square:
   (cells, square) = read
   square
@@ -37,7 +37,7 @@ def toggle_at(s: State, +index: U32) -> State:
     case State{mines, cells}:
       State{mines, toggle_from_read(index, Array.get(Game.Square, cells, index))}
 
-# PRECONDITION: caller has already checked mine_mask and in-bounds index.
+# 事前条件：呼び出し側で地雷マスクと添字の範囲を検査済み。
 def reveal_from_read(index: U32, clue: U32, read: Array<Game.Square> & Game.Square) -> Array<Game.Square>:
   (cells, square) = read
   Array.set(Game.Square, cells, index, Game.reveal_safe(square, clue))
@@ -57,12 +57,12 @@ def one_if_true(b: Bool) -> U32:
     case False{}:
       0
 
-# A cell contributes one only when it contains a mine AND is adjacent.
+# 地雷が存在し、かつ隣接するときだけ1を加える。
 def contribution(+mines: U32, +x: U32, +y: U32, u: U32, v: U32, bit: U32) -> U32:
   one_if_true(Bool.and(bit_is_set(mines, bit), Board.neighbor(x, y, u, v)))
 
-# Count the mines at neighbors of (x,y); Board.neighbor excludes the
-# current cell and positions beyond any edge. Never toroidal-wrap.
+# (x,y)の周囲の地雷を数える。Board.neighborは自分自身と
+# 盤面外の位置を除外する。端から反対側へ回り込まない。
 def clue(+mines: U32, +x: U32, +y: U32) -> U32:
   (
     contribution(mines, x, y, 0, 0, 1) +
@@ -86,7 +86,7 @@ def clue(+mines: U32, +x: U32, +y: U32) -> U32:
 def main() -> U32:
   clue(33, 1, 0)
 
-# Public entry points: do not allow Array.get's index wraparound.
+# 公開操作ではArray.getの添字の回り込みを許さない。
 def toggle_if_valid(valid: Bool, state: State, index: U32) -> State:
   match valid:
     case False{}:
@@ -107,9 +107,9 @@ def reveal_if_valid(valid: Bool, state: State, index: U32, clue: U32) -> State:
 def reveal_checked(state: State, +index: U32, clue: U32) -> State:
   reveal_if_valid(U32.is_lt(index, 16), state, index, clue)
 
-# A win means every non-mine cell is Open; flags alone never count.
-# Standard Array.clone is appropriate: we inspect the same cells while
-# retaining them in the returned State, without duplicating the game logic.
+# 勝利は全安全マスがOpenであること。旗だけでは勝利にならない。
+# 標準のArray.cloneで同じ公開状態を調べつつ、
+# ゲームの規則を複製せず返り値のStateに元の状態を保持する。
 def counts_as_cleared(square: Game.Square, mine: Bool) -> Bool:
   match square mine:
     case Game.Open{clue} _:

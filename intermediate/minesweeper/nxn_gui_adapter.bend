@@ -1,10 +1,10 @@
-# Pure pixel-to-game controller for the N x N lazy first-click engine.
-# This is a testable GUI boundary, not an App.run renderer or real-device test.
-# Fresh stores only n/count/seed; do not create mines for a pointer preview.
+# 初手生成エンジンに画素座標からの操作を渡す純粋関数。
+# GUIの境界を単独で検査できる。描画や実機の検査ではない。
+# Freshはn・地雷数・シードだけを保持する。座標の確認では地雷を生成しない。
 import Base
 import ./nxn_lazy_game.bend as Lazy
 
-# One screen tile is 32x32 pixels. N=10 is a 320x320 board.
+# 1マスは32×32画素。N=10なら盤面は320×320画素。
 def index_if_valid(valid: Bool, n: U32, x: U32, y: U32) -> Maybe<&2, U32>:
   match valid:
     case True{}:
@@ -17,7 +17,7 @@ def cell_at(+n: U32, +x: U32, +y: U32) -> Maybe<&2, U32>:
     Bool.and(U32.is_lt(x, (n * 32 : U32)),
              U32.is_lt(y, (n * 32 : U32))), n, x, y)
 
-# 65535 is outside the 2..100 N x N valid cell index range (0..9999).
+# 65535は2〜100の盤面の有効添字0〜9999の範囲外。
 def index_or_invalid(index: Maybe<&2, U32>) -> U32:
   match index:
     case Some{i}:
@@ -28,7 +28,7 @@ def index_or_invalid(index: Maybe<&2, U32>) -> U32:
 def pixel_index(n: U32, x: U32, y: U32) -> U32:
   index_or_invalid(cell_at(n, x, y))
 
-# Mouse button 0 = reveal, 1 = flag; other buttons must do nothing.
+# ボタン0は公開、1は旗。それ以外は状態を変えない。
 def mouse_mode(left: Bool, right: Bool, game: Lazy.Game, index: U32) -> Lazy.Game:
   match left right:
     case True{} _:

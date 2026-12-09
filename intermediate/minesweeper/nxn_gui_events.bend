@@ -1,4 +1,4 @@
-# Event delivery boundary for the 10x10 lazy GUI; no renderer or App.run.
+# 10×10 GUIのイベント受け渡し部分。描画とApp.runは別モジュール。
 import Base
 import ./nxn_lazy_game.bend as Lazy
 import ./nxn_gui_adapter.bend as GUI
