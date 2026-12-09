@@ -1,16 +1,17 @@
 #!/usr/bin/env python3
 """Build a complete, version-consistent external review ZIP without CI.
 
-Requires a local clone, Python, XeLaTeX/latexmk, Poppler and the book's fonts.
-Always builds from the committed HEAD; never reuses the old intermediate PDF.
+Requires a local clone or GitHub source ZIP, Python, XeLaTeX/latexmk,
+Poppler and the book's fonts. Never reuses the old intermediate PDF.
 """
 from __future__ import annotations
 
 import argparse
-from hashlib import sha256
+from hashlib import sha1, sha256
 from pathlib import Path
 import re
 import shutil
+import stat
 import subprocess
 import sys
 import tempfile
@@ -32,32 +33,74 @@ def output(cwd: Path, *args: str) -> str:
     return subprocess.check_output(args, cwd=cwd, text=True).strip()
 
 
+def unpack_source(archive: Path, destination: Path, head: str | None = None) -> Path:
+    """Extract a regular-file Git archive, optionally with a SHA-named root."""
+    with zipfile.ZipFile(archive) as zf:
+        seen = set()
+        roots = set()
+        for item in zf.infolist():
+            name = item.filename
+            path = destination / name
+            if (not name or "\\" in name or not path.resolve().is_relative_to(destination)
+                    or name in seen or stat.S_ISLNK(item.external_attr >> 16)):
+                raise ValueError("Unsafe or duplicate source archive entry: " + name)
+            seen.add(name)
+            roots.add(Path(name).parts[0])
+        if head is not None:
+            if len(roots) != 1:
+                raise ValueError("GitHub source ZIP must have one commit-named root.")
+            root = next(iter(roots))
+            if not root.endswith("-" + head):
+                raise ValueError("Source ZIP root does not match the expected commit.")
+        zf.extractall(destination)
+    source = destination if head is None else destination / root
+    cover = (source / "intermediate" / "cover_art.tex").read_bytes()
+    blob = sha1(f"blob {len(cover)}\0".encode("ascii") + cover).hexdigest()
+    if blob != COVER:
+        raise ValueError("Approved cover changed.")
+    return source
+
+
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--out", type=Path, default=ROOT.parent / "bend2-review")
+    parser.add_argument("--source-zip", type=Path,
+                        help="GitHub source archive of a full commit SHA")
+    parser.add_argument("--expected-head",
+                        help="full 40-character commit SHA for --source-zip")
     parser.add_argument("--focused-bend", action="store_true",
                         help="also run selected Bend/Lean checks before packaging")
     args = parser.parse_args()
     out = args.out.resolve()
-    for tool in ("git", "latexmk", "xelatex", "pdftotext", "pdfinfo"):
+    required = ["latexmk", "xelatex", "pdftotext", "pdfinfo"]
+    if args.source_zip is None:
+        required.append("git")
+    for tool in required:
         if shutil.which(tool) is None:
             raise SystemExit("Required local tool is missing: " + tool)
-    if output(ROOT, "git", "status", "--porcelain", "--untracked-files=no"):
-        raise SystemExit("Commit or discard tracked modifications first.")
-    head = output(ROOT, "git", "rev-parse", "HEAD")
-    if output(ROOT, "git", "rev-parse", "HEAD:intermediate/cover_art.tex") != COVER:
-        raise SystemExit("Approved cover changed.")
+    if args.source_zip is not None:
+        if not args.expected_head or not re.fullmatch("[0-9a-f]{40}", args.expected_head):
+            parser.error("--source-zip requires --expected-head with the full commit SHA")
+        head = args.expected_head
+        supplied = args.source_zip.resolve()
+        origin = "提供されたGitHubソースZIP（ルート名と表紙ハッシュを照合）"
+    else:
+        if args.expected_head:
+            parser.error("--expected-head is only used with --source-zip")
+        if output(ROOT, "git", "status", "--porcelain", "--untracked-files=no"):
+            raise SystemExit("Commit or discard tracked modifications first.")
+        head = output(ROOT, "git", "rev-parse", "HEAD")
+        origin = "ローカルGitのコミット済みHEADからgit archiveで取得"
     with tempfile.TemporaryDirectory(prefix="bend2-review-") as temporary:
         tmp = Path(temporary)
-        source = tmp / "source"
-        source.mkdir()
-        archive = tmp / "source.zip"
-        run(ROOT, "git", "archive", "--format=zip", "-o", str(archive), head)
-        with zipfile.ZipFile(archive) as zf:
-            for name in zf.namelist():
-                if not (source / name).resolve().is_relative_to(source):
-                    raise ValueError("Unsafe archive entry: " + name)
-            zf.extractall(source)
+        destination = tmp / "source"
+        destination.mkdir()
+        if args.source_zip is not None:
+            source = unpack_source(supplied, destination, head)
+        else:
+            archive = tmp / "source.zip"
+            run(ROOT, "git", "archive", "--format=zip", "-o", str(archive), head)
+            source = unpack_source(archive, destination)
         # Retain the complete tracked snapshot (including dependencies for
         # the intro tests), but discard both obsolete intermediate artifacts.
         for rel in (PDF, READER):
@@ -99,6 +142,7 @@ def main() -> None:
         entries["REVIEW_START_HERE.md"] = (
             "# 『Bend 2を使いこなす』外部レビュー用\n\n"
             f"原稿・コードの基準コミット: {head}\n\n"
+            f"取得方法: {origin}\n\n"
             "まず textbook.pdf を読み、learner.zip を展開して実習を確認してください。"
             "source/intermediate/ に全原稿・ソース・解答・テスト・制作資料があります。\n\n"
             "## 収録内容\n\n"

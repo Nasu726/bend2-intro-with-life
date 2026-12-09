@@ -82,3 +82,12 @@ GitHub connectorでartifactの取得は可能だが、作業コンテナからGi
 ## 外部レビュー用全部入りZIP
 
 認証済みcloneの作業ブランチで、`python3 intermediate/scripts/build_review_bundle.py --out ../bend2-review` を実行します。Bend/Leanの選択実行も含める場合は `--focused-bend` を追加します。スクリプトは追跡済みHEADから別の一時ディレクトリへ展開し、最新PDFと学習用ZIPを生成し、構造・配布検査を通った場合だけ全部入りZIPを作ります。CI・元の作業ツリーは変更しません。全ページ目視と全実行検収は別途必要です。旧版artifactを混ぜず、レビュー担当には `REVIEW_START_HERE.md` と同一版のPDFを渡します。
+
+直接git cloneできない環境でも、対象コミットのGitHubソースZIPを取得できれば組版できます。GitHubの`archive/<40桁SHA>.zip`をダウンロードし、展開したスクリプトを次のように実行してください。
+
+```sh
+python3 intermediate/scripts/build_review_bundle.py \
+  --source-zip /path/to/source.zip --expected-head <40桁SHA> --out ../bend2-review
+```
+
+ソースZIPはレビュー用完成ZIPではありません。生成処理は旧中級PDFと学習ZIPを破棄します。アーカイブのルート名と承認済み表紙のGit blob SHAを照合しますが、ルート名だけでは全ファイルが指定コミットと同じことの暗号学的証明にはならないため、公式GitHubの対象コミットから直接取得したZIPを用います。
