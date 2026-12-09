@@ -2069,7 +2069,7 @@ Process.run("/usr/bin/mv",
 \subsection{発展：別の保存方式と比較する}
 直接上書きは原子的な保存ではありません。同梱の比較用部品は次の二つです。
 
-\begin{description}[leftmargin=*]
+\begin{description}[style=nextline,leftmargin=0pt,labelwidth=0pt,labelsep=0pt]
 \item[\code{nxn_gui_app_store.bend}] 直接上書きする比較用GUI
 \item[\code{nxn_gui_feedback_store.bend}] 比較用の直接上書き・成否返却
 \end{description}
@@ -2840,7 +2840,7 @@ bend examples/44_message_boundary.bend
 
 送受信した値は外部から受け取るデータなので、不正な長さ、不正な文字列、予期しない切断を考慮します。ファイルで学んだ\code{Result}やハンドル管理が、ここでも役立ちます。
 
-\exercise{TCPで接続先プログラムが起動していない場合、どの操作が失敗しそうか考えてみましょう。次に、一回の受信で文章全体を受け取れると仮定してはいけない理由を説明してみましょう。}
+\exercise{TCPの接続先が起動していない場合、どの操作が失敗しますか。一回の受信で文章全体を受け取れると仮定してはいけない理由も説明しましょう。}
 \chapter{CPU、GPU、Array.atomic}
 \sectiongoal{純粋計算の並列呼び出し、IOの並行実行、共有配列の更新を区別し、必要なときだけ正しい機能を選ぶ。}
 
@@ -3165,7 +3165,7 @@ bend examples/17_list_pipeline.bend
 \section{機能から探すための索引}
 表の名前は本文で扱う型・関数・記法の代表例です。例えば\code{Map.get}の定義は\code{bend base Map.get}で調べます。\code{law}や\code{import}は言語の記法、\code{--verdict}はコマンドのオプションです。ゲーム固有の名前は配布コードで調べます。
 
-\begin{longtable}{@{}p{28mm}p{57mm}p{54mm}@{}}
+\begin{longtable}{@{}L{28mm}L{69mm}L{48mm}@{}}
 \toprule
 分類 & 主な名前 & 確認すること\\\midrule
 \endfirsthead
@@ -3178,8 +3178,8 @@ bend examples/17_list_pipeline.bend
 組・依存型（5・14章） & Pair, Sigma, Exists & 値と証拠、型の依存\\
 数量（5章） & Kind, Quant, Type, Data & 使用回数と型の制約\\
 IO（6・8章） & IO.args, IO.now, Process.run & 引数、時計、終了コード\\
-File（7章） & File.open, File.read_bytes, File.close & ハンドル、分割読み込み、EOF\\
-通信（20章） & TCP.connect, TCP.recv, UDP.send_to & 接続、送受信、境界\\
+File（7章） & File.open, File.read\_bytes, File.close & ハンドル、分割読み込み、EOF\\
+通信（20章） & TCP.connect, TCP.recv, UDP.send\_to & 接続、送受信、境界\\
 並行（19章） & Chan, IO.fork, IO.join, Poll & 同期、待機と終了\\
 GUI（9〜12章） & Image, App.run, Event & 描画、入力、座標\\
 音声（22章） & Audio.open, Audio.write, Audio.close & デバイスと書き込み\\
