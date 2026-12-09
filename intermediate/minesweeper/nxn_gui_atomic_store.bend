@@ -1,10 +1,10 @@
-# Linux-only atomic replacement for the GUI's PUBLIC replay.
-# Used by the learner-facing status GUI's S action on Linux.
-# Same-directory temporary write, close, then GNU mv -fT (rename on Linux).
-# No fsync: this protects against partial replacement, not power-loss durability.
-# File.open(..., "x") uses O_CREAT|O_EXCL on native Linux: an existing
-# temporary file or symlink fails without truncating its referent.
-# A random-name collision returns failure; no multi-process lock or fsync.
+# GUIの公開操作履歴をLinux限定で原子的に置換する。
+# 教材の完成GUIでSキーを押したときに使用する。
+# 同じディレクトリの一時ファイルへ書き、閉じてからGNU mv -fTで名前を置換する。
+# fsyncは行わない。部分的な名前置換を避けるが電源断耐性は保証しない。
+# LinuxネイティブのFile.open(..., "x")はO_CREAT|O_EXCLを使う。
+# 一時ファイルやシンボリックリンクが既にあれば、参照先を切り詰めず失敗する。
+# 乱数で選んだ名前が衝突すれば失敗を返す。プロセス間ロックやfsyncは行わない。
 import Base
 import ./nxn_gui_history.bend as History
 import ./nxn_gui_store.bend as Store

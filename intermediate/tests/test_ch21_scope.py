@@ -117,7 +117,7 @@ class Chapter21ScopeTest(unittest.TestCase):
         atomic = source("minesweeper/nxn_gui_atomic_store.bend")
         self.assertIn('File.open(temp, "x")', atomic)
         self.assertIn('Process.run("/usr/bin/mv"', atomic)
-        self.assertIn("No fsync", atomic)
+        self.assertIn("fsyncは行わない", atomic)
         body = chapter(21)
         self.assertIn("Atomic.save_atomic_report", body)
         self.assertIn("比較用の直接上書き・成否返却", body)

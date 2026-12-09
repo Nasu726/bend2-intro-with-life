@@ -6,40 +6,75 @@ Intermediate textbook の PDF ジョブは、原稿のコンパイル・警告�
 
 2026-12-07にPR #167のソースHEAD `570b1699b30576b7814c7d2ed925178967ed6d63` から生成されたrun [47841860057](https://github.com/Nasu726/bend2-intro-with-life/actions/runs/47841860057) のartifact ID 16069489108を取得確認した。131ページ、102 ZIPエントリ、PDF単体とZIP内PDFがバイト一致。保存形式のASCII文字列2種もpdftotextで確認。これは最終検収済みの配布版ではない。
 
-## コミットする際の手順
+## 現行の運用：CIを起動する前にローカルで検収
 
-GitHub CLIで認証済みのローカルcloneから、対象のPRブランチの原稿HEADとCIのheadShaが一致することを確認する。**最新の検収対象に差し替え、古いrunをそのまま使わない。** 以下は今回のartifactに対する例であり、現在のソースが改稿された場合は新runの値に更新する。
+ユーザー指示により、既知の失敗が残る状態でCIを起動しない。PR #167を更新せず、PRのない `review/learner-batch-20261208` で改稿する。上のartifactは履歴であり、現在の原稿の配布物には使用しない。配布物を作るためだけに既知の失敗を伴うworkflowを起動してはならない。
+
+### 1. 原稿と環境を固定
+
+認証済みcloneで作業する。未コミット変更がないことを確認し、対象HEADを記録する。
 
 ```bash
-git switch review/learner-first-20261207
+git switch review/learner-batch-20261208
 git pull --ff-only
-# この時点で既存の未コミット変更がないことを確認する。
 git status --short
-gh run view 47841860057 --json headSha,headBranch,conclusion
-# 原稿・コードに後続変更があれば、このrunを使用しない。
-tmp="$(mktemp -d)"
-gh run download 47841860057 -n intermediate-reader-materials -D "$tmp"
-find "$tmp" -type f
+git rev-parse HEAD
+git rev-parse HEAD:intermediate/cover_art.tex
 ```
 
-取得物の2ファイルを確認し、対応する既存パスへコピーする。gh run downloadの出力階層はfindの結果から確定すること。PDFの単体とZIP内PDF、許可リスト、同梱ソースを照合する。
+表紙のblobは `ba9b5c4cb296e3adfd119ace6b55abc419c6faf1` を維持する。Python 3.12、Bend 2.0.39（`scripts/install_bend_ci.sh` のハッシュ検査付き導入）、Lean 4.34.0、Node.js、Cコンパイラ、XeLaTeX・latexmk・Popplerを準備する。CIのTeX Live 2025、Noto CJK/Noto/DejaVuのフォント構成を基準とする。
+
+### 2. 構造検査と変更部分の先行実行
 
 ```bash
-python3 -m unittest tests.test_reader_bundle -v
-# 配布ZIPを同じPDFと同じ原稿・サンプルから再生成し、差を確認する。
+python3 intermediate/scripts/preflight_reader.py
+# Bend・Lean・Node・Cコンパイラが揃った環境でのみ:
+python3 intermediate/scripts/preflight_reader.py --focused-bend
+```
+
+失敗した検査を直してローカルで再実行する。これは既存テストの選択実行であり、全CIの代替ではない。全Bend実行・独立オラクル・仮想X11検査は既存workflowと同条件で別途確認する。
+
+### 3. PDFとZIPを同一原稿から再生成
+
+リポジトリルートから実行する。以下はbash用のコマンドである。途中で失敗した場合はそこで止め、原因を修正してから再開する。
+
+```bash
+set -euo pipefail
+build="$(mktemp -d)"
+latexmk -xelatex -interaction=nonstopmode -halt-on-error \
+  -file-line-error -outdir="$build" intermediate/Intermediate_Textbook.tex
+test -s "$build/Intermediate_Textbook.log"
+if grep -nE 'Overfull|Underfull|LaTeX Font Warning|LaTeX Warning|Missing character:' \
+  "$build/Intermediate_Textbook.log"; then
+  echo 'TeX warnings detected' >&2
+  exit 1
+fi
+cp "$build/Intermediate_Textbook.pdf" 'intermediate/Bend2を使いこなす_プレビュー.pdf'
 python3 scripts/build_reader_bundle.py intermediate
-git diff --stat
-git status --short
+python3 -m unittest discover -s tests -p 'test_reader_bundle.py' -v
+pdftotext -layout 'intermediate/Bend2を使いこなす_プレビュー.pdf' "$build/text.txt"
+grep -F 'BEND2-GUI-1|20261029|0|199|END' "$build/text.txt"
+grep -F 'BEND2-SAVE-1|c0|f1|END' "$build/text.txt"
+pdfinfo 'intermediate/Bend2を使いこなす_プレビュー.pdf'
 ```
 
-PDF・ZIPの2ファイルだけをステージし、コミットする。コミット前に組版・ASCII検査を通ったrunであること、PDFが今回の版であること、表紙を変更していないことを確認する。push後は通常のCIで全ページ比較・PDFテキスト・ZIP同一性・実行検査を再検収する。コミット後も原稿を更新した場合は再度この手順を行う。
+全ページの目視で見出し・改ページ・余白・Listing・図表・文字欠落を確認する。フォントやTeX環境が異なる場合、CIとの描画差が生じ得るため同等環境で生成し直す。旧版との違いは改稿によるものであり、この段階で旧版との同一性テストが通らないのは正常である。検査を省略するのではなく、先に新しい配布物をコミットする。
+
+### 4. 作業ブランチで配布物を同期し、再現性を検査
 
 ```bash
+git diff --stat
 git add -- 'intermediate/Bend2を使いこなす_プレビュー.pdf' \
   reader-packages/bend2-intermediate-reader-preview.zip
 git diff --cached --stat
-git commit -m "build(intermediate): refresh verified reader PDF and ZIP"
-git push origin HEAD:review/learner-first-20261207
+git commit -m "build(intermediate): refresh reviewed reader PDF and ZIP"
+# 同じ原稿から上の手順3をもう一度実施してから:
+python3 intermediate/scripts/check_bundle_consistency.py
+git status --short
 ```
 
-GitHub Actionsの権限は read-only のままとし、PRで任意のコードを実行するジョブに書込トークンを追加しない。自動コミットのための権限拡張、検査の緩和、旧版の上書き公開、マージは行わない。現環境ではGitHub connectorでartifactの取得が可能だが、ローカルgitのGitHubへの通信は名前解決に失敗する。connectorのテキスト編集操作でバイナリを置換することはできないため、別の認証済みcloneでの同期が必要。
+再生成されたPDFのメタデータだけが異なる場合、同一性検査成功後に作業ツリーのPDF・ZIPをコミット版へ戻してよい。原稿・ソースを後から変更した場合は手順2〜4をやり直す。PRなしの作業ブランチへのpushは現在のworkflow定義では自動CIを起動しない。PR #167へ反映するのは、既知の失敗が解消し、配布物・静的検査・実行検査が揃った後の一回にまとめる。マージは別工程。
+
+### 5. 現環境でできないこと
+
+GitHub connectorでartifactの取得は可能だが、作業コンテナからGitHubへのgit通信は名前解決に失敗し、Bendも導入されていない。現環境では最新ソースの完全なcloneやバイナリコミットを実施できない。認証済みcloneでの手順が必要であり、実施していない検査は成功と記録しない。GitHub Actionsの権限や検査基準は変更しない。

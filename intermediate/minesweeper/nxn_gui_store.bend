@@ -1,8 +1,8 @@
-# Versioned on-disk replay of the 10x10 GUI's PUBLIC input history.
-# Open/read/write failures leave the live game running; successful saves use the same format.
-# Filename (relative to current directory): minesweeper_nxn_save.txt
-# Canonical format: BEND2-GUI-1|<seed>|<code>|...|END
-# A code is 2*cell+button, within 0..199; no mine truth is serialized.
+# 10×10 GUIの公開操作履歴を版番号付きの形式で保存・復元する。
+# 開く・読む・書く処理が失敗してもゲームは継続する。保存形式は共通。
+# ファイル名（カレントディレクトリからの相対パス）：minesweeper_nxn_save.txt
+# 正規形式：BEND2-GUI-1|<seed>|<code>|...|END
+# 操作番号は2*cell+buttonで0〜199。地雷の真の配置は保存しない。
 import Base
 import ./nxn_gui_history.bend as History
 
@@ -16,8 +16,8 @@ def encode(entries: List<&2, U32>) -> String:
 def payload(+seed: U32, entries: List<&2, U32>) -> String:
   "BEND2-GUI-1|" ++ U32.show(seed) ++ "|" ++ encode(entries)
 
-# Shared with the GUI argv parser. Accept exactly the decimal spelling
-# produced by U32.show, including 0 and the largest U32.
+# GUIの起動引数の解析にも使う。U32.showと同じ十進表記だけを受理する。
+# 0とU32の最大値も含む。
 def canonical_decimal(valid: Bool, seed: U32) -> Maybe<&2, U32>:
   match valid:
     case True{}:
@@ -54,8 +54,8 @@ def permit_code(ok: Bool, code: U32, tail: List<&2, U32>) ->
     case False{}:
       None{}
 
-# The parsed scalar is tested and then retained in the replay list.
-# Declare the helper's code duplicable to satisfy Bend's affine checker.
+# 読み取った整数の範囲を検査してから再生リストへ残す。
+# アフィン性の検査を満たすため、補助関数のcodeを複製可能にする。
 def bounded_code(+code: U32, tail: List<&2, U32>) ->
   Maybe<&2, Parsed>:
   permit_code(U32.is_lt(code, 200), code, tail)
@@ -128,7 +128,7 @@ def bounded_parse(valid: Bool, text: String) -> History.Recovery:
     case True{}:
       split_header(String.split(text, Chr{124}))
 
-# The file read requests 4097 bytes, to reject a 4097+ byte prefix, too.
+# 4097バイトを要求し、読み取れた文字列が4096文字を超えれば拒否する。
 def deserialize(+text: String) -> History.Recovery:
   bounded_parse(Nat.is_le(String.length(text), 4096n), text)
 
@@ -170,9 +170,9 @@ def save_if_valid(valid: Bool, model: History.Model, text: String) ->
           File.open("minesweeper_nxn_save.txt", "w")
         finish_open_write(model, text, opened)
 
-# An invalid history never opens/truncates the existing save. An I/O error
-# retains the live game, but is not displayed in the GUI yet.
-# The non-copyable game survives the write without serializing mine truth.
+# 不正な履歴では既存ファイルを開いたり切り詰めたりしない。
+# 入出力が失敗してもゲームは保持する。この比較用保存関数は成否を返さない。
+# 地雷配置を保存せず、複製できないゲーム状態をそのまま返す。
 def save(model: History.Model) -> IO(History.Model):
   match model:
     case History.Model{game, +newest_first, +seed}:
@@ -207,14 +207,14 @@ def finish_open_read(opened: Result<&1, &1, U32 & String, File>) ->
           File.read(file, 4097)
         finish_read(result)
 
-# A missing/unreadable save returns Corrupt, so App.run keeps the live model.
+# 保存先がないか読めなければCorruptを返し、GUIは現在のモデルを保持する。
 def load() -> IO(History.Recovery):
   do IO<History.Recovery>:
     opened: Result<&1, &1, U32 & String, File> <-
       File.open("minesweeper_nxn_save.txt", "r")
     finish_open_read(opened)
 
-# A pure parse smoke; real file I/O is exercised by the Python harness.
+# 純粋な解析の確認。実際のファイル入出力はPythonの検査で扱う。
 def main() -> U32:
   History.recovered_snapshot(
     deserialize("BEND2-GUI-1|20261029|0|199|END"), 99)
