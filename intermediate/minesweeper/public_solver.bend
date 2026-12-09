@@ -1,7 +1,7 @@
-# Exact public-information solver for a fixed 4x4 board with TWO mines.
-# It examines all C(16,2) = 120 candidate mine pairs, NEVER the true board mask.
-# Input: only revealed (index,clue) records. Output: proven-safe hidden bits.
-# If the constraints are inconsistent, return None rather than invent moves.
+# 地雷がちょうど2個の固定4×4盤面を対象とする厳密な公開情報ソルバー。
+# 地雷の組C(16,2)=120通りをすべて検査する。真の地雷マスクは使わない。
+# 入力は公開済みの（添字、数字）の組だけ。出力は安全と確定した未公開マスのビット集合。
+# 制約が矛盾しているなら、手を捏造せずNoneを返す。
 import Base
 import ./board4.bend as Board4
 
@@ -39,7 +39,7 @@ def add_if(ok: Bool, summary: Summary, +candidate: U32) -> Summary:
         case Summary{count, union}:
           Summary{(count + 1 : U32), U32.or(union, candidate)}
 
-# Structural descent on the FIRST Nat argument.
+# 第一引数のNatが構造的に減少する。
 def columns(+fuel: Nat, +i: U32, +view: Public, summary: Summary) -> Summary:
   match fuel:
     case 0n:

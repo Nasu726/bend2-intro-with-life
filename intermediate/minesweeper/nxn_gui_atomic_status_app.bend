@@ -1,7 +1,7 @@
-# Experimental Linux/X11 GUI: reuse the shipped status view and controls,
-# but route S through exclusive temporary creation + same-directory rename.
-# This module is NOT in the reader ZIP allowlist; keep the shipped GUI unchanged
-# until native X11 acceptance and PDF/ZIP source synchronization both succeed.
+# 実験用Linux/X11 GUI：配布版の通知表示と操作方法を再利用し、
+# Sによる保存だけを排他的な一時ファイル作成と同一ディレクトリ内の名前変更に切り替える。
+# このモジュールは配布ZIPの許可リストに含まれない。ネイティブX11での検収と
+# PDF・ZIPのソース同期がともに成功するまで、配布GUIは変更しない。
 import Base
 import ./nxn_gui_status_app.bend as Status
 import ./nxn_gui_atomic_store.bend as Atomic

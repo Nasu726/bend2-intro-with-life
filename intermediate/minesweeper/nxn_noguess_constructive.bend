@@ -1,8 +1,8 @@
-# Constructive N x N no-guess witness, N=10..100, any first cell.
-# Exactly N-1 mines occupy an edge row except its rightmost corner.
-# This is a guaranteed-solvable FAMILY, not arbitrary mine-count generation.
-# Truth stays in the game engine. An independent public-only inference audit
-# must certify the second click; knowing the layout is not itself inference.
+# 任意の初手に対する構成的な推測不要N×N盤面の実例（N=10〜100）。
+# 端の1行の右端を除くN-1マスに地雷を置く。
+# 解けることが保証された盤面族であり、任意の地雷数の生成器ではない。
+# 真の配置はゲームエンジンに留める。2手目の安全性は公開情報だけを使う
+# 独立検査で確認する。配置を知っているだけでは推論にならない。
 import Base
 import ./nxn_geometry.bend as Geo
 import ./nxn_mine_words.bend as Words
@@ -12,8 +12,8 @@ type Construction is Type:
   Candidate{board: Words.MineWords, first: U32, last: U32}
   Unsupported{}
 
-# The fuel decreases at each step; only the N-1 cells at columns 0..N-2
-# of the designated border row are mined.
+# 各段階で燃料が減少する。指定した端の行の
+# 列0〜N-2にあるN-1マスだけに地雷を置く。
 def fill(fuel: Nat, +n: U32, +row: U32, +column: U32,
          board: Words.MineWords) -> Words.MineWords:
   match fuel:
@@ -26,8 +26,8 @@ def fill(fuel: Nat, +n: U32, +row: U32, +column: U32,
 def border(+n: U32, +row: U32) -> Words.MineWords:
   fill(U32.to_nat((n - 1 : U32)), n, row, 0, Words.new(n))
 
-# Put the mined row on the side farthest from the selected first click.
-# N>=10 ensures the first click is at least four rows from that edge.
+# 初手から最も遠い側の端の行に地雷を配置する。
+# N>=10なら初手からその端まで少なくとも4行離れる。
 def choose(bottom: Bool, +n: U32, +first: U32) -> Construction:
   match bottom:
     case True{}:
@@ -45,9 +45,9 @@ def accepted(valid: Bool, +n: U32, +first: U32) -> Construction:
 def generate(+n: U32, +first: U32) -> Construction:
   accepted(Bool.and(U32.is_lt(9, n), Geo.valid_index(n, first)), n, first)
 
-# Demonstration only: generator-known last is clicked after the first zero
-# flood. The public-only proof of last's safety is independently checked in
-# test_nxn_noguess_constructive.py, not by this truth-aware routine.
+# 実演用：初手で0領域を公開した後、生成器が知っている最後の安全マスを開く。
+# そのマスが公開情報から安全と分かることは、真の配置を知るこの関数ではなく、
+# test_nxn_noguess_constructive.pyで独立に確認する。
 def demonstration(candidate: Construction) -> U32:
   match candidate:
     case Candidate{board, first, +last}:

@@ -1,12 +1,12 @@
-# Structured File outcome for the learner-facing S/L notification example.
-# Keep the original Store.save API unchanged for the simpler GUI.
+# 学習者向けS/L通知の例で使う、File操作の成否を表す構造化された結果。
+# 簡易GUIとの互換性のため、既存のStore.save APIは変更しない。
 import Base
 import ./nxn_gui_history.bend as History
 import ./nxn_gui_store.bend as Store
 
-# Save reporting is separate from the compatible save() API. Returning the
-# affine Model together with a Bool lets a GUI distinguish a failed S from
-# a successful S, without ever serializing hidden mine truth.
+# 保存結果の報告は互換APIであるsave()と分離する。
+# アフィン性を持つModelとBoolを返すことで、GUIは保存の成否を区別できる。
+# 真の地雷配置を保存する必要はない。
 def finish_write_report(model: History.Model,
                         pair: File & Result<&1, &1, U32 & String, Unit>) ->
   IO(History.Model & Bool):

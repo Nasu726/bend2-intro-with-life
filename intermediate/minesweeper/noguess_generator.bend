@@ -1,13 +1,13 @@
-# Fully checked no-guess generator for a *fixed* 4x4 board with exactly
-# two mines. Deterministically searches candidate pairs, skipping all masks
-# touching the 0-corner or its neighbors; only successful games are returned.
+# 地雷がちょうど2個の固定4×4盤面を対象とする、解の確認付きの
+# 推測不要な盤面生成器。候補となる地雷の組を決定的に探索し、
+# 左上の0番やその隣接マスに地雷がある配置を除外する。成功した盤面だけを返す。
 #
-# Crucially, PublicSolver receives opened clues ONLY; it never sees the true
-# mine mask. The generator is allowed to know it, to simulate the board.
-# A certificate is an actual sequence of safe clicks ending with Session.Won.
+# 重要なのは、PublicSolverが公開済みの数字だけを受け取り、
+# 真の地雷マスクを受け取らないこと。生成器は盤面の模擬実行のため配置を知ってよい。
+# 証明書は、実際に安全なクリックを順に行いSession.Wonへ到達する操作列。
 #
-# The bounded search (<= 120 two-mine masks, <= 16 safe moves per mask)
-# terminates even when no accepted board exists.
+# 地雷配置は最大120通り、各配置で安全な操作は最大16回なので、
+# 条件を満たす盤面が存在しない場合でも探索は停止する。
 import Base
 import ./game.bend as Game
 import ./board4.bend as Board4
@@ -17,7 +17,7 @@ import ./public_solver.bend as Solver
 type Certified is Data:
   Certified{mines: U32, trace: List<&2, U32>}
 
-# Convert ONLY visible squares to the public information type.
+# 公開状態の情報だけを公開情報型へ変換する。
 def opened_numbers(cells: List<Game.Square>, +index: U32) ->
   List<&2, Solver.Number>:
   match cells:
@@ -30,7 +30,7 @@ def opened_numbers(cells: List<Game.Square>, +index: U32) ->
         case _:
           opened_numbers(rest, (index + 1 : U32))
 
-# Array.clone keeps the live board, while extracting its public projection.
+# Array.cloneでゲームの盤面を保持し、公開情報だけを取り出す。
 def from_clone(mines: U32, pair: Array<Game.Square> & Array<Game.Square>) ->
   Board4.State & Solver.Public:
   (keep, seen) = pair
@@ -42,7 +42,7 @@ def inspect_board(board: Board4.State) -> Board4.State & Solver.Public:
     case Board4.State{mines, cells}:
       from_clone(mines, Array.clone(Game.Square, cells))
 
-# log2 of a nonzero isolated lowest bit gives its 0-based index.
+# 0でない最下位の孤立ビットのlog2は、その0始まりの添字を表す。
 def first_bit(+bits: U32) -> U32:
   U32.from_nat(U32.log2(U32.and(bits, U32.sub(0, bits))))
 
@@ -60,8 +60,8 @@ def candidate_index(safe: Maybe<&2, U32>) -> Maybe<&2, U32>:
     case Some{+bits}:
       index_if_nonzero(U32.is_eq(bits, 0), bits)
 
-# Continuation avoids destructuring an expression: only parameter
-# pairs are destructured by Bend's structural checker.
+# 継続用の補助関数で式の直接分解を避ける。Bendの構造検査では
+# 引数として受け取った組を分解する。
 def step_from_public(pair: Board4.State & Solver.Public,
                      trace: List<&2, U32>,
                      resume: Session.Session -> List<&2, U32> ->
@@ -73,8 +73,8 @@ def step_from_public(pair: Board4.State & Solver.Public,
       Session.click(Session.Session{keep, Session.Playing{}}, move),
       move <> trace))
 
-# Every recursive call strictly decreases fuel, while the live
-# Session/trace are permitted to change.
+# 再帰呼び出しでは燃料が必ず減少し、
+# 使用中のSessionや操作列は変化してよい。
 def continue_play(fuel: Nat, session: Session.Session,
                   trace: List<&2, U32>) -> Maybe<&2, List<&2, U32>>:
   match fuel:
@@ -109,8 +109,8 @@ def result_if_solved(result: Maybe<&2, List<&2, U32>>, mask: U32) ->
       enough_moves(trace, mask)
 
 def verified_mask(+mask: U32) -> Maybe<&2, Certified>:
-  # Zero opening at index 0 is guaranteed by excluding 0,1,4,5.
-  # The game engine, not the solver, uses the actual mine locations.
+  # 0、1、4、5を除外しているため、0番の公開で数字0が現れる。
+  # 真の地雷配置を利用するのはゲームエンジンであり、ソルバーではない。
   stage = Session.click(Session.new(mask), 0)
   result_if_solved(continue_play(16n, stage, [0]), mask)
 

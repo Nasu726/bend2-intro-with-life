@@ -1,6 +1,6 @@
-# 10x10 GUI with replayable public-input history and S/L File controls.
-# S saves, L loads; R resets; Esc closes. No mine truth is serialized.
-# The 512x512 window has a 320x320 active area in the top-left corner.
+# 再生可能な公開操作履歴とS/LによるFile操作を備えた10×10 GUI。
+# Sで保存、Lで復元、Rで再開、Escで終了。真の地雷配置は保存しない。
+# 512×512画素のウィンドウの左上320×320画素が操作領域。
 import Base
 import ./nxn_lazy_game.bend as Lazy
 import ./nxn_gui_adapter.bend as GUI
@@ -8,7 +8,7 @@ import ./nxn_gui_render.bend as Render
 import ./nxn_gui_history.bend as History
 import ./nxn_gui_store.bend as Store
 
-# Keep the affine game and its history together across image rendering.
+# 描画の前後でアフィン性を持つゲームと操作履歴をまとめて保持する。
 def with_view(pair: Lazy.Game & Image,
               newest_first: List<&2, U32>, seed: U32) -> History.Model & Image:
   (game, image) = pair
@@ -19,7 +19,7 @@ def view(model: History.Model) -> History.Model & Image:
     case History.Model{game, newest_first, seed}:
       with_view(Render.view(game), newest_first, seed)
 
-# A corrupt on-disk transcript must never replace the current live game.
+# 破損した保存履歴で現在のゲームを置き換えてはならない。
 def accept_load(current: History.Model, recovery: History.Recovery) -> History.Model:
   match recovery:
     case History.Corrupt{}:
@@ -58,8 +58,8 @@ def event(e: Event, model: History.Model) -> IO(Maybe<History.Model>):
     case _:
       IO.pure(Maybe<History.Model>, Some{model})
 
-# Bend safe definitions cannot recurse mutually. A left fold builds one
-# IO action chain; each step awaits the previous action before reading an event.
+# Bendの安全な定義では相互再帰できない。左畳み込みによって
+# IOの連鎖を作り、各段階で直前の処理を待ってからイベントを読む。
 def apply_event(prev: Maybe<History.Model>, e: Event) -> IO(Maybe<History.Model>):
   match prev:
     case None{}:
@@ -72,8 +72,8 @@ def fold_step(acc: IO(Maybe<History.Model>), e: Event) -> IO(Maybe<History.Model
     prev: Maybe<History.Model> <- acc
     apply_event(prev, e)
 
-# Preserve OS event order, including S then R then L in the same frame.
-# Once Close/Esc produces None, the remaining events cannot change state.
+# 同一フレーム内のS、R、Lの順序を含め、OSのイベント順を維持する。
+# CloseやEscでNoneになった後は、残りのイベントで状態を変えない。
 def handle_events(events: List<Event>, model: History.Model) -> IO(Maybe<History.Model>):
   List.foldl(~&1, ~Event, ~IO(Maybe<History.Model>), ~fold_step,
     events, IO.pure(Maybe<History.Model>, Some{model}))

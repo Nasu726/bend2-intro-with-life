@@ -1,6 +1,6 @@
-# N x N playable core: first-click relocation, zero cascade and terminal state.
-# N=2..100. GUI and public-information solver are separate tasks.
-# Keep mine truth inside the engine, not in a public solver.
+# N×Nのゲーム中核：初手の地雷移動・0領域の連鎖公開・終局状態。
+# N=2〜100。GUIと公開情報ソルバーは別の課題。
+# 地雷の真の配置はゲームエンジンに保持し、公開ソルバーへ渡さない。
 import Base
 import ./nxn_mine_words.bend as Words
 import ./nxn_relocate.bend as Relocate
@@ -16,7 +16,7 @@ type Game is Type:
 def new(board: Words.MineWords) -> Game:
   Fresh{board}
 
-# Inspect victory only after the entire zero region is revealed.
+# 0領域をすべて公開した後で勝利判定を行う。
 def finish(session: Step.Session) -> Terminal.State:
   Terminal.from_check(Victory.inspect(session))
 
@@ -43,7 +43,7 @@ def click(game: Game, +index: U32) -> Game:
     case Active{state}:
       active_click(state, index)
 
-# Flags are disabled before the first click and after game over.
+# 初手前と終局後は旗操作を無効にする。
 def mark(game: Game, +index: U32) -> Game:
   match game:
     case Fresh{board}:
@@ -51,8 +51,8 @@ def mark(game: Game, +index: U32) -> Game:
     case Active{state}:
       Active{Terminal.mark(state, index)}
 
-# 300=Fresh; 0xx=Playing, 1xx=Won, 2xx=Lost.
-# xx is a square code; 99 means an invalid probe. Consumes game.
+# 300=Fresh、0xx=Playing、1xx=Won、2xx=Lost。
+# xxはマス状態の符号。99は無効な観察添字。ゲームを消費する。
 def snapshot(game: Game, +index: U32) -> U32:
   match game:
     case Fresh{board}:

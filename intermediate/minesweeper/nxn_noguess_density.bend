@@ -1,6 +1,6 @@
-# Quarter-density, public-audited no-guess N x N family (N=10..100).
-# All 0 <= count <= floor(N*N/4), with any valid first click.
-# Candidate truth is not given to a solver; see independent public-only tests.
+# 公開情報の検査を伴う、地雷密度が最大1/4の推測不要N×N盤面族（N=10〜100）。
+# 任意の有効な初手と、0 <= count <= floor(N*N/4)を対象とする。
+# 候補の真の配置はソルバーに渡さない。公開情報による独立検査を参照。
 import Base
 import ./nxn_geometry.bend as Geo
 import ./nxn_mine_words.bend as Words
@@ -60,7 +60,7 @@ def generate(+n: U32, +count: U32, +first: U32) -> Construction:
                   U32.is_lt(count, (U32.div((n*n : U32), 4) + 1 : U32)))),
          n, count, first)
 
-# Truth-aware game demonstration only: not a solver certificate.
+# 配置を知るゲームエンジンの実演であり、ソルバーの証明書ではない。
 def demonstration(candidate: Construction) -> U32:
   match candidate:
     case Candidate{board, first, +last}:

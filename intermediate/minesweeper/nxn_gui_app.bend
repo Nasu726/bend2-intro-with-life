@@ -1,5 +1,5 @@
-# 10x10 GUI entry point. Requires a graphical desktop; no desktop CI assertion.
-# The 512x512 window has a 320x320 active area in the top-left corner.
+# 10×10 GUIの起動点。デスクトップ環境が必要。GUI実動作のCI検査は対象外。
+# 512×512画素のウィンドウの左上320×320画素が操作領域。
 import Base
 import ./nxn_lazy_game.bend as Lazy
 import ./nxn_gui_adapter.bend as GUI
