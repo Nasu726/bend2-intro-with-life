@@ -1,6 +1,6 @@
-# N x N terminal-state controller for the active one-cell engine (2 <= n <= 100).
-# This is deliberately not a zero flood or a first-click-safe controller.
-# The engine retains mine truth; public solvers must not import this module.
+# 配置済み盤面の一マスエンジンを使うN×Nの終局制御（2〜100）。
+# 0領域展開や初手安全の制御は含まない。
+# エンジンが地雷配置を保持し、公開ソルバーはこのモジュールをimportしない。
 import Base
 import ./nxn_mine_words.bend as Words
 import ./nxn_step.bend as Step
@@ -14,7 +14,7 @@ type State is Type:
 def new(board: Words.MineWords) -> State:
   Playing{Step.new(board)}
 
-# Preserve the session resource while converting the low-level loss phase.
+# 低水準の敗北状態を変換するときもSession資源を保持する。
 def from_step(session: Step.Session) -> State:
   match session:
     case Step.Session{n, mines, cells, phase}:
@@ -24,8 +24,8 @@ def from_step(session: Step.Session) -> State:
         case Step.Lost{}:
           Lost{Step.Session{n, mines, cells, Step.Lost{}}}
 
-# A safe click can complete the game; a mined click has already become Lost.
-# Inspect only the game-internal state, never the public-information solver.
+# 安全マスの公開で勝利する場合がある。地雷なら既にLostになっている。
+# ゲーム内部状態だけを調べ、公開情報ソルバーでは使用しない。
 def from_check(check: Victory.Check) -> State:
   match check:
     case Victory.Check{session, complete}:
@@ -44,7 +44,7 @@ def click(state: State, +index: U32) -> State:
     case Lost{session}:
       Lost{session}
 
-# Flags do not open safe cells. A terminal state ignores every later input.
+# 旗では安全マスを公開できない。終局状態では以後の入力を無視する。
 def mark(state: State, +index: U32) -> State:
   match state:
     case Playing{session}:
@@ -54,8 +54,8 @@ def mark(state: State, +index: U32) -> State:
     case Lost{session}:
       Lost{session}
 
-# 0xx=Playing, 1xx=Won, 2xx=Lost; xx is the visible square code.
-# Inspection consumes the state, so use it only at the end of a test trace.
+# 0xx=Playing、1xx=Won、2xx=Lost。xxはマスの公開状態の符号。
+# 観察で状態を消費するため、検査用操作列の最後にだけ使う。
 def snapshot(state: State, +index: U32) -> U32:
   match state:
     case Playing{session}:

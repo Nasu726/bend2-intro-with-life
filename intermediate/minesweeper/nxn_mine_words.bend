@@ -1,14 +1,14 @@
-# N x N mine truth as U32 words. Valid sizes: 2..100.
-# Storage only: never pass mine truth to a public-information solver.
-# Array capacity is rounded up to a power of two; logical word count
-# is ceil(n*n/32). Reject invalid cells before Array.get/set.
+# N×Nの地雷配置をU32の語で表現する。有効なサイズは2〜100。
+# 格納専用。地雷配置を公開情報ソルバーに渡さない。
+# Arrayの容量は2のべき乗へ切り上げる。論理的な語の個数は
+# ceil(n*n/32)。Array.get/setの前に無効なマスを拒否する。
 import Base
 import ./nxn_geometry.bend as Geo
 
 type MineWords is Type:
   MineWords{n: U32, words: Array<U32>}
 
-# Array is a resource-like Type, so it cannot be stored in Maybe<Data>.
+# Arrayは資源に似たTypeなのでMaybe<Data>に格納できない。
 type Creation is Type:
   Created{board: MineWords}
   InvalidSize{}
@@ -16,7 +16,7 @@ type Creation is Type:
 def word_count(+n: U32) -> U32:
   U32.div((n * n + 31 : U32), 32)
 
-# Structural fuel bound: 313 logical words need at most depth 9.
+# 構造的な燃料の上限：313語には深さ9以下で足りる。
 def depth_loop(fuel: Nat, small: Bool, +capacity: U32, +depth: Nat, +need: U32) -> Nat:
   match fuel:
     case 0n:
@@ -28,7 +28,7 @@ def depth_loop(fuel: Nat, small: Bool, +capacity: U32, +depth: Nat, +need: U32) 
         case False{}:
           depth
 
-# PRECONDITION: Geo.valid_size(n). Call new_checked for untrusted sizes.
+# 事前条件：Geo.valid_size(n)。未検査のサイズにはnew_checkedを使う。
 def new(+n: U32) -> MineWords:
   MineWords{n, Array.new(U32, depth_loop(10n, U32.is_lt(1, word_count(n)), 1, 0n, word_count(n)), 0)}
 

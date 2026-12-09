@@ -1,6 +1,6 @@
-# Fresh -> active first-click controller for N x N (2 <= N <= 100).
-# Deliberately one-cell only: no zero flood, victory, GUI or no-guess solver.
-# Mine truth stays inside this controller and the game engine.
+# N×NのFreshから配置済み盤面への初手制御（2〜100）。
+# 一マスのみを開く。0領域展開・勝利判定・GUI・推測不要ソルバーは含まない。
+# 地雷配置はこの制御とゲームエンジン内に保持する。
 import Base
 import ./nxn_mine_words.bend as Words
 import ./nxn_relocate.bend as Relocate
@@ -13,8 +13,8 @@ type Stage is Type:
 def new(board: Words.MineWords) -> Stage:
   Fresh{board}
 
-# A rejected first click does not consume the chance to start.
-# Successful relocation is followed by exactly one active-board click.
+# 拒否された初手では開始の機会を消費しない。
+# 地雷移動が成功した後、配置済み盤面で一度だけクリックする。
 def after_relocation(result: Relocate.Relocation, +index: U32) -> Stage:
   match result:
     case Relocate.FirstClickRejected{board}:
@@ -29,7 +29,7 @@ def click(stage: Stage, +index: U32) -> Stage:
     case Active{session}:
       Active{Step.click(session, index)}
 
-# The first LEFT click starts the game; pre-start flags are not retained.
+# 最初の左クリックで開始する。開始前の旗は保持しない。
 def mark(stage: Stage, +index: U32) -> Stage:
   match stage:
     case Fresh{board}:
@@ -37,8 +37,8 @@ def mark(stage: Stage, +index: U32) -> Stage:
     case Active{session}:
       Active{Step.mark(session, index)}
 
-# Inspection for finite tests, not a public-information solver interface.
-# 300=Fresh, 0xx=Playing, 2xx=Lost; xx is Step's visible cell code.
+# 有限検査用の観察関数であり公開情報ソルバーの入口ではない。
+# 300=Fresh、0xx=Playing、2xx=Lost。xxはStepの公開状態の符号。
 def snapshot(stage: Stage, +index: U32) -> U32:
   match stage:
     case Fresh{board}:

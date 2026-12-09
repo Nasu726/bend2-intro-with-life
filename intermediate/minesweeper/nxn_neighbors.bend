@@ -1,6 +1,6 @@
-# Enumerate non-toroidal neighbors for a future N x N zero flood.
-# Valid sizes: 2..100. Invalid sizes/indices produce Nil, not Array padding.
-# This is only a frontier primitive; it does NOT open squares or decide victory.
+# 後のN×Nの0領域展開に向け、回り込みのない隣接マスを列挙する。
+# 有効なサイズは2〜100。無効なサイズ・添字ではNilを返し、Arrayの余分な領域は参照しない。
+# 隣接候補の列挙のみ。マスの公開や勝利判定は行わない。
 import Base
 import ./nxn_geometry.bend as Geo
 
@@ -18,8 +18,8 @@ def add_offset(+n: U32, +x: U32, +y: U32, +pos: U32, rest: List<U32>) -> List<U3
   +v = (y + dy - 1 : U32)
   include(Geo.neighbor(n, x, y, u, v), n, u, v, rest)
 
-# Scan offsets 8 down to 0; prepend so the result is in ascending index order.
-# Nat fuel makes the nine-position traversal structurally terminating.
+# オフセット8から0まで走査して先頭に追加し、添字の昇順を得る。
+# Natの燃料により9位置の走査は構造的に停止する。
 def offsets(fuel: Nat, +n: U32, +x: U32, +y: U32, +pos: U32, rest: List<U32>) -> List<U32>:
   match fuel:
     case 0n:

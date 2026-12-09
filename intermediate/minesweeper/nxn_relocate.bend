@@ -1,6 +1,6 @@
-# First-click mine relocation for N x N boards (2 <= N <= 100).
-# This is a board-only primitive, not a full Fresh/Active game controller.
-# Never expose the returned mine positions to a public-information solver.
+# N×N盤面の初手の地雷移動（2〜100）。
+# 盤面だけを扱う基本処理で、Fresh/Activeのゲーム制御全体ではない。
+# 返した地雷位置を公開情報ソルバーに渡さない。
 import Base
 import ./nxn_geometry.bend as Geo
 import ./nxn_mine_words.bend as Words
@@ -9,8 +9,8 @@ type Relocation is Type:
   FirstClickSafe{board: Words.MineWords}
   FirstClickRejected{board: Words.MineWords}
 
-# Scan exactly the logical cells in ascending index order.
-# The Nat fuel proves termination, including on a completely mined board.
+# 論理的な盤面のマスだけを添字の昇順で走査する。
+# すべてが地雷でもNatの燃料により停止する。
 def first_free(fuel: Nat, +pos: U32, pair: Words.MineWords & Bool) -> Words.MineWords & Maybe<&2, U32>:
   match fuel:
     case 0n:
@@ -55,14 +55,14 @@ def if_valid(valid: Bool, board: Words.MineWords, +n: U32, +clicked: U32) -> Rel
     case True{}:
       from_probe(n, clicked, Words.has(board, clicked))
 
-# Invalid logical indices (including Array padding) are rejected.
-# The caller must use a checked Words.new_checked result for untrusted N.
+# Arrayの余分な領域を含む無効な論理添字は拒否する。
+# 未検査のNに対しては検査付きWords.new_checkedの結果を使う。
 def relocate(board: Words.MineWords, +clicked: U32) -> Relocation:
   match board:
     case Words.MineWords{+n, words}:
       if_valid(Geo.valid_index(n, clicked), Words.MineWords{n, words}, n, clicked)
 
-# Inspection for finite differential tests; 0/1 = Ready and 2/3 = Rejected.
+# 有限の差分検査用の観察：0/1はReady、2/3はRejected。
 def bit_code(pair: Words.MineWords & Bool) -> U32:
   (board, present) = pair
   match present:

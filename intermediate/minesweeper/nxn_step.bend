@@ -1,6 +1,6 @@
-# A deliberately bounded N x N active-game step (n=2..100).
-# Not a complete game: first-click relocation, zero flood and victory are
-# intentionally left to later milestones. Never expose mine truth to a solver.
+# 範囲を限定したN×Nの配置済み盤面の一手処理（n=2〜100）。
+# 完成ゲームではない。初手の地雷移動・0領域展開・勝利判定は
+# 後の段階で扱う。ソルバーへ地雷配置を公開しない。
 import Base
 import ./game.bend as Game
 import ./nxn_geometry.bend as Geo
@@ -14,8 +14,8 @@ type Phase is Data:
 type Session is Type:
   Session{n: U32, mines: Words.MineWords, cells: Array<Game.Square>, phase: Phase}
 
-# PRECONDITION: mines was created with Words.new for a valid n.
-# A visible Array is sized by the logical CELL count, not word count.
+# 事前条件：minesは有効なnに対するWords.newで作られたもの。
+# 公開状態のArrayは語の個数ではなく論理的なマス数で大きさを決める。
 def new(mines: Words.MineWords) -> Session:
   match mines:
     case Words.MineWords{+n, words}:
@@ -81,8 +81,8 @@ def click(session: Session, +index: U32) -> Session:
         case Playing{}:
           click_valid(Geo.valid_index(n, index), n, mines, cells, index)
 
-# One-use inspection helper for the finite differential test.
-# Invalid logical cells are NOT read from Array padding.
+# 有限の差分検査で一度だけ使う観察用関数。
+# 無効な論理添字ではArrayの余分な領域を読まない。
 def phase_code(phase: Phase) -> U32:
   match phase:
     case Playing{}:

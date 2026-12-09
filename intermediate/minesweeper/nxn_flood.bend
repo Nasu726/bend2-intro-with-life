@@ -1,7 +1,7 @@
-# Bounded zero-cascade for an active N x N session (2 <= n <= 100).
-# This module deliberately does not relocate first clicks or decide victory.
-# A hidden zero enqueues its real non-wrapping neighbors. Flags and mines
-# are never opened by the cascade. Existing Open squares are not re-expanded.
+# 配置済みN×NのSessionでの上限付き0領域展開（2〜100）。
+# 初手の地雷移動や勝利判定はこのモジュールでは行わない。
+# 未公開の0マスは回り込みのない実際の隣接マスを作業リストに追加する。
+# 旗や地雷は開かず、既にOpenのマスは再展開しない。
 import Base
 import ./game.bend as Game
 import ./nxn_geometry.bend as Geo
@@ -35,7 +35,7 @@ def queue_after_open(square: Game.Square, +n: U32, +index: U32, rest: List<U32>)
     case Game.Flag{}:
       rest
 
-# Only called immediately after opening a previously Hidden square.
+# Hiddenだったマスを開いた直後にだけ呼び出す。
 def after_read(+n: U32, mines: Words.MineWords, phase: Step.Phase,
                +index: U32, rest: List<U32>,
                read: Array<Game.Square> & Game.Square) -> Task:
@@ -82,9 +82,9 @@ def process(session: Step.Session, +index: U32, rest: List<U32>) -> Task:
           active_if_valid(Geo.valid_index(n, index), n, mines, cells,
                           index, rest)
 
-# Every Hidden zero is opened at most once, and enqueues at most eight
-# neighbors. Therefore at most 1 + 8*n*n jobs can be generated.
-# The Nat fuel strictly decreases, even if duplicate jobs are enqueued.
+# 各Hiddenの0マスは高々一度開き、最大8個の
+# 隣接マスを追加する。したがって作業は最大1+8*n*n個生成される。
+# 重複する作業を追加してもNatの燃料は厳密に減少する。
 def explore(fuel: Nat, task: Task) -> Step.Session:
   match fuel:
     case 0n:
