@@ -1,7 +1,7 @@
-# Deterministic, non-interactive command-line replay of a 4x4 game.
-# Commands are read from IO.args: c0 = click cell 0, f1 = toggle flag 1,
-# r = reset to the initial mine layout. This is not yet a prompt loop.
-# We intentionally show ONLY the public board, never the true mine mask.
+# 決定的・非対話式の4×4ゲームのコマンドライン再生。
+# IO.argsから操作を読む。c0は番号0の公開、f1は番号1の旗操作。
+# rは最初の地雷配置へのリセット。対話入力のループではない。
+# 公開盤面だけを表示し、真の地雷マスクは表示しない。
 import Base
 import ./game.bend as Game
 import ./board4.bend as Board4
@@ -56,8 +56,8 @@ def reset_or_action(stage: Start.Stage, command: String, reset: Bool) -> Start.S
 def action(stage: Start.Stage, +command: String) -> Start.Stage:
   reset_or_action(stage, command, String.eq(command, "r"))
 
-# The structurally decreasing list comes FIRST: Bend checks recursion
-# parameters from left to right, so the state may change after it.
+# 構造的に縮むリストを第一引数に置く。Bendは再帰引数を
+# 左から順に検査するため、その後の状態は変化してもよい。
 def replay(commands: List<String>, stage: Start.Stage) -> Start.Stage:
   match commands:
     case Nil{}:

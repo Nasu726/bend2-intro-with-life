@@ -1,14 +1,14 @@
-# Finite, non-wrapping 4x4 board coordinates and a single internal cell.
-# This is NOT yet a complete board engine. The proof obligations are LAWS.bend.
+# 有限で回り込みのない4×4盤面の座標と内部の一マス。
+# 完成盤面エンジンではない。証明すべき仕様はLAWS.bendにある。
 import Base
 import ./game.bend as Game
 
-# Coordinate helper: x=column, y=row; caller checks x,y in 0..3.
+# 座標の補助関数：xは列、yは行。呼び出し側で0〜3を検査する。
 def index(x: U32, y: U32) -> U32:
   (y * 4 + x : U32)
 
-# The board model is deliberately explicit about hidden mine truth.
-# Never pass Cell to the no-guess solver: it contains privileged information.
+# 盤面モデルでは非公開の地雷情報を明示的に持つ。
+# Cellには非公開情報があるため、推測不要ソルバーには渡さない。
 type Cell is Data:
   Cell{mine: Bool, square: Game.Square}
 
@@ -27,8 +27,8 @@ def toggle(c: Cell) -> Cell:
     case Cell{mine, square}:
       Cell{mine, Game.toggle_flag(square)}
 
-# PRECONDITION: the caller has verified that the clicked cell is safe.
-# Mine-hit/loss handling will be part of the later full-board engine.
+# 事前条件：クリック対象が安全であることを呼び出し側で確認済み。
+# 地雷を開いた場合の敗北処理は後の盤面エンジンで扱う。
 def reveal(c: Cell, clue: U32) -> Cell:
   match c:
     case Cell{mine, square}:
@@ -37,7 +37,7 @@ def reveal(c: Cell, clue: U32) -> Cell:
 def in_bounds(x: U32, y: U32) -> Bool:
   Bool.and(U32.is_lt(x, 4), U32.is_lt(y, 4))
 
-# Legal coordinates are 0..3; only call this after bounding both endpoints.
+# 有効な座標は0〜3。両端の座標を検査した後にだけ呼ぶ。
 def no_more_than_one(+a: U32, +b: U32) -> Bool:
   Bool.or(U32.is_eq(a, b),
     Bool.or(U32.is_eq((a + 1 : U32), b),

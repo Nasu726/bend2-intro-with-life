@@ -1,5 +1,5 @@
-# G-01: player's first-left-click controller, specified in LAWS.bend.
-# Keep Session.new separate: it models an already placed active board.
+# G-01：プレイヤーの最初の左クリックの制御。仕様はLAWS.bend。
+# Session.newは配置済みの有効盤面を表す別の入口として保つ。
 import Base
 import ./game.bend as Game
 import ./board4.bend as Board4
@@ -12,12 +12,12 @@ type Stage is Type:
 def new(mines: U32) -> Stage:
   Fresh{U32.and(mines, 65535)}
 
-# The lowest set bit of a nonzero word gives the first available cell.
+# 0でないビット列の最下位の1ビットが最初の空きマスを表す。
 def lowest_bit(+word: U32) -> U32:
   U32.and(word, U32.sub(0, word))
 
-# A mine under the first click moves to the lowest unoccupied index.
-# 16 mines cannot be safely placed on 16 cells: callers remain Fresh.
+# 初手に地雷があれば、空きマスの最小添字へ移す。
+# 16マスに地雷16個では初手を安全にできないため、Freshのまま。
 def relocate_if_needed(is_mine: Bool, +mines: U32, bit: U32) -> U32:
   match is_mine:
     case False{}:

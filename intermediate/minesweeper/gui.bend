@@ -1,7 +1,7 @@
-# 4x4 playable Minesweeper window using the same Start/Session engine as the CLI.
-# Left click: reveal. Right click: toggle flag. R: restart. Esc: close.
-# Every 64x64 tile has a dark grid border and a small seven-segment digit.
-# This GUI still needs a real desktop for interactive acceptance testing.
+# CLIと同じStart/Sessionエンジンを使う4×4ゲームのウィンドウ。
+# 左クリックで公開、右クリックで旗操作、Rで再開、Escで終了。
+# 64×64画素の各マスに暗い境界線と小さな7セグメント数字を描く。
+# 対話操作の検収には実際のデスクトップ環境が必要。
 import Base
 import ./game.bend as Game
 import ./board4.bend as Board4
@@ -25,7 +25,7 @@ def square_code(s: Game.Square) -> U32:
     case Game.Open{clue}:
       clue
 
-# Seven-segment bits: a=1, b=2, c=4, d=8, e=16, f=32, g=64.
+# 7セグメントのビット：a=1, b=2, c=4, d=8, e=16, f=32, g=64。
 def digit_bits(+code: U32) -> U32:
   choose(U32.is_eq(code, 1), 6,
   choose(U32.is_eq(code, 2), 91,
@@ -67,7 +67,7 @@ def tile_pixel(+code: U32, +x: U32, +y: U32, border: U32) -> U32:
       choose(U32.is_eq(code, 10), flag_color(x, y),
         opened_color(code, x, y))))
 
-# A 64x64 tile. Each Pix covers an 8x8 block on screen.
+# 64×64画素のマス。各Pixは画面の8×8画素を覆う。
 def tile_draw(+d: Nat, +code: U32, +border: U32, +x: U32, +y: U32) -> Image:
   match d:
     case 0n:
@@ -85,7 +85,7 @@ def tile_draw(+d: Nat, +code: U32, +border: U32, +x: U32, +y: U32) -> Image:
 def tile(square: Game.Square, border: U32) -> Image:
   tile_draw(3n, square_code(square), border, 0, 0)
 
-# Consume each of the 16 visible cells once; never inspect the mine mask.
+# 16マスの公開状態を一度ずつ消費し、地雷マスクは参照しない。
 def board_picture(cells: List<Game.Square>, +border: U32) -> Image:
   match cells:
     case a <> b <> c <> d <> e <> f <> g <> h <> i <> j <> k <> l <> m <> n <> o <> p <> rest:
@@ -117,7 +117,7 @@ def phase_border(phase: Session.Phase) -> U32:
     case Session.Lost{}:
       12066878
 
-# Open state preserves its affine Array via Array.clone.
+# 公開状態のArrayはアフィン性を持つため、Array.cloneで保持する。
 def active_view(+mines: U32, +phase: Session.Phase,
                 pair: Array<Game.Square> & Array<Game.Square>) ->
                 Start.Stage & Image:
@@ -154,7 +154,7 @@ def flag(stage: Start.Stage, index: U32) -> Start.Stage:
     case Start.Active{session}:
       Start.Active{Session.mark(session, index)}
 
-# Never treat middle/unknown mouse buttons as left clicks.
+# 中央ボタンや未知のボタンを左クリックとして扱わない。
 def mouse_mode(left: Bool, right: Bool,
                stage: Start.Stage, index: U32) -> Start.Stage:
   match left right:

@@ -138,7 +138,7 @@ class Chapter13And14ReviewTest(unittest.TestCase):
             self.assertIn(fragment, runner)
         self.assertIn("cell_text(pixel_to_cell(x, y))", read("scripts/test_cell_hit_boundaries.py"))
         gui_smoke = read("minesweeper/gui_smoke.bend")
-        self.assertIn("The GUI window is not opened", gui_smoke)
+        self.assertIn("このプログラムはGUIウィンドウを開かない", gui_smoke)
         self.assertIn("Gui.cell_at(255, 255)", gui_smoke)
         self.assertIn("Gui.cell_at(256, 20)", gui_smoke)
 

@@ -1,5 +1,5 @@
-# Headless checks of GUI geometry, input and color mapping.
-# The GUI window is not opened by this program.
+# GUIの座標・入力・色対応を画面なしで検査する。
+# このプログラムはGUIウィンドウを開かない。
 import Base
 import ./gui.bend as Gui
 import ./game.bend as Game

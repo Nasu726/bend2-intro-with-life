@@ -1,9 +1,9 @@
-# Small but real command-history save/restore for the *fixed* initial
-# 4x4 game in cli_replay.bend. Does not serialize privileged engine internals.
+# 固定された初期配置の4×4ゲームの小規模な操作履歴保存・復元。
+# cli_replay.bendに対応し、非公開のエンジン内部状態は保存しない。
 #   bend examples/minesweeper/cli_save.bend save c0 f1
 #   bend examples/minesweeper/cli_save.bend load
-# Stored relative to current directory: minesweeper_save.txt
-# Format: BEND2-SAVE-1|c0|f1|END (strict, bounded, versioned).
+# 保存先は起動ディレクトリからの相対パス minesweeper_save.txt。
+# 形式：BEND2-SAVE-1|c0|f1|END（厳密な形式、上限と版番号付き）。
 import Base
 import ./cli_replay.bend as Replay
 import ./start.bend as Start
@@ -36,9 +36,9 @@ def valid_save(+commands: List<&2, String>) -> Bool:
       Nat.is_le(List.length(&2, String, commands), 64n),
       valid_list(commands)))
 
-# The parser returns ExpectEnd for a list with no tokens. When traversing
-# from right to left the rightmost token MUST be END, and all earlier tokens
-# MUST be legal game commands. Even embedded END or extra fields are rejected.
+# トークンのないリストでは解析器がExpectEndを返す。
+# 右から左に走査するとき右端は必ずENDであり、それ以前は
+# 有効なゲーム操作でなければならない。途中のENDや余分な項目も拒否する。
 type Parsed is Data:
   ExpectEnd{}
   Valid{commands: List<&2, String>}
@@ -75,8 +75,8 @@ def parse_tokens(tokens: List<&2, String>) -> Maybe<&2, Parsed>:
     case command <> rest:
       combine_token(command, parse_tokens(rest))
 
-# Loading must enforce the same 1..64-command contract as saving.
-# A syntactically valid END token is not enough for a valid save.
+# 復元では保存と同じ1〜64操作という条件を検査する。
+# 形式上有効なENDがあるだけでは正しい保存データとは限らない。
 def accepted_commands(ok: Bool, commands: List<&2, String>) ->
   Maybe<&2, List<&2, String>>:
   match ok:
@@ -152,9 +152,9 @@ def save_if_valid(ok: Bool, commands: List<&2, String>) -> IO(Unit):
 def save(+commands: List<&2, String>) -> IO(Unit):
   save_if_valid(valid_save(commands), commands)
 
-# IO.args / the CLI engine use an affine List<String>; String.split
-# returns a data-kinded List<&2,String>. Copy elements structurally at
-# the boundary instead of assuming the two list kinds are equal.
+# IO.argsとCLIエンジンはアフィン性を持つList<String>を使う。
+# String.splitはDataのList<&2,String>を返すため、境界で
+# 要素を構造的にコピーする。二種類のリストのKindを同一視しない。
 def to_affine(xs: List<&2, String>) -> List<String>:
   match xs:
     case Nil{}:
