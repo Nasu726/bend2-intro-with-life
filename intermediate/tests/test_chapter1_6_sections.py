@@ -37,12 +37,12 @@ class FirstSixChaptersReview(unittest.TestCase):
 
     def test_sample_refs_match_chapter_scope(self):
         expected = {
-            1: [],
+            1: ["01_set.bend"],
             2: ["37_u32_dimension.bend", "15_string_parse.bend", "35_string_fields.bend"],
             3: ["03_list.bend", "40_list_map.bend", "17_list_pipeline.bend",
                 "38_list_sort.bend", "18_array_mutations.bend",
                 "39_array_to_list.bend", "30_array_clone.bend"],
-            4: ["01_set.bend", "05_marking.bend", "50_set_from_list.bend",
+            4: ["05_marking.bend", "50_set_from_list.bend",
                 "02_map.bend", "36_map_missing.bend", "49_map_update_delete.bend",
                 "16_map_set_api.bend"],
             5: ["22_result_and_game.bend", "25_either_case.bend", "52_pair_exists.bend"],
@@ -58,9 +58,12 @@ class FirstSixChaptersReview(unittest.TestCase):
     def test_chapter1_base_and_affine_return(self):
         text = "\n".join(body for _, body in self.chapters[1])
         for phrase in ("bend base Set.has", "bend base Map.get", "bend base Array.get",
-                       "Set() ", "Set.has(s1", "Set.add(again", "失敗の表現"):
+                       "Set() & Bool", "Set.has(s1", "Set.add(again", "失敗の表現"):
             self.assertIn(phrase, text)
         self.assertIn("Set() & Bool", source("01_set.bend"))
+        self.assertIn("def Set.has(s: Set(), key: String) -> Set() & Bool:", text)
+        self.assertIn("bend examples/01_set.bend\n1", text)
+        self.assertEqual(text.count(r"\sample{01_set.bend}"), 1)
 
     def test_chapter2_numeric_and_parse_boundaries(self):
         text = "\n".join(body for _, body in self.chapters[2])

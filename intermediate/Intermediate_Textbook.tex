@@ -149,6 +149,16 @@
 演習の参考実装や追加の検証資料は、必要なときに
 \href{https://github.com/Nasu726/bend2-intro-with-life/tree/feat/intermediate-minesweeper-textbook/intermediate}{参考コードのリポジトリ}から参照できます。
 
+\subsection*{記法の早見表（必要なときに参照）}
+次の記法は入門編でも使ったものを含みます。最初に暗記する必要はありません。
+
+\begin{itemize}[leftmargin=*]
+\item \code{def f(x: U32) -> U32:}：引数と返り値の型を宣言します。
+\item \code{(x + 1 : U32)}：式に型を指定します。\code{x: U32 = ...}のような変数束縛の型注釈とは位置が異なります。
+\item \code{+x}と通常の\code{x}：値を複数回使えるか、高々一回かを区別します。数量引数\code{&1}・\code{&2}の詳しい意味は第5章で扱います。
+\item \code{~U32}や\code{~plus_one}：コンパイル時のテンプレート引数を明示します。第3章のリスト処理で再び使います。
+\end{itemize}
+
 \section*{この本で作るゲーム}
 マインスイーパーは、格子状の盤面に隠された地雷を避けながら、安全なマスをすべて開くゲームです。マスを開くと、その周囲（斜めを含む最大8マス）にある地雷の個数が表示されます。地雷を開くと敗北し、地雷のないマスをすべて開くと勝利です。地雷がありそうなマスには旗を立て、もう一度操作すると旗を外せます。旗はプレイヤーの予想であり、正解の保証ではありません。
 
@@ -216,52 +226,59 @@ VI（19〜23章） & 並行処理、通信、並列計算、外部連携を必�
 \sectiongoal{必要な標準機能を自分で見つけ、入力・返り値・所有権を読んで使えるようになる。}
 
 \section{同じ処理を自分で書く前に}
-\begin{pointbox}[title={コードを読むための目印}]
-通常の補助関数は呼び出す側より先に定義します。そのため、実習では補助関数を上、入口の\code{main}を最後に置きます。コードを理解するときは\code{main}から読み始め、必要な補助関数に戻って構いません。
+入門編では\code{import Base}を使い、\code{List}や\code{Array}の基本を学びました。中級編では、必要な処理を標準ライブラリから探して使うところから始めます。
 
-\code{+x}は繰り返し使える変数、通常の\code{x}は高々1回使う変数です。\code{&1}、\code{&2}は使用回数に関わる数量引数、\code{~U32}や\code{~plus_one}の\code{~}はコンパイル時のテンプレート引数を明示する目印です。数量の具体的な制約は第5章で学びます。テンプレートの仕組みは入門編も参照してください。まずは掲載コードの形を保ちましょう。
+例えば、マインスイーパーで座標(2,3)に旗があるかを調べたいとします。旗の位置を一つずつ比較する関数を書かなくても、文字列をキーとする集合\code{Set}の\code{Set.has}を使えば調べられます。
 
-\code{def f(x: U32) -> U32:}は引数と返り値の型を宣言します。\code{(x + 1 : U32)}は式に型を指定する記法です。変数の束縛\code{x: U32 = ...}とは注釈の位置が異なります。
-\end{pointbox}
-入門編では\code{import Base}を使い、\code{List}や\code{Array}の基本を学びました。中級編では「使いたい処理があるとき、どこから調べればよいか」から始めましょう。
+\sample{01_set.bend}{座標を集合へ追加し、旗の有無を調べる}
 
-例えば、マインスイーパーで「(2,3)に旗があるか」を調べたいとします。旗を置いた場所を全部並べ、一つずつ比較する関数を自作することもできます。しかしBend 2には、文字列をキーにする\code{Set}が用意されています。\code{Set.has}で存在を調べれば、やりたいことをそのままコードにできます。
+配布 ZIP を展開したディレクトリで実行します。
 
-\begin{lstlisting}[caption={集合に座標を追加し、存在を調べる}]
-s0 = Set.new()
-s1 = Set.add(s0, "2,3")
-result = Set.has(s1, "2,3")
+\begin{lstlisting}[language={},caption={実行コマンドと期待する結果}]
+bend examples/01_set.bend
+1
 \end{lstlisting}
 
-\code{result}の型は\code{Bool}ではなく、\code{Set() & Bool}という\textbf{組}です。所属判定の後も使えるように、集合と真偽値を一緒に返します。配布 ZIP の完全な実行例は \code{bend examples/01_set.bend} で試せます（出力は1）。第4章で集合の操作を詳しく学びましょう。
+まず12行目の\code{main}から読んでみましょう。13〜15行目で空集合を作り、座標を追加して、その座標が含まれるか調べています。結果を受け取る\code{membership}は4〜10行目にあります。通常の補助関数は呼び出す側より先に定義するため、実行の入口である\code{main}は最後に置いています。
+
+\code{membership}の引数\code{r: Set() & Bool}には二つの値が入ります。\code{&}は組の型を表し、5行目の\code{(again, exists) = r}で集合と判定結果に分けています。旗があるので\code{exists}は\code{True{}}となり、表示は1です。なぜ判定結果だけでなく集合も返るのでしょうか。まず標準ライブラリの定義を調べてみます。
 
 \section{bend baseで関数の定義を探す}
-\code{bend base}は、Bend 2が提供するBaseライブラリを調べるためのコマンドです。使い方を知りたい型や関数の名前を指定できます。
+\code{bend base}は、Bend 2の標準ライブラリを調べるためのコマンドです。使いたい型や関数の名前を指定できます。
 
-\begin{lstlisting}[language={},caption={標準ライブラリを手元で調べる}]
+\begin{lstlisting}[language={},caption={集合の存在判定を調べる}]
+bend base Set.has
+\end{lstlisting}
+
+Bend 2.0.39の\href{https://github.com/bendlang/bend/blob/v2.0.39/bend2/base.bend}{公式Base}にある関数定義の先頭は次のとおりです。これは宣言部分の抜粋で、単独で実行するコードではありません。
+
+\begin{lstlisting}[caption={Set.hasの定義の先頭}]
+def Set.has(s: Set(), key: String) -> Set() & Bool:
+\end{lstlisting}
+
+引数は集合\code{s}と文字列\code{key}です。\code{->}の後ろが返り値の型で、集合と真偽値の組になっています。旗があるか調べた後も集合を使い続けられるように、集合そのものも受け取り直します。
+
+\begin{lstlisting}[language={},caption={ほかの型・関数とガイドを調べる}]
 bend base
 bend base Set
-bend base Set.has
 bend base Array.get
 bend guide
 \end{lstlisting}
 
-\code{bend base Set.has}を調べると、返り値に集合と真偽値が並んでいることが分かります。次に\code{Array.get}を見てみましょう。こちらも「配列と取得した値」を返します。両方とも、\textbf{値を読み出した後に元の構造をどう扱うか}という共通点があります。
-
-関数を探すときは、次の順序で読むと迷いにくくなります。
+\code{Array.get}も、配列と読み出した値を組で返します。集合と配列のどちらでも、返された構造を次の操作へ渡す点が共通しています。定義を調べるときは、次の五つに注目しましょう。
 
 \begin{enumerate}[leftmargin=*]
-\item \textbf{関数名}：目的の操作と合っていますか。
-\item \textbf{引数}：どの型を、いくつ受け取りますか。数量指定はありますか。
-\item \textbf{返り値}：実際に欲しい値だけですか。元の構造も返しますか。
-\item \textbf{失敗の表現}：\code{Maybe}や\code{Result}、あるいは既定値がありますか。
-\item \textbf{実行環境}：IO、GUI、GPUなど、特別な環境が必要ですか。
+\item \textbf{関数名}：目的の操作と合っているか
+\item \textbf{引数}：受け取る値の型、個数、数量指定
+\item \textbf{返り値}：欲しい値に加えて、元の構造も返るか
+\item \textbf{失敗の表現}：\code{Maybe}、\code{Result}、既定値など
+\item \textbf{実行環境}：IO、GUI、GPUなどの利用条件
 \end{enumerate}
 
-最初からBaseの関数をすべて暗記する必要はありません。この五つを自分で調べられることが、中級編の出発点です。
+すべての関数を暗記する必要はありません。必要なときに定義を探し、この五つを読み取れるようになりましょう。
 
 \section{返された構造を受け取る理由}
-アフィン性のある値を使う場合、「読み取るだけ」の操作でも、その後の利用に注意が必要です。例えば\code{Set.has}の返り値は、次のように二つの変数へ分けられます。
+最初の実行例では旗の有無を数値に変換したので、調べた後の集合は使いませんでした。次に別の座標へ旗を立てるなら、返された集合も使う必要があります。
 
 \begin{lstlisting}[caption={調べた後にも集合を使う場合}]
 def add_after_check(r: Set() & Bool) -> Set():
@@ -269,16 +286,17 @@ def add_after_check(r: Set() & Bool) -> Set():
   Set.add(again, "1,1")
 \end{lstlisting}
 
-この抜粋は\code{Set.has(s1, "2,3")}の結果を補助関数へ渡して使います。計算した式を直接分解するのでなく、受け取った組を分解します。\code{exists}は所属判定の結果、\code{again}は後続の操作へ渡す集合です。元の\code{s1}を勝手に再利用せず、返った値を使うことが大切です。
+これは\code{membership}と同じ組の受け取り方をする補助関数です。例えば\code{add_after_check(Set.has(s1, "2,3"))}のように呼び出します。関数呼び出しの結果を直接パターンに分解せず、補助関数の引数\code{r}に渡してから分解する書き方です。通常の変数は高々一回使えるため、\code{Set.has}に渡した\code{s1}は再利用せず、返された\code{again}を次の操作へ渡します。これがアフィン性を持つ束縛の扱い方です。
 
-ただし、どの関数も同じ形で返るわけではありません。数値の\code{U32.is_lt}は\code{Bool}を返し、\code{String.split}は文字列のリストを返します。名前だけから想像せず、必要な型を確かめましょう。
+数値の比較\code{U32.is_lt}は\code{Bool}を、\code{String.split}は文字列のリストを返します。どの関数も組を返すわけではありません。目的に合った返り値かどうか、定義を確認しましょう。
 
 \section{Baseの内部関数に迷い込んだら}
-Baseのソースには、実装を小さな処理へ分割するための\code{.go}や\code{.fin}といった補助関数もあります。一般的な使い方を学ぶ段階では、まず\code{Set.has}や\code{String.split}など\textbf{公開された外側の操作}を試してください。内部の再帰や分岐は、実装方法を詳しく学びたいときに読むとよいでしょう。
+Baseのソースを読むと、関数名に\code{.go}や\code{.fin}が付く補助関数が見つかることがあります。例えば\code{Array.get}の処理は\code{Array.get.go}などに分けられています。まずは\code{Set.has}や\code{String.split}のように、利用者が直接呼び出すことを想定した関数（公開API）から試しましょう。内部の再帰や分岐は、実装方法を学びたいときに読むとよいでしょう。
 
-最新の関数宣言は\href{https://github.com/bendlang/bend/blob/main/bend2/base.bend}{公式Base}、言語の基本は\href{https://github.com/bendlang/bend/blob/main/guide/GUIDE.md}{公式GUIDE}で確認できます。本文のサンプルは検証したBend環境を基準としているため、実行して型が一致しない場合は現在使っているバージョンも確認しましょう。
+本書の基準版の宣言は\href{https://github.com/bendlang/bend/blob/v2.0.39/bend2/base.bend}{公式Base}、基本的な記法は\href{https://github.com/bendlang/bend/blob/v2.0.39/guide/GUIDE.md}{公式GUIDE}で確認できます。手元の型と一致しないときは、利用しているBendのバージョンを確認しましょう。
 
-\exercise{\code{bend base Set.has}と\code{bend base Map.get}を実行し、返り値の構成を比較してみましょう。次に\code{Array.get}について「どの値が返るか」「配列をその後も使うにはどうするか」を一文ずつ書いてみましょう。}
+\exercise{\code{bend base Set.has}と\code{bend base Map.get}を実行し、返り値の構成を比較しましょう。\par
+次に\code{bend base Array.get}を実行し、どの値が返るか、その配列を後続の操作に使うにはどうするかを説明しましょう。}
 
 \clearpage
 \endgroup
@@ -466,12 +484,7 @@ Original: 5
 
 Bend 2には文字列キーの\code{Set}があります。例えば座標を\code{"2,3"}という文字列にして記録できます。座標の文字列化はあくまでこの小例の方法であり、実際の4×4エンジンでは\code{Array}やビットマスクを選ぶこともできます。
 
-\sample{01_set.bend}{座標をSetへ入れて存在を調べる}
-実行するには \code{bend examples/01_set.bend} を使います。
-
-この例は\code{Set.new}で空集合を作り、\code{Set.add}で\code{"2,3"}を追加してから\code{Set.has}で調べます。所属判定が真なので、結果は\code{1}です。
-
-掲載コードの13〜15行目で集合を作成・更新し、\code{Set.has}の返り値を\code{membership}に渡します。4〜10行目の補助関数で組を分解し、真偽値を数値に変換します。
+第1章に掲載した\code{01_set.bend}をもう一度開きましょう。\code{bend examples/01_set.bend}を実行すると1が表示されます。13〜15行目で集合を作成・更新し、4〜10行目の補助関数で判定結果を数値に変換していました。ここからは、集合を調べるだけでなく、旗の付け外しに使います。
 
 第1章で確認したとおり、\code{Set.has}は\code{Set() & Bool}を返します。「調べた後の集合」と「含まれるか」を受け取り、次の操作へ進めます。なぜ単純に\code{Bool}だけではないのか、返り値の型をもう一度確認しましょう。
 
@@ -1467,7 +1480,7 @@ bend examples/24_bool_proofs.bend --verdict
 
 では、帰納法の中で何を再利用しているのでしょうか。\code{Nat.mul}は第一引数に対して再帰的に定義されています。\code{1n+p}に0を掛けると、定義に従って\code{Nat.add(0n, Nat.mul(p, 0n))}の形になります。\code{Nat.add(0n, t)}は\code{t}なので、残るのは\code{Nat.mul(p, 0n)}です。
 
-ここで「\code{p}については0になる」と示した結果を再利用します。それが証明内の次の行です。行頭の\texttt{\%}は、等式の証拠を使って現在の証明目標を書き換える構文です。コロンの後ろの型で書き換えの対象を指定し、残った目標の証明を続けます。
+ここで「\code{p}については0になる」と示した結果を再利用します。それが証明内の次の行です。行頭の\texttt{\%}は、等式の証拠を使って現在の証明目標を書き換える構文です。\code{e}が等式\code{{a == b : T}}の証拠であるとき、\texttt{\%e : P}の\code{P}には目標中の\code{b}に対応する位置を\code{_}で示します。次の行では、その位置を\code{a}に置き換えた目標を証明します。
 
 \begin{lstlisting}[caption={小さい値についての証明を呼び出す}]
 %times_zero(p) : {Nat.mul(p, 0n) == _ : Nat}
@@ -1567,7 +1580,7 @@ bend examples/34_mine_mask_law.bend --verdict
 \section{16マスの配列へ広げる}
 今の例は、旗と地雷を\code{U32}の二つのビットマスクだけで表した最小例です。実際のゲームでは公開済みの数字も必要なので、第11章の\code{Board4.State}のように、内部の地雷マスクと可視状態の\code{Array}を組み合わせます。
 
-そこで要求するのは、\textbf{任意の位置で旗操作をしても、盤面全体の地雷マスクが同じであること}です。参考実装の\code{board4_toggle_keeps_all_mines}はこれを\code{LAWS.bend}で宣言して証明しています。配布 ZIP の小さな例を理解したら、同梱の\code{examples/minesweeper/board4.bend}と、リポジトリ限定の\code{PROOF.bend}も比べてみましょう。
+そこで要求するのは、\textbf{任意の位置で旗操作をしても、盤面全体の地雷マスクが同じであること}です。リポジトリ限定の\code{LAWS.bend}で\code{board4_toggle_keeps_all_mines}を宣言し、\code{PROOF.bend}で証明しています。配布 ZIP の小さな例を理解したら、同梱の\code{examples/minesweeper/board4.bend}と、リポジトリ限定の\code{PROOF.bend}も比べてみましょう。
 
 注意したいのは、\code{for mines: U32}が32ビットのあらゆる値を対象にすることと、ゲームとして地雷が16マスの範囲内だけに置かれることは\textbf{別の条件}だという点です。入力条件を取り違えないようにしましょう。
 
@@ -1696,7 +1709,7 @@ bend examples/minesweeper/nxn_gui_status_app.bend -o minesweeper10status
 \end{center}
 
 \section{ゲームに必要な状態を先に決める}
-完成GUIを読むときは、次のファイルの役割を意識しましょう。
+配布 ZIP の\code{examples/minesweeper/}には比較用・途中段階のコードも含まれます。完成GUIの構成を読むときは、まず次の7ファイルの役割を押さえましょう。内部から呼び出される部品は必要に応じて参照すれば十分です。
 
 \begin{center}
 \begin{tabularx}{\linewidth}{@{}L{62mm}X@{}}
@@ -1724,7 +1737,7 @@ bend examples/minesweeper/nxn_gui_status_app.bend -o minesweeper10status
 \end{tabularx}
 \end{center}
 
-まず、一つのマスについて画面に見える状態は\code{Hidden}、\code{Flag}、\code{Open{clue}}の三種類です。内部の地雷位置は別に保持します。4×4の参考実装では、16ビットの地雷マスクと16要素の\code{Array}を用いる\code{Board4.State}を採用しました。
+まず、一つのマスについて画面に見える状態は\code{Hidden}、\code{Flag}、\code{Open{clue}}の三種類です。内部の地雷位置は別に保持します。配布 ZIP 同梱の4×4実装では、16ビットの地雷マスクと16要素の\code{Array}を用いる\code{Board4.State}を採用しました。
 
 クリックを扱うときは、盤面だけでは不十分です。ゲームが続いているか、勝ったか、負けたかも区別します。そこで\code{session.bend}では次の三種類を使用します。
 
@@ -1758,7 +1771,7 @@ type Phase is Data:
 
 例えば4×4盤面で地雷を3個置く場合は、最初にクリックした添字を記録し、その添字以外の15か所から3個を選びます。これなら、最初のクリックで踏んだマスは必ず安全です。地雷数が15個以下であること、位置が0〜15であること、配置に重複がないことなども合わせて確認する必要があります。
 
-開発用参考実装では、初手安全を\code{start.bend}に追加しました。\code{Session.new(mines)}は\textbf{配置済みの盤面を表す低水準の関数}なので、地雷をクリックすれば従来どおり敗北します。プレイヤーは、新しい\code{Start.new(mines)}から始めます。こちらは\code{Fresh}という未開始状態を持ち、初めて左クリックした位置を確認してから\code{Active}へ進みます。
+配布 ZIP 同梱の4×4実装では、初手安全を\code{start.bend}に追加しました。\code{Session.new(mines)}は\textbf{配置済みの盤面を表す低水準の関数}なので、地雷をクリックすれば従来どおり敗北します。プレイヤーは、新しい\code{Start.new(mines)}から始めます。こちらは\code{Fresh}という未開始状態を持ち、初めて左クリックした位置を確認してから\code{Active}へ進みます。
 
 \begin{lstlisting}[caption={実装より先に書いた初手安全の法則}]
 law start_relocates_clicked_mine:
@@ -1772,7 +1785,7 @@ law start_first_square_opened:
 
 地雷マスク1は左上（番号0）だけに地雷がある状態です。最初に0をクリックすると、地雷は空いている番号1へ移動するので、マスクは2になります。番号\(i\)の地雷はビット\(2^i\)に対応するため、\(2^0=1\)が\(2^1=2\)に移ったということです。番号0には数字1が表示されます。これなら、一手目で地雷を踏まず、周囲の数字にも矛盾がありません。
 
-実装では\code{U32.and}や\code{U32.xor}で地雷マスクを更新します。空きマスを選ぶための\code{lowest_bit}は、一番小さい空きビットを取り出す補助関数です。まずは「移動前後でどのビットが変わったか」を理解し、その後で\href{https://github.com/Nasu726/bend2-intro-with-life/blob/feat/intermediate-minesweeper-textbook/intermediate/minesweeper/start.bend}{参考実装の全体}を読んでみましょう。
+実装では\code{U32.and}や\code{U32.xor}で地雷マスクを更新します。空きマスを選ぶための\code{lowest_bit}は、一番小さい空きビットを取り出す補助関数です。まずは「移動前後でどのビットが変わったか」を理解し、その後で配布 ZIP 同梱の\code{examples/minesweeper/start.bend}を読んでみましょう。
 
 範囲外の最初のクリックは無視します。また、4×4の16マスすべてに地雷があれば、地雷を減らさず安全な初手を作ることはできません。この設定では\code{Fresh}のまま開始を拒否します。\textbf{どんな不正な盤面でも強引に勝利や敗北へ進めるわけではありません}。
 
@@ -1831,9 +1844,9 @@ def choose_queue(zero: Bool, index: U32,
 \section{勝敗は「旗の数」で決めない}
 間違えやすい例として、地雷が3個ある盤面に旗を3個置くことを考えます。旗の位置が正しいかどうかは、プレイヤーにはまだ分かりません。仮にすべて正しくても、安全なマスが隠れたままなら勝利ではありません。
 
-勝利の条件は\textbf{地雷ではないすべてのマスが開かれていること}です。参考実装では、盤面を保持したまま\code{Array.clone}と\code{Array.to_list}で表示状態を調べます。既存の標準APIを使う方が自然な場面なので、独自の配列コピー処理を作らずに済みます。
+勝利の条件は\textbf{地雷ではないすべてのマスが開かれていること}です。配布 ZIP 同梱の実装では、盤面を保持したまま\code{Array.clone}と\code{Array.to_list}で表示状態を調べます。既存の標準APIを使う方が自然な場面なので、独自の配列コピー処理を作らずに済みます。
 
-参考実装の\code{session.bend}では地雷を踏んだら\code{Lost}、すべての安全なマスを開いたら\code{Won}となり、どちらも以後のクリックを受け付けません。これは局所的な法則と独立テストで検査していますが、任意の盤面・任意の操作列に関する完全な全称証明ではありません。
+配布 ZIP 同梱の\code{session.bend}では地雷を踏んだら\code{Lost}、すべての安全なマスを開いたら\code{Won}となり、どちらも以後のクリックを受け付けません。これは局所的な法則と独立テストで検査していますが、任意の盤面・任意の操作列に関する完全な全称証明ではありません。
 
 \section{操作をまとめて再生するCLI実習}
 これまでに作ったゲームの規則は、ウィンドウがなくても試せます。画面を用意する前に、\textbf{操作を文字列で表して、一手ずつ純粋関数へ渡す}方法を確かめましょう。
@@ -2485,7 +2498,7 @@ New safe: 6 7 8
 残った候補がすべて共通して「地雷ではない」と示すマスだけを、\term{確定した安全マス}として返します。反対に、候補によって地雷の有無が異なるマスは、まだ推測なしには開けません。
 
 \begin{pointbox}
-この推論には\textbf{実際に配置した地雷マスクを入力してはいけません}。参考実装の\code{Public}型が保持するのは、公開したマスの番号と、そのマスに表示された数字だけです。検査に使用する地雷マスクは、ソルバーが列挙した\textbf{仮説上の候補}であって、ゲームの正解ではありません。
+この推論には\textbf{実際に配置した地雷マスクを入力してはいけません}。配布 ZIP 同梱の\code{public_solver.bend}の\code{Public}型が保持するのは、公開したマスの番号と、そのマスに表示された数字だけです。検査に使用する地雷マスクは、ソルバーが列挙した\textbf{仮説上の候補}であって、ゲームの正解ではありません。
 \end{pointbox}
 
 この限定版の実装を\code{examples/minesweeper/public_solver.bend}に用意しました。例えば左上の番号0に\code{0}が表示されたとき、隣接する番号1、4、5には地雷がありません。これらが確定した安全マスとなります。
@@ -3294,7 +3307,7 @@ GUI（9〜12章） & Image, App.run, Event & 描画、入力、座標\\
 Linuxで型検査を行い、プログラムを\textbf{3回実行}して第8章の時計実習の条件を照合しました。観測差の合計も、外側の単調時計（逆戻りしない経過時間計測用の時計）で測った実行時間と比べています。10と50は待機が無視されていないか調べるための\textbf{緩い受入下限}です。この有限の受入検査は、他OSの時計精度や厳密な待機時間の上下限を保証しません。
 
 \section*{第17章・法則}
-開発用の参考実装では、例えば\code{Session.click(Session.new(1), 0)}が\code{Lost}となることや、旗付きの地雷をクリックしても敗北しないことを法則として定義しました。初手安全6件と連鎖公開6件を加えた合計43件の法則はリポジトリ限定の\code{PROOF.bend}を\code{--verdict}で検査します。一方、\textbf{ゲーム全体の振る舞いを43件だけで証明したわけではありません}。この点を意識しながら先へ進みます。
+リポジトリ限定の法則・証明コードでは、例えば\code{Session.click(Session.new(1), 0)}が\code{Lost}となることや、旗付きの地雷をクリックしても敗北しないことを法則として定義しました。初手安全6件と連鎖公開6件を加えた合計43件の法則はリポジトリ限定の\code{PROOF.bend}を\code{--verdict}で検査します。一方、\textbf{ゲーム全体の振る舞いを43件だけで証明したわけではありません}。この点を意識しながら先へ進みます。
 
 \section*{第17章・初手}
 初手の地雷配置・公開数字・開始前状態については178件の独立した実行照合に成功しています。任意の地雷配置を量化した一般定理ではなく、純粋な状態遷移の有限検査です。
