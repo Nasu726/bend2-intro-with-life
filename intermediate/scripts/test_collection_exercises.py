@@ -97,11 +97,11 @@ def verify_static():
         raise AssertionError("Exercise variants must be 10 unique cases")
     for name, sample, before, after, expected in VARIANTS:
         if sample not in CHAPTER_SAMPLES[1] + CHAPTER_SAMPLES[3] + CHAPTER_SAMPLES[4]:
-            raise AssertionError(f"{name}: not a chapter 3-4 sample")
+            raise AssertionError(f"{name}: not a chapter 1, 3-4 sample")
         if not expected:
             raise AssertionError(f"{name}: empty expected output")
         changed_source(sample, before, after)
-    print("PASS 14 original chapter 3-4 samples have runtime expectations; "
+    print("PASS 14 chapter 1, 3-4 samples have runtime expectations; "
           "10 exercise mutations have unique anchors", flush=True)
 
 
