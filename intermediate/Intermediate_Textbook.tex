@@ -128,6 +128,7 @@
 }
 
 \renewcommand{\lstlistingname}{リスト}
+\renewcommand{\contentsname}{目次}
 \renewcommand{\chaptermark}[1]{\markboth{第\thechapter 章\ #1}{}}
 \definecolor{terminalbg}{HTML}{EDF5F2}
 \definecolor{terminalrule}{HTML}{A9C4BA}
@@ -305,7 +306,7 @@ def add_after_check(r: Set() & Bool) -> Set():
   Set.add(again, "1,1")
 \end{lstlisting}
 
-これは\code{membership}と同じ組の受け取り方をする補助関数です。例えば\code{add_after_check(Set.has(s1, "2,3"))}のように呼び出します。関数呼び出しの結果を直接パターンに分解せず、補助関数の引数\code{r}に渡してから分解する書き方です。通常の変数は高々一回使えるため、\code{Set.has}に渡した\code{s1}は再利用せず、返された\code{again}を次の操作へ渡します。これがアフィン性を持つ束縛の扱い方です。
+これは\code{membership}と同じ組の受け取り方をする補助関数です。例えば\code{Set.has(s1, "2,3")}の結果を\code{add_after_check}へ渡します。関数呼び出しの結果を直接パターンに分解せず、補助関数の引数\code{r}に渡してから分解する書き方です。通常の変数は高々一回使えるため、\code{Set.has}に渡した\code{s1}は再利用せず、返された\code{again}を次の操作へ渡します。これがアフィン性を持つ束縛の扱い方です。
 
 数値の比較\code{U32.is_lt}は\code{Bool}を、\code{String.split}は文字列のリストを返します。どの関数も組を返すわけではありません。目的に合った返り値かどうか、定義を確認しましょう。
 
@@ -1693,7 +1694,7 @@ $ bend examples/34_mine_mask_law.bend --verdict
 
 配布 ZIP 同梱の\code{board4.bend}と\code{session.bend}では、4×4の地雷マスクから数字を計算する処理と、クリック後に状態を進める処理を分けています。対応する証明はリポジトリ限定の\code{LAWS.bend}と\code{PROOF.bend}で確認できます。この章ではまず\textbf{何を変えず、何を更新し、何が別の法則を必要とするか}を説明できるようになりましょう。
 
-\exercise{次の三つについて、どの不変条件に反するか、または反しないかを説明しましょう。
+\exercise{次の三つについて、どの不変条件に反するか、または反しないかを説明してみましょう。
 \begin{exerciseitems}
 \item 旗を付けるたびに地雷位置を変更する実装。
 \item 地雷位置は変えずに表示数字だけ間違える実装。
@@ -1703,6 +1704,7 @@ $ bend examples/34_mine_mask_law.bend --verdict
 \clearpage
 \endgroup
 \chapter{証明の範囲と信頼境界}
+\begingroup\compactchapterspacing
 \sectiongoal{何を型検査・実行・形式的証明で確かめたかを区別し、結果を正確に伝えられるようになる。}
 
 本章でいう\term{信頼境界}とは、Bendの証明で確かめる範囲と、OSや外部ライブラリなどに正しい動作を仮定する範囲との境目です。
@@ -1776,6 +1778,7 @@ GUIは実際に起動し、入力に応じた表示と保存・復元を確認�
 \end{exerciseitems}}
 
 \clearpage
+\endgroup
 \part{マインスイーパー統合と発展}
 \partchaptertoc
 
@@ -2966,6 +2969,7 @@ $ bend examples/53_chan_poll.bend
 \item 次に\code{IO.pure}の7を別の数値へ変え、\code{IO.join}が同じ数値を受け取れるか確かめてみましょう。
 \end{exerciseitems}}
 \chapter{TCP、UDPと外部環境}
+\begingroup\compactchapterspacing
 \sectiongoal{通信の開始・送受信・終了と、相手が応答しない場合の扱いを理解する。}
 
 \section{通信はファイルと似ているだろうか}
@@ -3102,6 +3106,8 @@ $ bend examples/44_message_boundary.bend
 \item TCPの接続先が起動していない場合、どの操作が失敗しますか。
 \item 一回の受信で文章全体を受け取れると仮定してはいけない理由も説明しましょう。
 \end{exerciseitems}}
+\clearpage
+\endgroup
 \chapter{CPU、GPU、Array.atomic}
 \sectiongoal{純粋計算の並列呼び出し、IOの並行実行、共有配列の更新を区別し、必要なときだけ正しい機能を選ぶ。}
 
@@ -3419,6 +3425,8 @@ $ ./tone
 \endgroup
 \chapter{API索引と次の学習}
 \begingroup\compactchapterspacing
+\setlength{\parskip}{.22em}
+\setlength{\LTpre}{4pt}\setlength{\LTpost}{4pt}
 \sectiongoal{知らない機能に出会っても、標準ライブラリを探し、最小例で確かめ、使いどころを判断できる。}
 
 \section{答えを暗記するより、調べ方を身につけよう}
