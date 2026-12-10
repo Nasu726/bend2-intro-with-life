@@ -166,21 +166,21 @@
 
 本書の実行例はBend 2.0.39を基準に検査しています。異なるバージョンで実行する場合は、型や標準APIが変わっていないかを確かめましょう。ZIPのREADMEには、学習を始めるコマンドと第17章の通常版GUIの起動手順があります。\code{--verdict}による証明検査にはLean 4が必要です。GUIの実習にはデスクトップ環境、LinuxでのネイティブGUIビルドにはX11の開発用ライブラリも必要です。
 
-行番号付きの「リスト」には、ソースファイルの全体または説明用の抜粋を掲載します。抜粋だけでは実行できないことがあります。緑の「ターミナル」欄では、行頭の\texttt{\$}が入力するコマンドの目印です。\texttt{\$}自体は入力しません。目印のない行はそのコマンドの出力例です。1〜3行程度の短い出力例は原則として実行コマンドと同じ欄にまとめます。盤面や複数行の出力を独立して読みたい場合は、白い「出力例」欄に示します。淡い黄色の「データ・確認資料」欄は保存ファイルの中身や比較用の資料を表します。
+行番号付きの「リスト」には、ソースファイルの全体または説明用の抜粋を掲載します。抜粋だけでは実行できないことがあります。緑の「ターミナル」欄では、行頭の\texttt{\$}が入力するコマンドの目印です。\texttt{\$}自体は入力しません。目印のない行はそのコマンドの出力例です。実行結果は原則としてコマンドと同じ欄にまとめます。盤面など、配置や形を独立して見たい出力は白い「出力例」欄に示します。淡い黄色の「データ・確認資料」欄は保存ファイルの中身や比較用の資料を表します。
 
 演習では、配布されたソースをコピーしてから変更しましょう。コードの実行と型検査、証明検査はそれぞれ別の確認です。リポジトリ限定のPython検査器や演習の解答・参考実装を使う場合は、該当する節に示した場所で実行してください。これらは配布 ZIP に含まれません。
 
-リポジトリ限定の演習の参考実装や追加の検証資料は、必要なときに
-\href{https://github.com/Nasu726/bend2-intro-with-life/tree/474cd41c941009cb2ece3f41ed9443abf2842417/intermediate}{参考コードのリポジトリ}から参照できます。
+演習の解答例や参照実装は、リポジトリの\href{https://github.com/Nasu726/bend2-intro-with-life/tree/6c73e8097d2fed0630764a56da9b055c18ffb136/intermediate/solutions}{intermediate/solutions/}にあります。READMEの現行章番号の対応表から探してください。すべての演習を網羅する解答集ではありません。追加の検証資料は\href{https://github.com/Nasu726/bend2-intro-with-life/tree/6c73e8097d2fed0630764a56da9b055c18ffb136/intermediate}{中級書のリポジトリ}から参照できます。
 
 \subsection*{記法の早見表（必要なときに参照）}
 次の記法は入門編でも使ったものを含みます。最初に暗記する必要はありません。
 
 \begin{itemize}[leftmargin=*]
 \item \code{def f(x: U32) -> U32:}：引数と返り値の型を宣言します。
-\item \code{(x + 1 : U32)}：式に型を指定します。\code{x: U32 = ...}のような変数束縛の型注釈とは位置が異なります。
+\item \code{(x + 1 : U32)}：演算する型を指定します。\code{{値 : 型}}は一般の式への型注釈、\code{x: U32 = ...}は変数束縛の型注釈です。
 \item \code{+x}と通常の\code{x}：値を複数回使えるか、高々一回かを区別します。数量引数\code{&1}・\code{&2}の詳しい意味は第5章で扱います。
 \item \code{~U32}や\code{~plus_one}：コンパイル時のテンプレート引数を明示します。第3章のリスト処理で再び使います。
+\item \code{do IO<Unit>}の中の\code{Unit <- IO.print(...)}：表示を実行し、返った値を唯一の構成子\code{Unit}に分解して次の処理へ進みます。\code{=}による値の束縛とは違い、IOを順に実行する記法です。第6章で詳しく学びます。
 \end{itemize}
 
 \section*{この本で作るゲーム}
@@ -324,7 +324,13 @@ def add_after_check(r: Set() & Bool) -> Set():
 \end{lstlisting}
 \end{keepblock}
 
-これは\code{membership}と同じ組の受け取り方をする補助関数です。\code{Set.has(s1, "2,3")}の返り値を\code{add_after_check}の引数\code{r}で受け取り、\code{(again, exists) = r}で集合と判定結果に分けます。このように、組を返す処理と、その中身を使う処理を分けると、値がどこへ渡るのかを追いやすくなります。
+これは\code{membership}と同じ組の受け取り方をする補助関数です。\code{Set.has(s1, "2,3")}の返り値を\code{add_after_check}の引数\code{r}で受け取り、\code{(again, exists) = r}で集合と判定結果に分けます。今回は判定結果\code{exists}を使いません。アフィンな変数は高々一回使えるので、使わずに捨てても構いません。例えば第1章の\code{main}で判定結果を表示する代わりに、次の操作へ集合を渡したいときは\code{add_after_check}を呼び出します。
+
+\begin{keepblock}
+\begin{lstlisting}[caption={集合を調べてから別の座標を追加する呼び出し例}]
+s2 = add_after_check(Set.has(s1, "2,3"))
+\end{lstlisting}
+\end{keepblock}
 
 通常の変数は高々一回しか使えないため、\code{Set.has}に渡した\code{s1}ではなく、返された\code{again}を次の操作へ渡します。ただし、\code{Set()}の値は\code{+}を付けた変数に束縛すれば繰り返し使えます。一方、\code{Array}の値はその方法では複製できません。変数の使用回数と、型そのものが複製を許すかどうかは別の性質です。第5章で詳しく学びます。
 
@@ -453,7 +459,7 @@ $ bend examples/03_list.bend
 \sample{40_list_map.bend}{mapで各要素を変えてから合計する}
 \end{keepblock}
 
-11行目の\code{{[1, 2, 3] : List<U32>}}は、リストの型を明示する注釈です。外側の波括弧は構成子ではなく、この式の型を指定するために使います。\code{plus_one}は一つの数値へ1を足す関数です。\code{List.map}はこれを各要素へ適用します。結果のリスト\code{ys}は\code{[2,3,4]}なので、\code{List.foldl}で合計すると\code{9}になります。
+11行目の\code{{[1, 2, 3] : List<U32>}}は、リストの型を明示する注釈です。前付けの\code{(x + 1 : U32)}は演算する型の指定でした。ここでは一般の式の型を\code{{式 : 型}}で明示しています。外側の波括弧は構成子ではなく型注釈です。\code{plus_one}は一つの数値へ1を足す関数です。\code{List.map}はこれを各要素へ適用します。結果のリスト\code{ys}は\code{[2,3,4]}なので、\code{List.foldl}で合計すると\code{9}になります。
 
 \begin{keepblock}
 \begin{terminalbox}{各要素を変換して合計する}
@@ -472,7 +478,7 @@ $ bend examples/40_list_map.bend
 
 \code{List.range(4n)}で\code{[0,1,2,3]}を作り、\code{small}で3未満の値だけを残します。残るのは\code{[0,1,2]}です。それを\code{List.foldl}で足すと\code{3n}になります。
 
-\code{map}は要素ごとに変換し、\code{filter}は条件で選び、\code{foldl}は左から順に一つの結果へ集約します。これらは関数を引数に取る\term{高階関数}です。入門編で学んだラムダ式（無名関数）やクロージャを思い出しましょう。この例ではトップレベルの名前付き関数をテンプレート引数として渡します。テンプレート引数の\code{~sum}は集約に使う関数を指定します。\code{foldl}の初期値\code{0n}を\code{5n}に変えると、結果は\code{8n}になります。
+\code{map}は要素ごとに変換し、\code{filter}は条件で選び、\code{foldl}は左から順に一つの結果へ集約します。これらは関数を引数に取る\term{高階関数}です。入門編で学んだラムダ式（無名関数）やクロージャを思い出しましょう。この例ではトップレベルの名前付き関数をテンプレート引数として渡します。\code{List.foldl}の公式Baseでの宣言を読むと、集約関数は\code{~f: B -> A -> B}と書かれています。この\code{~}はコンパイル時に関数の構文を受け取り展開するテンプレート引数の印です。呼び出す側も\code{~sum}と書きます。次の\code{List.sort}も比較関数を\code{~le}として受け取るので、同じ規則で名前付き関数を渡します。\code{foldl}の初期値\code{0n}を\code{5n}に変えると、結果は\code{8n}になります。
 
 \begin{keepblock}
 \begin{terminalbox}{選んだ値の合計を確認する}
@@ -580,9 +586,7 @@ Original: 5
 
 Bend 2には文字列キーの\code{Set}があります。例えば座標を\code{"2,3"}という文字列にして記録できます。座標の文字列化はあくまでこの小例の方法であり、実際の4×4エンジンでは\code{Array}やビットマスクを選ぶこともできます。
 
-第1章に掲載した\code{01_set.bend}をもう一度開きましょう。\code{bend examples/01_set.bend}を実行すると1が表示されます。13〜15行目で集合を作成・更新し、4〜10行目の補助関数で判定結果を数値に変換していました。ここからは、集合を調べるだけでなく、旗の付け外しに使います。
-
-第1章で確認したとおり、\code{Set.has}は\code{Set() & Bool}を返します。「調べた後の集合」と「含まれるか」を受け取り、次の操作へ進めます。なぜ単純に\code{Bool}だけではないのか、返り値の型をもう一度確認しましょう。
+第1章の\code{01_set.bend}では、集合を作って旗があるかを調べました。ここでは\code{Set.has}が返す集合と判定結果を使い、旗を付けたり外したりする操作へ進みます。
 
 \section{旗を一度押すと立ち、二度押すと消える}
 \begin{keepblock}
@@ -747,7 +751,7 @@ Fail: an open square cannot be flagged
 
 二つの結果を数値に変えて足すと、どの操作が失敗したのか分からなくなります。ここでは結果をそのまま読み取れる形式にします。\code{main}の\code{IO.print}は文字列を表示するための処理です。\code{do IO<Unit>}で表示を順番に行う書き方は第6章で詳しく扱います。
 
-\code{Result}を読む際は、\textbf{成功の値の型}と\textbf{失敗の理由の型}を別々に確かめましょう。この例では成功の値は\code{Cell}で、失敗の理由は\code{String}です。\code{Result}の宣言には数量引数も含まれているため、型を記すときは\code{Result<&2, &2, String, Cell>}のようになります。こうした追加の型引数を適当に省略すると、型検査で失敗することがあります。
+\code{Result}を読む際は、\textbf{成功の値の型}と\textbf{失敗の理由の型}を別々に確かめましょう。この例では成功の値は\code{Cell}で、失敗の理由は\code{String}です。\code{Result}の宣言には数量引数も含まれているため、型を記すときは\code{Result<&2, &2, String, Cell>}のようになります。ここでの二つの\code{&2}は、成功値・失敗理由の型が複製を許すことを示します。数量指定は本章末の「Kindと数量指定は何を制限しているのか」で詳しく学びます。型引数を省略できるかは型の宣言順にもよります。
 
 \section{Eitherを使って「どちらか一方」を表す}
 「設定ファイルに数値がある場合」と「説明文をそのまま扱う場合」の二種類を一つの値として持ちたいとします。二つが\textbf{同時にある}わけではないので、普通の組とは違います。\code{Either}は左側の\code{Inl}または右側の\code{Inr}で、異なる二種類の値を受け取れる型です。
@@ -858,7 +862,7 @@ def copies(a: Array<U32>) -> Array<U32> & Array<U32>:
 \end{lstlisting}
 \end{keepblock}
 
-この定義だけを\code{array_copies.bend}に置き、\code{bend array_copies.bend --check-only}で検査できます。\code{copies}の引数を\code{+a}にし、関数本体を\code{(a, a)}へ変えると拒否されます。\code{Result<a,b,E,A>}のような型では、各要素の使用可能な数量を型引数で指定します。結果型自身の種類は\code{Kind(a <&> b)}で、二つの数量の小さい方になります。例えば一方が\code{Type}なら組全体を自由に複製できません。
+この定義だけを\code{array_copies.bend}に置き、\code{bend array_copies.bend --check-only}で検査できます。\code{copies}の引数を\code{+a}にし、関数本体を\code{(a, a)}へ変えると拒否されます。\code{Result<a,b,E,A>}のような型では、各要素の使用可能な数量を型引数で指定します。結果型自身の種類は\code{Kind(a <&> b)}です。\code{<&>}は二つの数量の小さい方を選ぶ演算です。例えば\code{a = &2}、\code{b = &1}なら\code{Kind(&1)}（\code{Type}）になります。このとき\code{Result}全体は自由に複製できません。
 
 最初に覚えるべき手順は三つです。関数の引数の型を読むこと、返り値で所有権が戻るかを見ること、複製が必要なら許可された複製操作を選ぶことです。数量指定を変えるだけで任意の値を複製できるわけではありません。すべての種類の数量を暗記するより、\code{Set.has}と\code{File.read}のような実例で意味を確認すると混乱しません。
 
@@ -933,7 +937,6 @@ $ ./count_args alpha beta
 \begin{keepblock}
 \sample{12_file_write.bend}{ファイルへ盤面の設定を書き込む}
 \end{keepblock}
-\code{Unit <- File.close(file)}の左辺は型注釈ではなく、結果の唯一の構成子\code{Unit}にマッチするパターンです。
 \begin{keepblock}
 \begin{terminalbox}{書き込み用のサンプルを実行する}
 $ bend examples/12_file_write.bend
@@ -1051,15 +1054,11 @@ $ python3 -c "from pathlib import Path; print(Path('sample_bytes.bin').read_byte
 \begin{terminalbox}{バイトの分割読み込み}
 $ bend examples/45_binary_file.bend
 $ bend examples/54_binary_chunks.bend
+2
+2
+0
+0
 \end{terminalbox}
-\end{keepblock}
-\begin{keepblock}
-\begin{outputbox}{4バイトのファイルを4回読んだ結果}
-2
-2
-0
-0
-\end{outputbox}
 \end{keepblock}
 
 Bendコードは、各回の\code{File.read_bytes}が返す\code{File}と\code{Result}を受け取ります。成功したら\code{List.length}を表示し、\textbf{返された新しいハンドル}を次の読み取りへ渡します。最後は\code{File.close}で閉じ、失敗時にも受け取ったハンドルを閉じます。読み取り位置を引き継ぐため、同じ先頭2バイトを4回読むのではありません。
@@ -1631,7 +1630,7 @@ None
 \toprule
 実習 & 盤面 & 一マス & 有効画素\\\midrule
 第10・12章 & 8×8 & 32 & 0〜255\\
-第17章の旧GUI & 4×4 & 64 & 0〜255\\
+第17章の4×4版GUI & 4×4 & 64 & 0〜255\\
 第17章の10×10 GUI & 10×10 & 32 & 0〜319\\
 \bottomrule
 \end{tabular}
@@ -1755,6 +1754,8 @@ $ bend examples/24_bool_proofs.bend --verdict
 \end{enumerate}
 
 この二つを満たせば、0から始まるすべての自然数について性質が成り立ちます。Bendの\code{Nat}も\code{0n}と\code{1n+p}に\code{match}できるので、証明の形とコードの形を揃えられます。
+
+Bendは再帰呼び出しの引数を左から順に検査します。最初にパターン分解で得た真に小さい部分を渡す引数までは元の引数をそのまま渡し、その後の引数は変えて構いません。そこで、再帰で縮む引数を先に置くと設計しやすくなります。例えばリストの残りや自然数の前者を先に置き、集計値などを後ろに置きます。
 
 \begin{keepblock}
 \sample{33_nat_induction.bend}{自然数の任意の値について0との乗算を証明する}
@@ -2252,7 +2253,7 @@ def replay(commands: List<String>, stage: Start.Stage) -> Start.Stage:
 \end{lstlisting}
 \end{keepblock}
 
-\code{command <> rest}は第10章で紹介した\code{Con{command, rest}}と同じリスト分解パターンです。リストが空になれば現在の状態を返し、操作が残っていれば\code{action}で一手進めてから残りを処理します。\textbf{再帰の引数は\code{commands}を先頭に置いています。} Bend 2は停止性を確認するとき、引数を左から順に検査するためです。毎回短くなるリストを先に置き、途中で変わる\code{stage}を後ろに置けば、確実にリストの終わりへ進むことが明瞭になります。文字列の先頭の\code{c}と\code{f}を識別し、後ろの数字は\code{U32.read}で読みます。変換に失敗した文字列を勝手に番号0とみなさないよう、\code{Maybe}の結果を分岐します。第5章で学んだ失敗の型が、ゲームの操作にも役立つ例です。
+\code{command <> rest}は第10章で紹介した\code{Con{command, rest}}と同じリスト分解パターンです。リストが空になれば現在の状態を返し、操作が残っていれば\code{action}で一手進めてから残りを処理します。第14章で学んだ停止性検査の規則に従い、毎回短くなる\code{commands}を先頭に、途中で変わる\code{stage}を後ろに置いています。文字列の先頭の\code{c}と\code{f}を識別し、後ろの数字は\code{U32.read}で読みます。変換に失敗した文字列を勝手に番号0とみなさないよう、\code{Maybe}の結果を分岐します。第5章で学んだ失敗の型が、ゲームの操作にも役立つ例です。
 
 初手の配置、クリック、勝敗を別々に書いたまま利用しているので、CLI自体には地雷を数える関数を書き直す必要がありません。次のGUIでも同じ純粋関数を利用できます。
 
@@ -2369,7 +2370,7 @@ def main() -> IO(Unit):
 \end{lstlisting}
 \end{keepblock}
 
-\code{game = Game.click(game, 0)}のような記述では、右辺がそれまでの値を使い、左辺は次の値を同じ名前で束縛します。別名を付けて\code{game1}、\code{game2}と進める方法と同じように、消費した古い値を再利用しないことが重要です。
+\code{game = Game.click(game, 0)}のような記述では、右辺がそれまでの値を使い、左辺は次の値を同じ名前で束縛します。変数の中身を直接書き換える代入ではなく、新しい束縛が古い束縛を隠すシャドーイングです。別名を付けて\code{game1}、\code{game2}と進める方法と同じように、消費した古い値を再利用しないことが重要です。
 
 \begin{keepblock}
 \begin{terminalbox}{10×10の実行と結果}
@@ -2445,7 +2446,7 @@ def view_session(session: Step.Session) -> Step.Session & Image:
 \end{lstlisting}
 \end{keepblock}
 
-\code{keep}は次の操作のために保持し、\code{inspect}だけを表示に使います。\code{picture}が受け取るのは公開状態のリストであって、真の地雷配置ではありません。\code{Fresh}の場合には別の\code{fresh_picture()}で画像を作ります。
+\code{keep}は次の操作のために保持し、\code{inspect}だけを表示に使います。\code{picture}の第一引数\code{4n}は四分木の深さで、辺の長さが\(2^4=16\)マスの領域を作ります。その左上に10×10盤面を配置します。受け取るのは公開状態のリストであって、真の地雷配置ではありません。\code{Fresh}の場合には別の\code{fresh_picture()}で画像を作ります。
 
 \begin{keepblock}
 \begin{terminalbox}{画面を開かずに描画色を調べる}
@@ -2515,6 +2516,8 @@ Process.run("/usr/bin/mv",
             "", 512, 3000)
 \end{lstlisting}
 \end{keepblock}
+
+このコマンドはLinuxのGNU coreutilsの\code{mv}を前提としています。\code{/usr/bin/mv}が存在しない環境や\code{-T}をサポートしない環境では、この保存処理は成功しません。GUIが起動でき、コマンド実行の失敗が通常どおり返る場合は赤3個で知らせます。macOSやWindowsでそのまま動く保存方法ではありません。
 
 ここでの原子的な保存は名前置換に関するもので、電源断後の永続性（fsync）、close失敗の検出、同一UIDでの同時保存まで保証するものではありません。保存先は起動時のカレントディレクトリにある \code{minesweeper_nxn_save.txt} です。
 
@@ -3587,21 +3590,16 @@ Bendでは、計算した式をその場で直接組のパターンに分解で�
 \sample{56_atomic_two_cells.bend}{二回の原子的加算と二つのセルの読み戻し}
 \end{keepblock}
 
-\begin{keepblock}
-\begin{terminalbox}{二つのセルを更新するBend実習を動かす}
-$ bend examples/56_atomic_two_cells.bend
-\end{terminalbox}
-\end{keepblock}
-
 最初は0番と1番のどちらも5です。0番に3を加え、続いて1番に7を加えると、実行結果は次の四行になります。
 
 \begin{keepblock}
-\begin{outputbox}{二回の更新前の値と二セルの最終値}
+\begin{terminalbox}{二回の更新前の値と二セルの最終値}
+$ bend examples/56_atomic_two_cells.bend
 5
 5
 8
 12
-\end{outputbox}
+\end{terminalbox}
 \end{keepblock}
 
 先頭の5は0番の更新前、次の5は1番の更新前の値です。後ろの8と12は、それぞれ\code{Array.get}で読み直した0番と1番の最終値です。二回目の加算は、掲載コードの21〜25行目の補助関数で行います。

@@ -125,7 +125,7 @@ https://github.com/Nasu726/bend2-intro-with-life/tree/main/src
 原稿・CI・編集用資料もZIPには含めていません。
 ライセンスは同梱のLICENSEを参照してください。
 """
-    return """# Bend 2を使いこなす — 学習用セット（執筆途中）
+    return """# Bend 2を使いこなす — 学習用セット
 
 ## 1. 学習を始める
 
@@ -192,7 +192,9 @@ bend examples/minesweeper/cli_save.bend load
 c番号=左クリック、f番号=旗、r=リセット。対話式CLIではありません。
 保存形式はBEND2-SAVE-1|c0|f1|ENDです。
 
-## 4. 本文に沿って試す例
+## 4. 発展実習の実行例（抜粋）
+
+第1〜6章・第9〜16章などの通常サンプルは、本文の各節の実行コマンドに沿って進めてください。次の表は、発展実習で再確認しやすい一部の例です。
 
 | 章 | 実行コマンド | 観察すること |
 | --- | --- | --- |
@@ -203,7 +205,6 @@ c番号=左クリック、f番号=旗、r=リセット。対話式CLIではあ�
 | 18 | `bend examples/minesweeper/public_solver.bend` | Safe: 1 4 5 |
 | 18 | `bend examples/minesweeper/public_two_corners.bend` | Safe: 1 4 5 10 11 14 |
 | 18 | `bend examples/minesweeper/nxn_public_three_step.bend` | Safe: 1 3 4 / Mines: 5 / Mines: 7 |
-| 18 | `bend examples/minesweeper/nxn_public_three_fixpoint.bend` | Closure / Mine count: 2 / Safe count: 6 |
 | 18 | `bend examples/minesweeper/nxn_public_many_fixpoint.bend` | Closure / Mine count: 0 / Safe count: 6 |
 | 18 | `bend examples/minesweeper/nxn_public_pair_gap.bend` | Closure / Mine count: 0 / Safe count: 2 / New safe: 6 7 8 |
 | 18 | `bend examples/minesweeper/nxn_public_three_bridge.bend` | Models: 2 / Safe: 3 4 5 / Mines: 1 |
@@ -226,8 +227,10 @@ c番号=左クリック、f番号=旗、r=リセット。対話式CLIではあ�
 
 ## 5. 参考コード
 
-演習の参考実装・Python検査器・制作記録は次のリポジトリにあります。
-https://github.com/Nasu726/bend2-intro-with-life/tree/474cd41c941009cb2ece3f41ed9443abf2842417/intermediate
+演習の解答例・参照実装は intermediate/solutions/ にあります。READMEの現行章番号対応表を参照してください（すべての演習の完全解答ではありません）。
+https://github.com/Nasu726/bend2-intro-with-life/tree/6c73e8097d2fed0630764a56da9b055c18ffb136/intermediate/solutions
+Python検査器・追加資料は次のリポジトリにあります。
+https://github.com/Nasu726/bend2-intro-with-life/tree/6c73e8097d2fed0630764a56da9b055c18ffb136/intermediate
 
 このZIPには学習用コードとPDF・README・LICENSEだけを収録しています。
 ライセンスは同梱のLICENSEを参照してください。
