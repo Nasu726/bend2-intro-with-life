@@ -59,9 +59,10 @@
 \renewcommand{\headrulewidth}{0.3pt}
 \usepackage{titlesec}
 \titleclass{\part}{straight}
+\renewcommand{\thepart}{第\arabic{part}部}
 \titleformat{\part}[display]
   {\sffamily\bfseries\color{ink}\raggedright}
-  {\color{teal}\fontsize{16}{21}\selectfont 第\thepart 部}
+  {\color{teal}\fontsize{16}{21}\selectfont \thepart}
   {5mm}{\fontsize{27}{35}\selectfont}
 \titlespacing*{\part}{0pt}{30mm}{15mm}
 \titleformat{\chapter}[display]{\normalfont\sffamily\bfseries\color{ink}}
@@ -150,6 +151,7 @@
 \input{intermediate/cover_art.tex}
 \nopagecolor
 \chapter*{本書の読み方}
+\markboth{本書の読み方}{本書の読み方}
 \addcontentsline{toc}{chapter}{本書の読み方}
 本書は『ライフゲームで学ぶ はじめてのBend2』の続編です。目標はAPIを暗記することではなく、必要な機能を探し、引数・返り値・所有権・失敗条件を確認して、自分で使えるようになることです。
 
@@ -169,7 +171,7 @@
 演習では、配布されたソースをコピーしてから変更しましょう。コードの実行と型検査、証明検査はそれぞれ別の確認です。リポジトリ限定のPython検査器や演習の解答・参考実装を使う場合は、該当する節に示した場所で実行してください。これらは配布 ZIP に含まれません。
 
 リポジトリ限定の演習の参考実装や追加の検証資料は、必要なときに
-\href{https://github.com/Nasu726/bend2-intro-with-life/tree/feat/intermediate-minesweeper-textbook/intermediate}{参考コードのリポジトリ}から参照できます。
+\href{https://github.com/Nasu726/bend2-intro-with-life/tree/474cd41c941009cb2ece3f41ed9443abf2842417/intermediate}{参考コードのリポジトリ}から参照できます。
 
 \subsection*{記法の早見表（必要なときに参照）}
 次の記法は入門編でも使ったものを含みます。最初に暗記する必要はありません。
@@ -219,6 +221,7 @@ VI（19〜23章） & 並行処理、通信、並列計算、外部連携を必�
 ゲームを完成させるには、第1〜17章を順に進めましょう。第18章の公開情報推論と、第19〜22章の並行処理・通信・並列計算・外部連携は独立した発展実習です。第23章はAPIを調べるときの索引として使えます。
 
 \chapter*{新しく出てくる用語}
+\markboth{新しく出てくる用語}{新しく出てくる用語}
 \addcontentsline{toc}{chapter}{新しく出てくる用語}
 入門編の基本用語に加えて、次の言葉をよく使います。最初からすべて覚える必要はありません。
 \begin{longtable}{@{}L{43mm}p{103mm}@{}}
@@ -241,6 +244,7 @@ VI（19〜23章） & 並行処理、通信、並列計算、外部連携を必�
 \mainmatter
 \clearpage
 \part{標準ライブラリとデータ構造}
+\thispagestyle{plain}
 \partchaptertoc
 
 \chapter{Baseを調べる}
@@ -320,9 +324,9 @@ def add_after_check(r: Set() & Bool) -> Set():
 \end{lstlisting}
 \end{keepblock}
 
-これは\code{membership}と同じ組の受け取り方をする補助関数です。例えば\code{Set.has(s1, "2,3")}の結果を\code{add_after_check}へ渡します。本書では、計算結果を引数\code{r}に受け取ってから組を分解する、掲載例で確認済みの書き方を使います。\code{match}の対象には引数やパターンで束縛した変数を使いますが、組を分解する束縛自体が禁止されているわけではありません。
+これは\code{membership}と同じ組の受け取り方をする補助関数です。\code{Set.has(s1, "2,3")}の返り値を\code{add_after_check}の引数\code{r}で受け取り、\code{(again, exists) = r}で集合と判定結果に分けます。このように、組を返す処理と、その中身を使う処理を分けると、値がどこへ渡るのかを追いやすくなります。
 
-通常の変数は高々一回しか使えないため、\code{Set.has}に渡した\code{s1}ではなく、返された\code{again}を次の操作へ渡します。ただし、\code{Set()}は\code{Data}なので\code{+}を付けた束縛なら繰り返し使えます。一方、\code{Array}は\code{Type}で、その方法では複製できません。変数の使用回数と型の複製可能性は別の性質です。詳しくは第5章で扱います。
+通常の変数は高々一回しか使えないため、\code{Set.has}に渡した\code{s1}ではなく、返された\code{again}を次の操作へ渡します。ただし、\code{Set()}の値は\code{+}を付けた変数に束縛すれば繰り返し使えます。一方、\code{Array}の値はその方法では複製できません。変数の使用回数と、型そのものが複製を許すかどうかは別の性質です。第5章で詳しく学びます。
 
 数値の比較\code{U32.is_lt}は\code{Bool}を、\code{String.split}は文字列のリストを返します。どの関数も組を返すわけではありません。目的に合った返り値かどうか、定義を確認しましょう。
 
@@ -869,6 +873,7 @@ def copies(a: Array<U32>) -> Array<U32> & Array<U32>:
 \end{exerciseitems}}
 \clearpage
 \part{入出力と外部資源}
+\thispagestyle{plain}
 \partchaptertoc
 
 \chapter{IOを読む}
@@ -1237,6 +1242,7 @@ request(ms)   observed condition
 
 \clearpage
 \part{Image・App・GUI}
+\thispagestyle{plain}
 \partchaptertoc
 
 \chapter{Imageと四分木}
@@ -1661,6 +1667,7 @@ None
 \clearpage
 \endgroup
 \part{仕様駆動開発と形式的証明}
+\thispagestyle{plain}
 \partchaptertoc
 
 \chapter{lawを先に書く}
@@ -2007,6 +2014,7 @@ GUIは実際に起動し、入力に応じた表示と保存・復元を確認�
 \clearpage
 \endgroup
 \part{マインスイーパー統合と発展}
+\thispagestyle{plain}
 \partchaptertoc
 
 \chapter{一人で遊べるアプリにする}
@@ -3150,6 +3158,7 @@ Python参照コード・検査器・演習解答はリポジトリで公開し�
 
 \clearpage
 \part{並行・並列処理と外部連携}
+\thispagestyle{plain}
 \partchaptertoc
 
 \chapter{IO.fork、Chanとタイムアウト}
@@ -3890,7 +3899,7 @@ GUI（9〜12章） & Image, App.run, Event & 描画、入力、座標\\
 
 標準の機能で十分なら、それを使いましょう。特別な型や並列処理も、目的に合わせて選ぶための道具です。
 
-公式の\href{https://github.com/bendlang/bend/blob/main/guide/GUIDE.md}{Bend 2 GUIDE}と\href{https://github.com/bendlang/bend/blob/main/bend2/base.bend}{Baseライブラリ}も手元に置いておきましょう。
+公式の\href{https://github.com/bendlang/bend/blob/v2.0.39/guide/GUIDE.md}{Bend 2 GUIDE}と\href{https://github.com/bendlang/bend/blob/v2.0.39/bend2/base.bend}{Baseライブラリ}も手元に置いておきましょう。
 
 \exercise{\begin{exerciseitems}
 \item \code{17_list_pipeline.bend}の\code{small}の条件を2未満へ変えて、出力を予想してから実行してみましょう。

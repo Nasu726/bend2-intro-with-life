@@ -130,7 +130,7 @@ https://github.com/Nasu726/bend2-intro-with-life/tree/main/src
 ## 1. 学習を始める
 
 このZIPを展開し、textbook.pdfを開いてください。Bendの導入は公式ガイドを参照します。
-https://github.com/bendlang/bend/blob/main/guide/GUIDE.md
+https://github.com/bendlang/bend/blob/v2.0.39/guide/GUIDE.md
 本書の検査基準はBend 2.0.39です。異なる版ではAPIが変わる場合があります。
 
 ターミナルで、textbook.pdfとexamples/があるディレクトリへ移動します。
@@ -227,7 +227,7 @@ c番号=左クリック、f番号=旗、r=リセット。対話式CLIではあ�
 ## 5. 参考コード
 
 演習の参考実装・Python検査器・制作記録は次のリポジトリにあります。
-https://github.com/Nasu726/bend2-intro-with-life/tree/feat/intermediate-minesweeper-textbook/intermediate
+https://github.com/Nasu726/bend2-intro-with-life/tree/474cd41c941009cb2ece3f41ed9443abf2842417/intermediate
 
 このZIPには学習用コードとPDF・README・LICENSEだけを収録しています。
 ライセンスは同梱のLICENSEを参照してください。

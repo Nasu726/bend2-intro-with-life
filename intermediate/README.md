@@ -25,7 +25,7 @@ ZIPを展開すると、教科書PDF、実習用コード、使い始めるた�
 
 ## コードを動かす
 
-[Bend 2の公式ガイド](https://github.com/bendlang/bend/blob/main/guide/GUIDE.md)に従ってBendをインストールし、ZIPを展開したディレクトリで実行します。本書はBend 2.0.39を基準とします。
+[Bend 2の公式ガイド](https://github.com/bendlang/bend/blob/v2.0.39/guide/GUIDE.md)に従ってBendをインストールし、ZIPを展開したディレクトリで実行します。本書はBend 2.0.39を基準とします。
 
 ```sh
 bend examples/01_set.bend
@@ -144,7 +144,7 @@ bend intermediate/minesweeper/PROOF.bend --verdict
 ## 公式資料とライセンス
 
 - [Bend 2公式リポジトリ](https://github.com/bendlang/bend)
-- [Bend 2公式ガイド](https://github.com/bendlang/bend/blob/main/guide/GUIDE.md)
+- [Bend 2公式ガイド](https://github.com/bendlang/bend/blob/v2.0.39/guide/GUIDE.md)
 - [Bend 2公式リリース](https://github.com/bendlang/bend/releases)
 
 本書と付属サンプルコードは[MIT License](../LICENSE)で公開しています。
