@@ -20,6 +20,7 @@ class EditorialInventoryTest(unittest.TestCase):
 
     def test_target_ending_is_at_the_end(self):
         self.assertTrue(audit.target_ending("試してみましょう。"))
+        self.assertTrue(audit.target_ending(r"\item 試してみましょう。\end{exerciseitems}"))
         self.assertFalse(audit.target_ending("試してみましょう。結果を説明しましょう。"))
 
     def test_section_scope_missing_sample(self):

@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Exercise mutations for textbook chapters 3-4, verified with Bend 2.
+"""Exercise mutations for textbook chapters 1, 3-4, verified with Bend 2.
 
 The original 14 examples are already covered by test_examples.py. These
 mutations verify the *predicted results* of selected reader exercises, without
@@ -19,13 +19,14 @@ SAMPLES = ROOT / "src"
 TEX = ROOT / "Intermediate_Textbook.tex"
 
 CHAPTER_SAMPLES = {
+    1: ("01_set.bend",),
     3: (
         "03_list.bend", "40_list_map.bend", "17_list_pipeline.bend",
         "38_list_sort.bend", "18_array_mutations.bend",
         "39_array_to_list.bend", "30_array_clone.bend",
     ),
     4: (
-        "01_set.bend", "05_marking.bend", "50_set_from_list.bend",
+        "05_marking.bend", "50_set_from_list.bend",
         "02_map.bend", "36_map_missing.bend", "49_map_update_delete.bend",
         "16_map_set_api.bend",
     ),
@@ -95,7 +96,7 @@ def verify_static():
     if len(VARIANTS) != 10 or len({v[0] for v in VARIANTS}) != len(VARIANTS):
         raise AssertionError("Exercise variants must be 10 unique cases")
     for name, sample, before, after, expected in VARIANTS:
-        if sample not in CHAPTER_SAMPLES[3] + CHAPTER_SAMPLES[4]:
+        if sample not in CHAPTER_SAMPLES[1] + CHAPTER_SAMPLES[3] + CHAPTER_SAMPLES[4]:
             raise AssertionError(f"{name}: not a chapter 3-4 sample")
         if not expected:
             raise AssertionError(f"{name}: empty expected output")

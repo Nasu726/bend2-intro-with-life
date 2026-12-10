@@ -104,7 +104,7 @@ class ChapterFlowTest(unittest.TestCase):
     def test_chapter21_status_gui_is_taught_with_scope(self):
         chapter = self.chapters[20][1]
         for phrase in ("nxn_gui_status_app.bend", "nxn_gui_feedback_store.bend",
-                       "保存成功", "読込成功", "保存失敗", "読込失敗",
+                       "保存成功", "読み込み成功", "保存失敗", "読み込み失敗",
                        "緑1個", "青2個", "赤3個", "橙4個",
                        "32画素四方", "U32.is_ge(notice, 4)",
                        "スクリーンリーダー", "原子的な保存",

@@ -38,6 +38,8 @@ def command_bodies(text, command):
 
 
 def target_ending(text):
+    # A closing list marker is layout, not an additional sentence.
+    text = re.sub(r"\\end\{exerciseitems\}\s*$", "", text).rstrip()
     return bool(re.search(r"[てで]みましょう[。！？!?]?\s*$", text))
 
 
