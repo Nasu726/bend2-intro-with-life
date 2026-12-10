@@ -166,7 +166,7 @@
 
 本書の実行例はBend 2.0.39を基準に検査しています。異なるバージョンで実行する場合は、型や標準APIが変わっていないかを確かめましょう。ZIPのREADMEには、学習を始めるコマンドと第17章の通常版GUIの起動手順があります。\code{--verdict}による証明検査にはLean 4が必要です。GUIの実習にはデスクトップ環境、LinuxでのネイティブGUIビルドにはX11の開発用ライブラリも必要です。
 
-行番号付きの「リスト」には、ソースファイルの全体または説明用の抜粋を掲載します。抜粋だけでは実行できないことがあります。緑の「ターミナル」欄では、行頭の\texttt{\$}が入力するコマンドの目印です。\texttt{\$}自体は入力しません。目印のない行はそのコマンドの出力例です。白い「出力例」欄は表示だけ、淡い黄色の「データ・確認資料」欄は保存ファイルの中身や比較用の資料を表します。
+行番号付きの「リスト」には、ソースファイルの全体または説明用の抜粋を掲載します。抜粋だけでは実行できないことがあります。緑の「ターミナル」欄では、行頭の\texttt{\$}が入力するコマンドの目印です。\texttt{\$}自体は入力しません。目印のない行はそのコマンドの出力例です。1〜3行程度の短い出力例は原則として実行コマンドと同じ欄にまとめます。盤面や複数行の出力を独立して読みたい場合は、白い「出力例」欄に示します。淡い黄色の「データ・確認資料」欄は保存ファイルの中身や比較用の資料を表します。
 
 演習では、配布されたソースをコピーしてから変更しましょう。コードの実行と型検査、証明検査はそれぞれ別の確認です。リポジトリ限定のPython検査器や演習の解答・参考実装を使う場合は、該当する節に示した場所で実行してください。これらは配布 ZIP に含まれません。
 
@@ -207,14 +207,14 @@
 0を開いたときは隣接する安全なマスを続けて開きます。本書では初手が安全になる規則も採用し、10×10のGUIで実際に遊べるところまで進みます。前半の4×4や8×8は考え方を小さな例で理解するための盤面です。
 
 \section*{学ぶ内容の見取り図}
-\begin{tabularx}{\linewidth}{@{}L{30mm}X@{}}
+\begin{tabularx}{\linewidth}{@{}L{42mm}X@{}}
 \toprule 部 & 主な学習事項\\\midrule
-I（1〜5章） & 必要な標準APIを探し、データと失敗を型で表す。\\
-II（6〜8章） & 純粋な計算をIOと組み合わせ、外部資源を扱う。\\
-III（9〜12章） & 画像と入力、盤面の状態を別々に作り、境界を検査する。\\
-IV（13〜16章） & 盤面の規則を法則として記述し、証明と実行検査を区別する。\\
-V（17〜18章） & 部品をゲームへ接続し、公開情報から確実な手を求める。\\
-VI（19〜23章） & 並行処理、通信、並列計算、外部連携を必要に応じて学ぶ。\\
+第1部（1〜5章） & 必要な標準APIを探し、データと失敗を型で表す。\\
+第2部（6〜8章） & 純粋な計算をIOと組み合わせ、外部資源を扱う。\\
+第3部（9〜12章） & 画像と入力、盤面の状態を別々に作り、境界を検査する。\\
+第4部（13〜16章） & 盤面の規則を法則として記述し、証明と実行検査を区別する。\\
+第5部（17〜18章） & 部品をゲームへ接続し、公開情報から確実な手を求める。\\
+第6部（19〜23章） & 並行処理、通信、並列計算、外部連携を必要に応じて学ぶ。\\
 \bottomrule
 \end{tabularx}
 
@@ -248,7 +248,6 @@ VI（19〜23章） & 並行処理、通信、並列計算、外部連携を必�
 \partchaptertoc
 
 \chapter{Baseを調べる}
-\begingroup\compactchapterspacing
 \sectiongoal{必要な標準機能を自分で見つけ、入力・返り値・所有権を読んで使えるようになる。}
 
 \section{同じ処理を自分で書く前に}
@@ -271,6 +270,7 @@ $ bend examples/01_set.bend
 
 まず12行目の\code{main}から読んでみましょう。13〜15行目で空集合を作り、座標を追加して、その座標が含まれるか調べています。結果を受け取る\code{membership}は4〜10行目にあります。通常の補助関数は呼び出す側より先に定義するため、実行の入口である\code{main}は最後に置いています。
 
+\Needspace{5\baselineskip}
 \code{membership}の引数\code{r: Set() & Bool}には二つの値が入ります。\code{&}は組の型を表し、5行目の\code{(again, exists) = r}で集合と判定結果に分けています。旗があるので\code{exists}は\code{True{}}となり、表示は1です。なぜ判定結果だけでなく集合も返るのでしょうか。まず標準ライブラリの定義を調べてみます。
 
 \section{bend baseで関数の定義を探す}
@@ -341,7 +341,6 @@ Baseのソースを読むと、関数名に\code{.go}や\code{.fin}が付く補�
 \end{exerciseitems}}
 
 \clearpage
-\endgroup
 \chapter{数値、文字、比較を正しく選ぶ}
 \sectiongoal{目的に合う数値型を選び、文字列から安全に値を取り出せるようになる。}
 
@@ -695,15 +694,15 @@ Map size: 1
 \begin{keepblock}
 \sample{16_map_set_api.bend}{Setの重複とMapのキー一覧}
 \end{keepblock}
-実行するには \code{bend examples/16_map_set_api.bend} を使います。
 
 同じ\code{"0,0"}を二度\code{Set.add}しても、重複したキーは一つとして扱います。その後\code{"0,0"}を削除し、残る集合は\code{"1,1"}の一要素です。別の\code{Map}には二つのキーがあり、\code{Map.keys}で一覧を取り出します。集合の要素数と辞書のキー数は異なる情報なので、別々に表示します。
 
 \begin{keepblock}
-\begin{outputbox}{集合と辞書の個数を確認する}
+\begin{terminalbox}{集合と辞書の個数を確認する}
+$ bend examples/16_map_set_api.bend
 Set size: 1
 Map keys: 2
-\end{outputbox}
+\end{terminalbox}
 \end{keepblock}
 
 \code{Map.keys}の順序が追加した順番と同じだと仮定してはいけません。順番も必要な画面なら、並べ替えの操作や別の順序管理を使います。
@@ -733,17 +732,17 @@ Map keys: 2
 \section{失敗の理由を知りたいときはResult}
 マインスイーパーでは「すでに開いたマスには旗を付けられない」という操作を考えます。失敗したことだけでなく、なぜ操作できないかを伝えたいとき、\code{Result}を使います。
 \sample{22_result_and_game.bend}{旗を付ける操作の成功と失敗}
-実行するには \code{bend examples/22_result_and_game.bend} を使います。
 ここでの\code{flag}は旗を立てる操作で、すでに旗がある場合はそのままです。後で学ぶ旗の切り替えとは区別します。\code{law}と\code{{==}}は第13章で学ぶ仕様・証明の記述なので、今は読み飛ばして構いません。
 掲載コードの10〜17行目が「結果をDoneまたはFailとして返す」に対応しています。該当する行を確認しましょう。
 
 \code{flag}は、閉じたマスなら\code{Done{Flag{}}}を、開いたマスなら\code{Fail{...}}を返します。これは\textbf{純粋関数で判定したゲームの規則}です。ファイルへの書き込み失敗のようなIOエラーとは分けて考えます。表示用の\code{result_text}は、成功時の値と失敗時の理由を文字列に変換します。実行すると次の二行が表示されます。
 
 \begin{keepblock}
-\begin{outputbox}{成功と失敗を別々に表示する}
+\begin{terminalbox}{成功と失敗を別々に表示する}
+$ bend examples/22_result_and_game.bend
 Done: Flag
 Fail: an open square cannot be flagged
-\end{outputbox}
+\end{terminalbox}
 \end{keepblock}
 
 二つの結果を数値に変えて足すと、どの操作が失敗したのか分からなくなります。ここでは結果をそのまま読み取れる形式にします。\code{main}の\code{IO.print}は文字列を表示するための処理です。\code{do IO<Unit>}で表示を順番に行う書き方は第6章で詳しく扱います。
@@ -772,19 +771,15 @@ Fail: an open square cannot be flagged
 \sample{52_pair_exists.bend}{独立した二つの値と、条件を満たす値の組}
 \end{keepblock}
 
-\begin{keepblock}
-\begin{terminalbox}{組と存在する値を実行する}
-$ bend examples/52_pair_exists.bend
-\end{terminalbox}
-\end{keepblock}
 
 実行すると、座標の和と、存在型が持つ値を別々に表示します。
 
 \begin{keepblock}
-\begin{outputbox}{独立した値と証拠を持つ値の出力}
+\begin{terminalbox}{独立した値と証拠を持つ値の出力}
+$ bend examples/52_pair_exists.bend
 Coordinate sum: 3
 Witness: 2
-\end{outputbox}
+\end{terminalbox}
 \end{keepblock}
 
 まず\code{coordinate()}は\code{Tuple{1, 2}}を返し、\code{sum_coordinate}で合計\code{3}を求めます。どちらの座標も\code{U32}で、値が変わってももう一方の型は変わりません。
@@ -978,19 +973,15 @@ closeの後 & ハンドルなし & そのFileを使わない\\
 \begin{keepblock}
 \sample{13_file_read.bend}{保存した文字列を読み戻す}
 \end{keepblock}
-\begin{keepblock}
-\begin{terminalbox}{続けて読み戻しを試す}
-$ bend examples/13_file_read.bend
-\end{terminalbox}
-\end{keepblock}
 
 まず\code{12_file_write.bend}を実行し、次に\code{13_file_read.bend}を実行してみましょう。読み込んだ文字列が保存した二行と同じであることを確認します。このように\textbf{書き込みから読み込みまで一組として確かめること}をラウンドトリップテストと呼びます。
 
 \begin{keepblock}
-\begin{outputbox}{読み戻した二行}
+\begin{terminalbox}{読み戻した二行}
+$ bend examples/13_file_read.bend
 board-size=4
 mines=1,1
-\end{outputbox}
+\end{terminalbox}
 \end{keepblock}
 
 
@@ -1037,12 +1028,8 @@ Bendの出力\code{4}に加え、\textbf{実際のファイルの4バイト}が\
 \begin{keepblock}
 \begin{terminalbox}{保存された4バイトを確認する}
 $ python3 -c "from pathlib import Path; print(Path('sample_bytes.bin').read_bytes().hex(' '))"
-\end{terminalbox}
-\end{keepblock}
-\begin{keepblock}
-\begin{outputbox}{表示結果}
 00 0a 0d ff
-\end{outputbox}
+\end{terminalbox}
 \end{keepblock}
 
 長い旧バイナリファイルを上書きした場合も、実ファイルが\textbf{ちょうど4バイト}になっていることを確認します。読み戻しの個数が4でも、書き込んだバイトの順序が正しい証明にはならないためです。
@@ -1154,11 +1141,6 @@ $ BEND_LESSON_VALUE=BEND ./env_demo
 \sample{46_elapsed_clock.bend}{待機前後の経過ミリ秒を求める}
 \end{keepblock}
 \code{Nat.sub(last, first)}は飽和減算（0未満にならず0で止まる引き算）で、\code{last}が\code{first}より小さい場合は0になります。そのため、時計の順序も別に確かめます。
-\begin{keepblock}
-\begin{terminalbox}{20ミリ秒の待機を試す}
-$ bend examples/46_elapsed_clock.bend
-\end{terminalbox}
-\end{keepblock}
 
 \code{IO.now()}の返り値は\code{IO(Nat)}、\code{IO.sleep(20)}は\code{IO(Unit)}です。どちらも外部環境に関わるので\code{do IO<Unit>}の中で呼び、数値を取り出した後は純粋な関数で差を計算します。
 
@@ -1169,9 +1151,10 @@ $ bend examples/46_elapsed_clock.bend
 \code{IO.sleep(20)}は20ミリ秒の待機を要求します。OSのスケジューリングなどの影響を受けるため、\textbf{表示が毎回ちょうど20になるとは限りません}。
 
 \begin{keepblock}
-\begin{outputbox}{表示例（実行環境で値は変わる）}
+\begin{terminalbox}{表示例（実行環境で値は変わる）}
+$ bend examples/46_elapsed_clock.bend
 21
-\end{outputbox}
+\end{terminalbox}
 \end{keepblock}
 
 \code{21}は表示例です。要求した\code{20}と実測値の一致や待機時間の上限は保証しません。固定値ではなく観察する条件を決めましょう。
@@ -2963,18 +2946,14 @@ New safe: 6 7 8
 
 この限定版の実装を\code{examples/minesweeper/public_solver.bend}に用意しました。例えば左上の番号0に\code{0}が表示されたとき、隣接する番号1、4、5には地雷がありません。これらが確定した安全マスとなります。
 
-\begin{keepblock}
-\begin{terminalbox}{地雷2個の公開情報ソルバー}
-$ bend examples/minesweeper/public_solver.bend
-\end{terminalbox}
-\end{keepblock}
 
 実行結果は次のとおりです。
 
 \begin{keepblock}
-\begin{outputbox}{確定した安全マスの番号}
+\begin{terminalbox}{確定した安全マスの番号}
+$ bend examples/minesweeper/public_solver.bend
 Safe: 1 4 5
-\end{outputbox}
+\end{terminalbox}
 \end{keepblock}
 
 内部では、マス番号\(i\)に対応するビット\(2^i\)を立てて集合を保持します。表示用関数\code{mask_text}がその集合からマス番号を取り出すため、十進数のビットマスクを読者が手作業で分解する必要はありません。
@@ -3270,17 +3249,13 @@ $ bend base Chan.try_recv
 \begin{keepblock}
 \sample{53_chan_poll.bend}{空のチャネルを調べ、9を送ってから再び受信する}
 \end{keepblock}
-\begin{keepblock}
-\begin{terminalbox}{Pollの受信を試す}
-$ bend examples/53_chan_poll.bend
-\end{terminalbox}
-\end{keepblock}
 
 \begin{keepblock}
-\begin{outputbox}{実行結果}
+\begin{terminalbox}{Pollの受信と結果}
+$ bend examples/53_chan_poll.bend
 0
 9
-\end{outputbox}
+\end{terminalbox}
 \end{keepblock}
 
 最初に容量1のチャネルを作ります。まだ何も送らずに、待機時間0ミリ秒で\code{Chan.try_recv}を呼ぶと\code{Wait{Unit{}}}になります。次に9を送った後、もう一度受信を試すと\code{Ready{Some{9}}}となります。二行の表示は、この二つの状態に対応します。
@@ -3578,19 +3553,15 @@ $ bend base Array.fork
 \sample{51_atomic_counter.bend}{原子的加算の前後を表示する}
 \end{keepblock}
 
-\begin{keepblock}
-\begin{terminalbox}{原子的加算の最小例を実行する}
-$ bend examples/51_atomic_counter.bend
-\end{terminalbox}
-\end{keepblock}
 
 最初に\code{Array.new(U32, 1n, 5)}で、値5を持つ長さ2の配列を作ります。深さ\code{1n}なので、要素数は\(\,2^1=2\,\)です。0番の要素に3を足すと、次の二行が表示されます。
 
 \begin{keepblock}
-\begin{outputbox}{表示される二つの数値}
+\begin{terminalbox}{表示される二つの数値}
+$ bend examples/51_atomic_counter.bend
 5
 8
-\end{outputbox}
+\end{terminalbox}
 \end{keepblock}
 
 \code{before}は\code{Array.atomic.add}が返した\textbf{加算前の値5}、\code{after}は続く\code{Array.get}で読んだ\textbf{加算後の値8}です。\code{Array.get}自身も配列と要素を組で返すため、配列を次の操作に引き継ぐ必要があります。
