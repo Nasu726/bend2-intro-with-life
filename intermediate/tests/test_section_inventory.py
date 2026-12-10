@@ -24,7 +24,7 @@ class EditorialInventoryTest(unittest.TestCase):
 
     def test_section_scope_missing_sample(self):
         text = (r"\chapter{A}" + "\n" + r"\section{one}\sample{a.bend}\exercise{試してみましょう。}" +
-                "\n" + r"\section{two}" + "\n" + r"\begin{lstlisting}" + "\n" +
+                "\n" + r"\section{two}" + "\n" + r"\begin{terminalbox}" + "\n" +
                 r"\chapter{B}" + "\n" + r"\section{third}\sample{missing.bend}\exercise{予想しましょう。}")
         rows, missing = audit.inventory(text, {"a.bend"})
         self.assertEqual([x["sections"] for x in rows], [2, 1])

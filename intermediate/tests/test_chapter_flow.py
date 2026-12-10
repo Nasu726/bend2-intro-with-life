@@ -48,7 +48,8 @@ class ChapterFlowTest(unittest.TestCase):
         for number, (title, body) in enumerate(self.chapters, 1):
             with self.subTest(chapter=number, title=title):
                 self.assertIn(r"\sectiongoal{", body)
-                self.assertIn(r"\begin{lstlisting}", body)
+                self.assertTrue(any(mark in body for mark in (
+                    r"\begin{lstlisting}", r"\sample{", r"\begin{terminalbox}")))
                 self.assertIn(r"\exercise{", body)
 
     def test_file_and_clock_lessons_are_not_lost(self):

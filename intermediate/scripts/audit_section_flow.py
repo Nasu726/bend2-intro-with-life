@@ -8,7 +8,7 @@ ROOT = Path(__file__).resolve().parents[1]
 CHAPTER = re.compile(r"^\\chapter\{([^}\n]+)\}", re.MULTILINE)
 SECTION = re.compile(r"^\\section\{([^}\n]+)\}", re.MULTILINE)
 SAMPLE = re.compile(r"\\sample\{([^}\n]+)\}")
-CODE = re.compile(r"\\begin\{lstlisting\}")
+CODE = re.compile(r"\\begin\{(?:lstlisting|terminalbox)\}")
 OUTPUT = re.compile(r"実行結果|出力|表示され|表示します")
 
 

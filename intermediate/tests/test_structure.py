@@ -291,7 +291,8 @@ class BookStructure(unittest.TestCase):
         for chapter_number, required in checks.items():
             chapter = chapters[chapter_number - 1]
             with self.subTest(chapter=chapter_number):
-                self.assertIn(r"\begin{lstlisting}", chapter)
+                self.assertTrue(any(mark in chapter for mark in (
+                    r"\begin{lstlisting}", r"\sample{", r"\begin{terminalbox}")))
                 for token in required:
                     self.assertIn(token, chapter)
         self.assertEqual(book.count(r"\sample{23_cell_hit_test.bend}"), 1)
