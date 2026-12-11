@@ -160,6 +160,23 @@ class ChapterFlowTest(unittest.TestCase):
         self.assertIn(r"\sample{56_atomic_two_cells.bend}", chapter)
         self.assertIn(r"\exercise{", chapter)
 
+    def test_main_gui_path_precedes_optional_comparisons(self):
+        chapter = self.chapters[20][1]
+        headings = (
+            r"\section{操作をまとめて再生するCLI実習}",
+            r"\section{10×10盤面を二手で最後まで動かす}",
+            r"\section{10×10のGUIで初手生成と描画を分ける}",
+            r"\section{時間・リセット・保存は境界の仕事}",
+            r"\section{10×10のGUIを保存して再開する}",
+            r"\section{10×10 GUIの保存結果を画面で確かめる}",
+            r"\section{部品から完成へ進むための検査順}",
+            r"\section{発展：比較用の4×4 GUIと保存}",
+            r"\subsection{4×4のCLIで履歴を保存する}",
+            r"\subsection{発展：別の保存方式と比較する}",
+        )
+        positions = [chapter.index(heading) for heading in headings]
+        self.assertEqual(positions, sorted(positions))
+
     def test_initial_placement_is_distinct_from_active_board_invariant(self):
         ch17, ch21 = self.chapters[16][1], self.chapters[20][1]
         self.assertIn("配置が確定した盤面では", ch17)

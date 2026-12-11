@@ -204,7 +204,7 @@
 \end{tikzpicture}
 \end{center}
 
-0を開いたときは隣接する安全なマスを続けて開きます。本書では初手が安全になる規則も採用し、10×10のGUIで実際に遊べるところまで進みます。前半の4×4や8×8は考え方を小さな例で理解するための盤面です。
+0を開いたときは隣接する安全なマスを続けて開きます。本書では初手が安全になる規則も採用し、10×10のGUIで実際に遊べるところまで進みます。4×4は16マスを一つのビットマスクで扱う規則の練習、8×8は32画素のマスを使う描画・入力の練習（第10・12章）です。完成版は10×10・1マス32画素で、章末の比較用4×4 GUIだけは1マス64画素です。
 
 \section*{学ぶ内容の見取り図}
 \begin{tabularx}{\linewidth}{@{}L{42mm}X@{}}
@@ -896,7 +896,38 @@ $ ./count_args alpha beta
 \section{失敗し得るIOには二重の結果がある}
 \code{File.open}や\code{IO.random_u32}は、成功するとは限りません。そのため\code{IO(Result<...>)}のように、\textbf{外部の処理}と\textbf{その成功・失敗}を両方型に書きます。\code{IO.try}は、結果が\code{Done}なら値を取り出し、\code{Fail}なら後続の計算へ進まず失敗を伝えます。
 
-ここで重要なのは、\code{IO.try}を使えば必ず回復できるわけではないということです。失敗時に別の保存先を試すなど、回復する方針が必要なら、\code{Result}の値を直接受け取って\code{match}で分岐します。第7章で実際のファイル操作を見ます。
+ファイルを開く前に、成功と失敗を自分で用意して動作を比べてみましょう。次のコードを\code{io_try_demo.bend}として保存します。外部ファイルは使いません。
+
+\begin{keepblock}
+\begin{lstlisting}[caption={IOの結果から成功値を取り出す}]
+import Base
+
+def example() -> IO(Result<&1, &1, U32 & String, U32>):
+  IO.pure(Result<&1, &1, U32 & String, U32>, Done{7})
+
+def main() -> IO(Unit):
+  do IO<Unit>:
+    n: U32 <- IO.try(U32, example())
+    IO.print(U32.show(n))
+\end{lstlisting}
+\end{keepblock}
+
+\begin{keepblock}
+\begin{terminalbox}{成功する場合の期待する表示}
+$ bend io_try_demo.bend
+7
+\end{terminalbox}
+\end{keepblock}
+
+\code{IO.pure}は\code{Done{7}}をIOの結果にし、\code{IO.try}はその中身の7を取り出します。次に4行目の\code{Done{7}}を\code{Fail{(1, "demo error")}}へ置き換えてみましょう。
+
+\begin{keepblock}
+\begin{terminalbox}{失敗する場合を試す}
+$ bend io_try_demo.bend
+\end{terminalbox}
+\end{keepblock}
+
+今度はエラーコード1とメッセージを持つ失敗になります。\code{IO.try}が処理を中断するので、後続の数値表示には進みません。実際のエラー表示形式は実行環境で確認しましょう。ここで重要なのは、\code{IO.try}を使えば必ず回復できるわけではないということです。失敗時に別の保存先を試すなど、回復する方針が必要なら、\code{Result}の値を直接受け取って\code{match}で分岐します。第7章で実際のファイル操作を見ます。
 
 \section{何をIOにするべきか}
 旗を付けられるかの判定、周囲の地雷数、勝敗の規則は純粋関数にできます。一方、結果を画面に表示する、設定を保存する、実際の時刻を読む、といった境界の仕事はIOです。両者を分けると、ゲームの規則を\code{law}で述べたり、自動テストで調べたりできます。
@@ -1997,7 +2028,7 @@ $ ./minesweeper10status
 \end{terminalbox}
 \end{keepblock}
 
-左クリックで公開、右クリックで旗、Rでリセット、Sで保存、Lで復元、Escで終了します。これから、それらがどのような関数につながっているのかを理解します。4×4のGUI・保存や通知のないGUIは比較用の例であり、すべての版を順に実装する必要はありません。
+左クリックで公開、右クリックで旗、Rでリセット、Sで保存、Lで復元、Escで終了します。これから、それらがどのような関数につながっているのかを理解します。本編では4×4の規則とCLIから10×10のゲーム、描画、保存、通知へ進みます。比較用の4×4 GUI・CLI保存・直接上書き方式は章末の発展実習にまとめたので、完成版を学ぶだけなら飛ばして構いません。
 
 \begin{center}
 \begin{tikzpicture}[node distance=6mm,every node/.style={font=\small},block/.style={draw=blue!45,fill=paper,rounded corners,align=center,minimum width=40mm,minimum height=9mm}]
@@ -2243,90 +2274,6 @@ def replay(commands: List<String>, stage: Start.Stage) -> Start.Stage:
 \item 地雷の位置や勝敗の判定に変更が不要なのはなぜか、説明してみましょう。
 \end{exerciseitems}}
 
-\section{GUIからゲームの規則へ入力を渡す}
-CLIとGUIは入力方法が違うだけで、地雷判定や勝敗の規則は共通です。完成版ではマウスの座標からマスの番号を求め、純粋なゲームの操作へ渡します。まずは4×4盤面でこの接続を考えましょう。
-
-4×4では1マスが64×64画素、盤面全体が256×256画素です。第12章で扱った8×8盤面の式は、幅とマスの大きさを置き換えるだけで使えます。
-
-\begin{keepblock}
-\begin{lstlisting}[caption={256画素の画面から4×4の添字へ変換する}]
-def cell_at(+x: U32, +y: U32) -> Maybe<&2, U32>:
-  cell_if_valid(
-    Bool.and(U32.is_lt(x, 256), U32.is_lt(y, 256)),
-    x, y)
-\end{lstlisting}
-\end{keepblock}
-
-\code{cell_if_valid}は範囲内なら\code{y / 64 * 4 + x / 64}、範囲外なら\code{None}を返します。例えば(63,0)は0番、(64,0)は1番、(255,255)は15番、(256,0)は範囲外です。
-
-4×4の\code{gui.bend}では、\code{Event}を\code{Start.Stage}の操作へ変換します。左クリックなら\code{Start.click}、右クリックなら\code{Session.mark}を呼び出し、終了時は\code{None}を返します。マウスボタンを押したときだけ操作するため、離したときに同じ操作が二重に起こることはありません。番号0を左、1を右とする環境を想定しています。
-
-\code{App}の\code{view}は現在のゲーム状態を保持しながら画像を返します。アフィン性を持つ配列を表示用にも使うには、複製を明示します。
-
-\begin{keepblock}
-\begin{lstlisting}[caption={Arrayを保持しつつ描画データを得る}]
-active_view(mines, phase, Array.clone(Game.Square, cells))
-\end{lstlisting}
-\end{keepblock}
-
-複製の一方を状態へ戻し、もう一方を\code{Array.to_list}で表示用のリストへ変換する考え方は、10×10でも共通です。実際の10×10のコードは後の節で読みます。
-
-\subsection{発展：小さな4×4 GUIで試す}
-この比較用GUIの実行は任意です。完成版を遊ぶために別のGUIを起動する必要はありません。Linuxのデスクトップ環境で試す場合は\code{libx11-dev}を用意します。
-
-\begin{keepblock}
-\begin{terminalbox}{比較用4×4 GUIの起動}
-$ bend examples/minesweeper/gui.bend --check-only
-$ bend examples/minesweeper/gui.bend -o minesweeper
-$ ./minesweeper
-\end{terminalbox}
-\end{keepblock}
-
-灰色は未公開、赤い印は旗、明るいマスと数字は公開状態です。格子線が緑なら勝利、赤なら敗北です。数字は\code{Image}で作った7セグメント表示です。
-
-\exercise{\begin{exerciseitems}
-\item (63,0)、(64,0)、(255,255)、(256,0)の結果を紙で確かめましょう。
-\item 4×4 GUIを起動できる場合は、初手、旗、敗北後の入力、Rによるリセットを試してみましょう。
-\end{exerciseitems}}
-
-\section{時間・リセット・保存は境界の仕事}
-リセットは新しいゲームを始める操作です。クリックで公開済みの集合が減らないという不変条件は、リセットには適用できません。また時計を使う機能を追加する場合は、現在時刻を読むIOと、経過時間を求める純粋な計算を分けます。完成版の保存対象は初期シードと操作履歴であり、経過時間は含みません。
-
-初期状態と操作列が同じなら、同じ規則を順番に適用してゲームを復元できます。盤面を丸ごと保存する必要はありません。この考え方を、まず固定した初期状態を使うCLIで確かめます。
-
-\subsection{発展：4×4のCLIで履歴を保存する}
-\code{cli_save.bend}は地雷マスク33から始める小さな実習です。次のコマンドを実行すると\code{minesweeper_save.txt}に操作が記録され、別の起動で復元できます。
-
-\begin{keepblock}
-\begin{terminalbox}{操作列の保存と読み戻し}
-$ bend examples/minesweeper/cli_save.bend save c0 f1
-Saved minesweeper_save.txt
-$ bend examples/minesweeper/cli_save.bend load
-Playing
-2 F . .
-. . . .
-. . . .
-. . . .
-\end{terminalbox}
-\end{keepblock}
-
-復元後は左上の数字2とその右隣の旗が表示されます。一方、保存ファイルの中身は画面の表示とは異なり、次の一行です。
-
-\begin{keepblock}
-\begin{databox}{保存形式の例}
-BEND2-SAVE-1|c0|f1|END
-\end{databox}
-\end{keepblock}
-
-この形式では版番号、操作列、終端を検査してから再生します。未知の操作、範囲外の番号、不正な終端、長すぎる入力は拒否し、読み書きに失敗しても取得済みのハンドルを閉じます。10×10の完成版では、この考え方をシード付きの形式へ発展させます。
-
-\exercise{保存ファイルを変更する実験は、使い捨ての作業ディレクトリで行いましょう。
-\begin{exerciseitems}
-\item CLIで保存する場合は\code{save c0 f1 f1}と\code{load}を試し、旗が残らない理由を説明しましょう。
-\item 最後のENDを削除した場合に読み込みが失敗する理由も考えましょう。
-\end{exerciseitems}
-この比較実習を行わなくても、後の完成版で保存・復元を学べます。}
-
 \section{10×10盤面を二手で最後まで動かす}
 4×4の盤面で確かめた規則は、10×10でもそのまま使えるでしょうか。
 盤面を大きくすると、端で隣接マスを数える処理、0の連鎖公開、
@@ -2385,7 +2332,7 @@ Square: Open 0
 
 例えば初手が番号2のとき、詰めた番号0、1、2、3は元の番号0、1、3、4に対応します。初手の2だけを飛ばせばよいわけです。この方法は同じシードと初手から配置を再現できますが、一様ランダムな配置や推測不要の盤面を保証しません。
 
-完成版が使う\code{nxn_gui_adapter.bend}では、4×4で使った座標変換を盤面の幅で一般化します。次のコードは配布ファイルからの抜粋です。
+完成版が使う\code{nxn_gui_adapter.bend}では、第10・12章の座標変換を盤面の幅で一般化します。次のコードは配布ファイルからの抜粋です。
 
 \begin{keepblock}
 \begin{lstlisting}[caption={盤面の幅を引数にして座標を変換する}]
@@ -2449,6 +2396,11 @@ $ bend examples/minesweeper/nxn_gui_status_app.bend --check-only
 \item 完成版を起動できる環境では初手前後の右クリックとリセットを比較してみましょう。
 \end{exerciseitems}}
 
+\section{時間・リセット・保存は境界の仕事}
+リセットは新しいゲームを始める操作です。クリックで公開済みの集合が減らないという不変条件は、リセットには適用できません。また時計を使う機能を追加する場合は、現在時刻を読むIOと、経過時間を求める純粋な計算を分けます。完成版の保存対象は初期シードと操作履歴であり、経過時間は含みません。
+
+初期状態と操作列が同じなら、同じ規則を順番に適用してゲームを復元できます。盤面を丸ごと保存する必要はありません。次の節で、この考え方を10×10の完成版の保存に使います。
+
 \section{10×10のGUIを保存して再開する}
 ゲームを途中で閉じても、同じ盤面から再開できるようにしましょう。4×4のCLIで使った操作の再生を応用し、10×10では初期シードと公開操作を保存します。同じシードと初手なら同じ地雷配置になるため、配列の内部表現を保存する必要はありません。ただし、保存ファイルは正解を秘密にする仕組みではありません。
 
@@ -2496,16 +2448,6 @@ Process.run("/usr/bin/mv",
 このコマンドはLinuxのGNU coreutilsの\code{mv}を前提としています。\code{/usr/bin/mv}が存在しない環境や\code{-T}をサポートしない環境では、この保存処理は成功しません。GUIが起動でき、コマンド実行の失敗が通常どおり返る場合は赤3個で知らせます。macOSやWindowsでそのまま動く保存方法ではありません。
 
 ここでの原子的な保存は名前置換に関するもので、電源断後の永続性（fsync）、close失敗の検出、同一UIDでの同時保存まで保証するものではありません。保存先は起動時のカレントディレクトリにある \code{minesweeper_nxn_save.txt} です。
-
-\subsection{発展：別の保存方式と比較する}
-直接上書きは原子的な保存ではありません。同梱の比較用部品は次の二つです。
-
-\begin{description}[style=nextline,leftmargin=0pt,labelwidth=0pt,labelsep=0pt]
-\item[\code{nxn_gui_app_store.bend}] 直接上書きする比較用GUI
-\item[\code{nxn_gui_feedback_store.bend}] 比較用の直接上書き・成否返却
-\end{description}
-
-通常の実習ではこの二つを実行する必要はなく、次節の完成版を使います。
 
 \exercise{\begin{exerciseitems}
 \item 0番の左クリックと99番の右クリックがなぜ0と199になるか説明し、例えば5番への右クリックを同じ規則で符号化してみましょう。
@@ -2611,7 +2553,7 @@ Qua{Pix{color},
 \item 保存ファイルを別名に退避し、同名のディレクトリを作ってSが赤3個で失敗を知らせることを確かめましょう。実験後は作成した空ディレクトリを取り除き、退避したファイルを戻します。
 \end{exerciseitems}}
 
-実際のウィンドウ操作はデスクトップ環境で確認します。Linux X11仮想デスクトップでの有限検査、物理GPU・他OSの未検証事項は付録Aを参照してください。
+ここまでで完成GUIの保存と復元まで試せるようになりました。実際のウィンドウ操作はデスクトップ環境で確認します。Linux X11仮想デスクトップでの有限検査、物理GPU・他OSの未検証事項は付録Aを参照してください。
 
 \section{部品から完成へ進むための検査順}
 最後は規則、入力、表示、保存を分けて検査し、それぞれが接続された完成GUIを実際に操作します。検証環境と既知の制約は付録Aを参照してください。
@@ -2626,6 +2568,95 @@ Qua{Pix{color},
 \item 盤面外をクリックする。
 \item 初手安全と0の連鎖公開に必要な法則を一つずつ日本語で書き、どの\code{Array}・\code{List}の操作を使うと素直か考えてみましょう。
 \end{exerciseitems}}
+\section{発展：比較用の4×4 GUIと保存}
+ここからは任意の比較実習です。完成版までの学習は前節で終わりました。同じ考え方を小さな4×4盤面でも試し、実装の違いを見てみましょう。CLIとGUIで地雷判定や勝敗の規則を共通にできる点は同じです。
+
+4×4では1マスが64×64画素、盤面全体が256×256画素です。第12章で扱った8×8盤面の式は、幅とマスの大きさを置き換えるだけで使えます。
+
+\begin{keepblock}
+\begin{lstlisting}[caption={256画素の画面から4×4の添字へ変換する}]
+def cell_at(+x: U32, +y: U32) -> Maybe<&2, U32>:
+  cell_if_valid(
+    Bool.and(U32.is_lt(x, 256), U32.is_lt(y, 256)),
+    x, y)
+\end{lstlisting}
+\end{keepblock}
+
+\code{cell_if_valid}は範囲内なら\code{y / 64 * 4 + x / 64}、範囲外なら\code{None}を返します。例えば(63,0)は0番、(64,0)は1番、(255,255)は15番、(256,0)は範囲外です。
+
+4×4の\code{gui.bend}では、\code{Event}を\code{Start.Stage}の操作へ変換します。左クリックなら\code{Start.click}、右クリックなら\code{Session.mark}を呼び出し、終了時は\code{None}を返します。マウスボタンを押したときだけ操作するため、離したときに同じ操作が二重に起こることはありません。番号0を左、1を右とする環境を想定しています。
+
+\code{App}の\code{view}は現在のゲーム状態を保持しながら画像を返します。アフィン性を持つ配列を表示用にも使うには、複製を明示します。
+
+\begin{keepblock}
+\begin{lstlisting}[caption={Arrayを保持しつつ描画データを得る}]
+active_view(mines, phase, Array.clone(Game.Square, cells))
+\end{lstlisting}
+\end{keepblock}
+
+複製の一方を状態へ戻し、もう一方を\code{Array.to_list}で表示用のリストへ変換する考え方は、10×10でも共通です。10×10の完成GUIで読んだ描画処理と比べてみましょう。
+
+\subsection{小さな4×4 GUIで試す}
+この比較用GUIの実行は任意です。完成版を遊ぶために別のGUIを起動する必要はありません。Linuxのデスクトップ環境で試す場合は\code{libx11-dev}を用意します。
+
+\begin{keepblock}
+\begin{terminalbox}{比較用4×4 GUIの起動}
+$ bend examples/minesweeper/gui.bend --check-only
+$ bend examples/minesweeper/gui.bend -o minesweeper
+$ ./minesweeper
+\end{terminalbox}
+\end{keepblock}
+
+灰色は未公開、赤い印は旗、明るいマスと数字は公開状態です。格子線が緑なら勝利、赤なら敗北です。数字は\code{Image}で作った7セグメント表示です。
+
+\exercise{\begin{exerciseitems}
+\item (63,0)、(64,0)、(255,255)、(256,0)の結果を紙で確かめましょう。
+\item 4×4 GUIを起動できる場合は、初手、旗、敗北後の入力、Rによるリセットを試してみましょう。
+\end{exerciseitems}}
+
+\subsection{4×4のCLIで履歴を保存する}
+\code{cli_save.bend}は地雷マスク33から始める小さな実習です。次のコマンドを実行すると\code{minesweeper_save.txt}に操作が記録され、別の起動で復元できます。
+
+\begin{keepblock}
+\begin{terminalbox}{操作列の保存と読み戻し}
+$ bend examples/minesweeper/cli_save.bend save c0 f1
+Saved minesweeper_save.txt
+$ bend examples/minesweeper/cli_save.bend load
+Playing
+2 F . .
+. . . .
+. . . .
+. . . .
+\end{terminalbox}
+\end{keepblock}
+
+復元後は左上の数字2とその右隣の旗が表示されます。一方、保存ファイルの中身は画面の表示とは異なり、次の一行です。
+
+\begin{keepblock}
+\begin{databox}{保存形式の例}
+BEND2-SAVE-1|c0|f1|END
+\end{databox}
+\end{keepblock}
+
+この形式では版番号、操作列、終端を検査してから再生します。未知の操作、範囲外の番号、不正な終端、長すぎる入力は拒否し、読み書きに失敗しても取得済みのハンドルを閉じます。先ほどの10×10の完成版では、この考え方をシード付きの形式へ発展させていました。
+
+\exercise{保存ファイルを変更する実験は、使い捨ての作業ディレクトリで行いましょう。
+\begin{exerciseitems}
+\item CLIで保存する場合は\code{save c0 f1 f1}と\code{load}を試し、旗が残らない理由を説明しましょう。
+\item 最後のENDを削除した場合に読み込みが失敗する理由も考えましょう。
+\end{exerciseitems}
+この比較実習は任意です。}
+
+\subsection{発展：別の保存方式と比較する}
+直接上書きは原子的な保存ではありません。同梱の比較用部品は次の二つです。
+
+\begin{description}[style=nextline,leftmargin=0pt,labelwidth=0pt,labelsep=0pt]
+\item[\code{nxn_gui_app_store.bend}] 直接上書きする比較用GUI
+\item[\code{nxn_gui_feedback_store.bend}] 比較用の直接上書き・成否返却
+\end{description}
+
+通常の実習ではこの二つを実行する必要はなく、先ほどの完成版を使います。
+
 \clearpage
 \endgroup
 \chapter{発展：公開情報から確実な手を求める}

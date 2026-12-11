@@ -122,6 +122,14 @@ class FirstSixChaptersReview(unittest.TestCase):
         self.assertIn("Tuple{1n, {==}}",
                       (ROOT / "scripts/test_type_lessons.py").read_text(encoding="utf-8"))
 
+    def test_chapter6_io_try_has_success_and_failure_comparison(self):
+        text = "\n".join(body for _, body in self.chapters[6])
+        for fragment in ("io_try_demo.bend", "IO.pure(Result<&1, &1, U32 & String, U32>, Done{7})",
+                         "n: U32 <- IO.try(U32, example())",
+                         'Fail{(1, "demo error")}', "後続の数値表示には進みません"):
+            self.assertIn(fragment, text)
+        self.assertIn("bend io_try_demo.bend\n7", text)
+
     def test_chapter6_io_and_pure_game_boundary(self):
         text = "\n".join(body for _, body in self.chapters[6])
         for phrase in ("IO(Unit)", "IO.args()", "IO.try", "Result", "純粋関数",
